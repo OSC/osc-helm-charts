@@ -50,8 +50,19 @@ jobs:
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v6
-
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v4.1.1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: 3.12
+      - name: Set up chart-testing
+        uses: helm/chart-testing-action@v2.8.0
       - name: Generate matrix JSON
         id: set-matrix
         run: |
