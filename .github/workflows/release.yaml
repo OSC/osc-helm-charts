@@ -60,6 +60,7 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
           REPO_OWNER: ${{ github.repository_owner }}
         run: |
+          REPO=$(echo "oci://ghcr.io/$REPO_OWNER/charts" | tr '[:upper:]' '[:lower:]')
           SHORT_SHA=${SHA:0:7}
           VERSION_ARG=""
           while IFS= read -r chart; do
@@ -69,13 +70,13 @@ jobs:
               version="${version}-pr.${PR_NUM}.${SHORT_SHA}"
               VERSION_ARG="--version $version"
             fi
-            if helm show chart oci://ghcr.io/$REPO_OWNER/charts/${name} --version "$version" >/dev/null 2>&1; then
+            if helm show chart $REPO/${name} --version "$version" >/dev/null 2>&1; then
               echo "Chart ${name} already pushed, skipping"
               continue
             fi
             package=$(helm package $chart -u -d /tmp $VERSION_ARG | awk '{print $NF}')
             echo "Publish $package"
-            helm push $package oci://ghcr.io/$REPO_OWNER/charts
+            helm push $package $REPO
           done <<< "${{ steps.list-changed.outputs.changed }}"
 
       - name: Publish private Helm charts
