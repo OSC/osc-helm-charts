@@ -75,12 +75,13 @@ jobs:
               CHANGED=("${ALL[@]}")
               break
             fi
-          done <<< "$(ct list-changed --target-branch ${{ github.event.pull_request.base.ref }} --chart-dirs charts)"
+          done < <(ct list-changed --target-branch ${{ github.event.pull_request.base.ref }} --chart-dirs charts)
           # Detect no charts changed but test file changed
           if [[ ${#CHANGED[@]} -eq 0 ]]; then
+            echo "No changes, assign all charts"
             CHANGED=("${ALL[@]}")
           fi
-          MATRIX_JSON=$(jq -n '$ARGS.positional' --args "${CHANGED[@]}")
+          MATRIX_JSON=$(jq -c -n '$ARGS.positional' --args "${CHANGED[@]}")
           echo "Generated matrix: $MATRIX_JSON"
           echo "matrix=$MATRIX_JSON" >> "$GITHUB_OUTPUT"
 
