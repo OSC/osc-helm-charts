@@ -45,25 +45,41 @@ jobs:
             helm lint $chart
           done
 
+  generate-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Generate matrix JSON
+        id: set-matrix
+        run: |
+          ALL=()
+          mapfile -t ALL < <(find charts -maxdepth 1 -mindepth 1 -type d -exec basename {} \;)
+          CHANGED=()
+          while IFS= read -r chart; do
+            name=$(basename $chart)
+            if [[ "$name" == "kyverno-policies" ]]; then
+              CHANGED=("${ALL[@]}")
+              break
+            fi
+          done <<< "$(ct list-changed --target-branch ${{ github.event.pull_request.base.ref }} --chart-dirs charts)"
+          # Detect no charts changed but test file changed
+          if [[ ${#CHANGED[@]} -eq 0 ]]; then
+            CHANGED=("${ALL[@]}")
+          fi
+          MATRIX_JSON=$(jq -n '$ARGS.positional' --args "${CHANGED[@]}")
+          echo "Generated matrix: $MATRIX_JSON"
+          echo "matrix=$MATRIX_JSON" >> "$GITHUB_OUTPUT"
+
   test-helm:
-    needs: [test-helm-lint]
+    needs: [test-helm-lint, generate-matrix]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        chart:
-          - osc-common
-          - database
-          - webservice
-          - prometheus
-          - kyverno-policies
-          - paas
-          - osc-open-webui
-          - cryosparc
-          - regression-logging
-          - osc-mlflow
-          - osc-minio
-          - osc-silo
+        chart: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}
     name: Test Helm Chart ${{ matrix.chart }}
     steps:
       - name: Checkout
