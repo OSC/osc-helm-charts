@@ -75,6 +75,10 @@ jobs:
               CHANGED=("${ALL[@]}")
               break
             fi
+            if [ -z "$(ls -A $chart/ci/*-values.yaml)" ]; then
+              echo "Chart $chart has no test values, skipping"
+              continue
+            fi
             CHANGED+=("$name")
           done < <(ct list-changed --target-branch ${{ github.event.pull_request.base.ref }} --chart-dirs charts)
           # Detect no charts changed but test file changed
@@ -93,10 +97,6 @@ jobs:
       fail-fast: false
       matrix:
         chart: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}
-        exclude:
-          - chart: dynamo
-          - chart: kubevirt-vm
-          - chart: osc-chat
     name: Test Helm Chart ${{ matrix.chart }}
     steps:
       - name: Checkout
