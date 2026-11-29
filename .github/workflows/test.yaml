@@ -75,6 +75,7 @@ jobs:
               CHANGED=("${ALL[@]}")
               break
             fi
+            CHANGED+=("$name")
           done < <(ct list-changed --target-branch ${{ github.event.pull_request.base.ref }} --chart-dirs charts)
           # Detect no charts changed but test file changed
           if [[ ${#CHANGED[@]} -eq 0 ]]; then
