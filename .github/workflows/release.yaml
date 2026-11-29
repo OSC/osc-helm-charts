@@ -4,12 +4,15 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'charts/**'
+      - 'charts-private/**'
   pull_request:
     paths:
       - 'charts/**'
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 jobs:
@@ -59,27 +62,35 @@ jobs:
           PR_NUM: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
           REPO_OWNER: ${{ github.repository_owner }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           REPO=$(echo "oci://ghcr.io/$REPO_OWNER/charts" | tr '[:upper:]' '[:lower:]')
           SHORT_SHA=${SHA:0:7}
-          VERSION_ARG=""
           while IFS= read -r chart; do
             name=$(basename $chart)
             version=$(helm show chart $chart | grep "^version:" | awk '{ print $2 }')
             if [[ "${{ github.event_name }}" == "pull_request" ]]; then
               version="${version}-pr.${PR_NUM}.${SHORT_SHA}"
-              VERSION_ARG="--version $version"
             fi
             if helm show chart $REPO/${name} --version "$version" >/dev/null 2>&1; then
               echo "Chart ${name} already pushed, skipping"
               continue
             fi
-            package=$(helm package $chart -u -d /tmp $VERSION_ARG | awk '{print $NF}')
+            if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+              tag="$name/$version"
+              echo "Create tag $tag"
+              gh api repos/${{ github.repository }}/git/refs \
+                -f ref="refs/tags/$tag" \
+                -f sha="${{ github.sha }}"
+            fi
+            package=$(helm package $chart -u -d /tmp --version $version | awk '{print $NF}')
             echo "Publish $package"
             helm push $package $REPO
           done <<< "${{ steps.list-changed.outputs.changed }}"
 
       - name: Publish private Helm charts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           for chart in $(find charts-private -maxdepth 1 -mindepth 1 -type d); do
             name=$(basename $chart)
@@ -88,7 +99,14 @@ jobs:
               echo "Chart ${name} already pushed, skipping"
               continue
             fi
-            package=$(helm package $chart -u -d /tmp | awk '{print $NF}')
+            if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+              tag="$name/$version"
+              echo "Create tag $tag"
+              gh api repos/${{ github.repository }}/git/refs \
+                -f ref="refs/tags/$tag" \
+                -f sha="${{ github.sha }}"
+            fi
+            package=$(helm package $chart -u -d /tmp --version "$version" | awk '{print $NF}')
             echo "Publish $package"
             helm push $package oci://docker-registry.osc.edu/webservices
           done
