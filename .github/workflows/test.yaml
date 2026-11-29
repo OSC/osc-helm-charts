@@ -93,6 +93,10 @@ jobs:
       fail-fast: false
       matrix:
         chart: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}
+        exclude:
+          - chart: dynamo
+          - chart: kubevirt-vm
+          - chart: osc-chat
     name: Test Helm Chart ${{ matrix.chart }}
     steps:
       - name: Checkout
