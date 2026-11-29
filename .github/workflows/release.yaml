@@ -61,18 +61,20 @@ jobs:
           REPO_OWNER: ${{ github.repository_owner }}
         run: |
           SHORT_SHA=${SHA:0:7}
+          VERSION_ARG=""
           while IFS= read -r chart; do
             name=$(basename $chart)
             version=$(helm show chart $chart | grep "^version:" | awk '{ print $2 }')
             if [[ "${{ github.event_name }}" == "pull_request" ]]; then
               version="${version}-pr.${PR_NUM}.${SHORT_SHA}"
+              VERSION_ARG="--version $version"
             fi
             if helm show chart oci://ghcr.io/$REPO_OWNER/charts/${name} --version "$version" >/dev/null 2>&1; then
               echo "Chart ${name} already pushed, skipping"
               continue
             fi
-            helm package $chart -u
-            package=${name}-${version}.tgz
+            package=$(helm package $chart -u -d /tmp $VERSION_ARG | awk '{print $NF}')
+            echo "Publish $package"
             helm push $package oci://ghcr.io/$REPO_OWNER/charts
           done <<< "${{ steps.list-changed.outputs.changed }}"
 
@@ -85,7 +87,7 @@ jobs:
               echo "Chart ${name} already pushed, skipping"
               continue
             fi
-            helm package $chart -u
-            package=${name}-${version}.tgz
+            package=$(helm package $chart -u -d /tmp | awk '{print $NF}')
+            echo "Publish $package"
             helm push $package oci://docker-registry.osc.edu/webservices
           done
