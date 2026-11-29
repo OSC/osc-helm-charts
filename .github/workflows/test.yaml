@@ -75,10 +75,6 @@ jobs:
               CHANGED=("${ALL[@]}")
               break
             fi
-            if [ -z "$(ls -A $chart/ci/*-values.yaml)" ]; then
-              echo "Chart $chart has no test values, skipping"
-              continue
-            fi
             CHANGED+=("$name")
           done < <(ct list-changed --target-branch ${{ github.event.pull_request.base.ref }} --chart-dirs charts)
           # Detect no charts changed but test file changed
@@ -86,7 +82,19 @@ jobs:
             echo "No changes, assign all charts"
             CHANGED=("${ALL[@]}")
           fi
-          MATRIX_JSON=$(jq -c -n '$ARGS.positional' --args "${CHANGED[@]}")
+          MATRIX=()
+          for chart in "${CHANGED[@]}"; do
+            if [ ! -d "charts/$chart/ci" ]; then
+              echo "Chart $chat has no ci directory, skipping"
+              continue
+            fi
+            if [ -z "$(ls -A charts/$chart/ci/*-values.yaml)" ]; then
+              echo "Chart $chart has no test values, skipping"
+              continue
+            fi
+            MATRIX+=("$chart")
+          done
+          MATRIX_JSON=$(jq -c -n '$ARGS.positional' --args "${MATRIX[@]}")
           echo "Generated matrix: $MATRIX_JSON"
           echo "matrix=$MATRIX_JSON" >> "$GITHUB_OUTPUT"
 
