@@ -6,7 +6,6 @@ on:
       - main
     paths:
       - 'charts/**'
-      - 'charts-private/**'
   pull_request:
     paths:
       - 'charts/**'
@@ -91,28 +90,3 @@ jobs:
               gh pr comment "$PR_URL" --body "PR chart available at \`$REPO/$name:$version\`"
             fi
           done <<< "${{ steps.list-changed.outputs.changed }}"
-
-      - name: Publish private Helm charts
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # TODO: Support PR publish for private charts
-        if: github.ref == 'refs/heads/main'
-        run: |
-          for chart in $(find charts-private -maxdepth 1 -mindepth 1 -type d); do
-            name=$(basename $chart)
-            version=$(helm show chart $chart | grep "^version:" | awk '{ print $2 }')
-            if helm show chart oci://docker-registry.osc.edu/webservices/${name} --version "$version" >/dev/null 2>&1; then
-              echo "Chart ${name} already pushed, skipping"
-              continue
-            fi
-            if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
-              tag="$name/$version"
-              echo "Create tag $tag"
-              gh api repos/${{ github.repository }}/git/refs \
-                -f ref="refs/tags/$tag" \
-                -f sha="${{ github.sha }}"
-            fi
-            package=$(helm package $chart -u -d /tmp --version "$version" | awk '{print $NF}')
-            echo "Publish $package"
-            helm push $package oci://docker-registry.osc.edu/webservices
-          done
