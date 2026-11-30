@@ -21,6 +21,14 @@ spec:
     - sourceLabels: [__meta_kubernetes_ingress_annotation_prometheus_io_probe_skip]
       action: drop
       regex: 'true'
+    - sourceLabels: [__meta_kubernetes_ingress_scheme]
+      regex: (.+)
+      replacement: ${1}
+      targetLabel: __param_module
+    - sourceLabels: [__meta_kubernetes_ingress_annotation_prometheus_io_probe_module]
+      regex: "(.+)"
+      replacement: "$1"
+      targetLabel: __param_module
     - sourceLabels: [__meta_kubernetes_ingress_annotation_prometheus_io_probe_scheme]
       regex: (.+)
       replacement: ${1}
@@ -33,10 +41,6 @@ spec:
       regex: (.+);(.+);(.+)
       replacement: ${1}://${2}${3}
       targetLabel: __param_target
-    - sourceLabels: [__meta_kubernetes_ingress_scheme]
-      regex: (.+)
-      replacement: ${1}
-      targetLabel: __param_module
     - targetLabel: __address__
       replacement: 'blackbox-exporter.{{ .Release.Namespace }}.svc.cluster.local:9115'
     - sourceLabels: [__param_target]
