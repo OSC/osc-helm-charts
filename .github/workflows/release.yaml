@@ -60,6 +60,7 @@ jobs:
       - name: Publish Helm charts
         env:
           PR_NUM: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
           SHA: ${{ github.event.pull_request.head.sha }}
           REPO_OWNER: ${{ github.repository_owner }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -86,11 +87,16 @@ jobs:
             package=$(helm package $chart -u -d /tmp --version $version | awk '{print $NF}')
             echo "Publish $package"
             helm push $package $REPO
+            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+              gh pr comment "$PR_URL" --body "PR chart available at \`$REPO/$name:$version\`"
+            fi
           done <<< "${{ steps.list-changed.outputs.changed }}"
 
       - name: Publish private Helm charts
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # TODO: Support PR publish for private charts
+        if: github.ref == 'refs/heads/main'
         run: |
           for chart in $(find charts-private -maxdepth 1 -mindepth 1 -type d); do
             name=$(basename $chart)
