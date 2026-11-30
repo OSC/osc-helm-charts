@@ -6,7 +6,6 @@ on:
       - main
     paths:
       - 'charts/**'
-      - 'charts-private/**'
   pull_request:
     paths:
       - 'charts/**'
@@ -14,6 +13,7 @@ on:
 permissions:
   contents: write
   packages: write
+  pull-requests: write
 
 jobs:
   release:
@@ -60,6 +60,7 @@ jobs:
       - name: Publish Helm charts
         env:
           PR_NUM: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
           SHA: ${{ github.event.pull_request.head.sha }}
           REPO_OWNER: ${{ github.repository_owner }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -86,27 +87,9 @@ jobs:
             package=$(helm package $chart -u -d /tmp --version $version | awk '{print $NF}')
             echo "Publish $package"
             helm push $package $REPO
+            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+              url=$(gh api /orgs/OSC/packages/container/charts%2F$name/versions --paginate --jq ".[] | select(.metadata.container.tags[]? == \"$version\") | .html_url")
+              url="$url?tag=$version"
+              printf "### PR chart available\n- **chart:** \`%s\`\n- **version:** \`%s\`\n- **ghcr.io URL:** %s" "$REPO/$name" "$version" "$url" | gh pr comment "$PR_URL" --body-file -
+            fi
           done <<< "${{ steps.list-changed.outputs.changed }}"
-
-      - name: Publish private Helm charts
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          for chart in $(find charts-private -maxdepth 1 -mindepth 1 -type d); do
-            name=$(basename $chart)
-            version=$(helm show chart $chart | grep "^version:" | awk '{ print $2 }')
-            if helm show chart oci://docker-registry.osc.edu/webservices/${name} --version "$version" >/dev/null 2>&1; then
-              echo "Chart ${name} already pushed, skipping"
-              continue
-            fi
-            if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
-              tag="$name/$version"
-              echo "Create tag $tag"
-              gh api repos/${{ github.repository }}/git/refs \
-                -f ref="refs/tags/$tag" \
-                -f sha="${{ github.sha }}"
-            fi
-            package=$(helm package $chart -u -d /tmp --version "$version" | awk '{print $NF}')
-            echo "Publish $package"
-            helm push $package oci://docker-registry.osc.edu/webservices
-          done
