@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   release:
@@ -55,17 +56,22 @@ jobs:
           echo "changed<<EOF" >> $GITHUB_OUTPUT
           echo "$changed" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
-
-      - name: Publish private Helm charts
+      - name: Publish Helm charts
         env:
+          PR_NUM: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # TODO: Support PR publish for private charts
-        if: github.ref == 'refs/heads/main'
         run: |
-          for chart in $(find charts-private -maxdepth 1 -mindepth 1 -type d); do
+          REPO="oci://docker-registry.osc.edu/webservices"
+          SHORT_SHA=${SHA:0:7}
+          while IFS= read -r chart; do
             name=$(basename $chart)
             version=$(helm show chart $chart | grep "^version:" | awk '{ print $2 }')
-            if helm show chart oci://docker-registry.osc.edu/webservices/${name} --version "$version" >/dev/null 2>&1; then
+            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+              version="${version}-pr.${PR_NUM}.${SHORT_SHA}"
+            fi
+            if helm show chart $REPO/${name} --version "$version" >/dev/null 2>&1; then
               echo "Chart ${name} already pushed, skipping"
               continue
             fi
@@ -76,7 +82,10 @@ jobs:
                 -f ref="refs/tags/$tag" \
                 -f sha="${{ github.sha }}"
             fi
-            package=$(helm package $chart -u -d /tmp --version "$version" | awk '{print $NF}')
+            package=$(helm package $chart -u -d /tmp --version $version | awk '{print $NF}')
             echo "Publish $package"
-            helm push $package oci://docker-registry.osc.edu/webservices
-          done
+            helm push $package $REPO
+            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+              gh pr comment "$PR_URL" --body "PR chart available at \`$REPO/$name:$version\`"
+            fi
+          done <<< "${{ steps.list-changed.outputs.changed }}"
