@@ -87,11 +87,6 @@ jobs:
             helm push $package $REPO
             if [[ "${{ github.event_name }}" == "pull_request" ]]; then
               url=$(gh api /orgs/OSC/packages/container/charts%2F$name/versions --paginate --jq ".[] | select(.metadata.container.tags[]? == \"$version\") | .html_url")
-              gh pr comment "$PR_URL" --body-file - <<-EOF
-              ### PR chart available
-              - **chart:** \`$REPO/$name\`
-              - **version:** \`$version\`
-              - **ghcr.io URL:** $url
-              EOF
+              printf "### PR chart available\n- **chart:** \`%s\`\n- **version:** \`%s\`\n- **ghcr.io URL:** %s" "$REPO/$name" "$version" "$url" | gh pr comment "$PR_URL" --body-file -
             fi
           done <<< "${{ steps.list-changed.outputs.changed }}"
