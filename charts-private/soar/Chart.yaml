@@ -1,6 +1,6 @@
 apiVersion: v2
 name: soar
-description: OSC SOAR webservice
+description: OSC SOAR web service
 type: application
 version: 0.1.0
 appVersion: v1.3.0-1
@@ -9,5 +9,5 @@ maintainers:
 dependencies:
   - name: webservice
     version: 0.40.5
-    repository: https://osc.github.io/osc-helm-charts/
+    repository: oci://ghcr.io/osc/charts
     # repository: file://../../charts/webservice
