@@ -5,7 +5,8 @@ UPSTREAM_VERSION := 0.12.5$(SUFFIX)
 FROM := ghcr.io/osc/open-webui
 VERSION := osc-0.12.5-r0$(SUFFIX)
 RELEASE := 0
-TAG = docker-registry.osc.edu/kubernetes/open-webui/open-webui:$(VERSION)-build$(RELEASE)
+MLFLOW_VERSION := 3.18.0
+TAG = docker-registry.osc.edu/kubernetes/open-webui/open-webui:$(VERSION)-build$(RELEASE)-mlflow-$(MLFLOW_VERSION)
 
 build:
 	docker buildx build --platform linux/amd64 --pull \
