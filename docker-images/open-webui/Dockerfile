@@ -16,7 +16,7 @@ LABEL maintainer='Trey Dockendorf <tdockendorf@osc.edu>'
 
 COPY --from=upstream /app/backend/requirements-openwebui.txt /app/backend/requirements-openwebui.txt
 RUN pip install -r /app/backend/requirements-openwebui.txt
-RUN pip install --no-cache-dir "mlflow==${MLFLOW_VERSION}"
+RUN pip install --no-cache-dir "mlflow==${MLFLOW_VERSION}" -c /app/backend/requirements-openwebui.txt
 
 #RUN cd /tmp && curl -L -O https://github.com/OSC/open-webui/commit/$PATCH.patch && \
 #    cd /app && patch -p1 < /tmp/$PATCH.patch
