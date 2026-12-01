@@ -34,6 +34,8 @@ global:
     #
   # -- The persistent storage class
   storageClass: webservices-nfs-client
+  # -- The fileset for local-ess or local-scratch storage
+  fileset: ''
   # -- Global value to pass down to database charts to set registry to pull images from
   imageRegistry: docker-registry.osc.edu
   # -- The OSC image pull secret name to use to pull images
@@ -48,16 +50,29 @@ global:
   webservicesDeploy:
     # -- Create webservices deployment rolebinding
     create: true
-  dataDir:
-    # -- Base path for storing MongoDB data
-    path: ~
-    # -- Subpath for dataDir storage
-    subPath: ~
+  # @ignored
   security:
     allowInsecureImages: true
   alert:
     # -- The alert receiver name
     receiver: ""
+  backup:
+    # -- Number of backups to keep
+    keep: 7
+  postgresql:
+    auth:
+      # -- The postgres user admin password
+      postgresPassword:
+      # -- The database name
+      database:
+      # -- The database username
+      username:
+      # -- The database password
+      password:
+  mongodb:
+    auth:
+      # -- The MongoDB root password
+      rootPassword:
 
 imagePullSecret:
   # -- Manage the image pull secret from osc-common.
@@ -90,6 +105,7 @@ mariadb:
     password:
   # @ignored
   commonLabels:
+    '{{ include "osc.common.serviceAccountKey" . }}': '{{ include "osc.common.serviceAccountValue" . }}'
     receiver: '{{ index .Values.global.alert.receiver }}'
   primary:
     # @ignored
@@ -182,8 +198,19 @@ mongodb:
   architecture: standalone
   # @ignored
   useStatefulSet: true
-  # @ignored
   auth:
+    # @ignored
+    enabled: true
+    # @ignored
+    rootPassword: '{{ required "MongoDB root password required" .Values.global.mongodb.auth.rootPassword }}'
+    # -- The MongoDB usernames
+    usernames: []
+    # -- The MongoDB passwords
+    passwords: []
+    # -- The MongoDB databases
+    databases: []
+  # @ignored
+  passwordUpdateJob:
     enabled: false
   # @ignored
   disableSystemLog: true
@@ -196,10 +223,13 @@ mongodb:
     tag: 8.0.13-debian-12-r0
   # @ignored
   commonLabels:
+    '{{ include "osc.common.serviceAccountKey" . }}': '{{ include "osc.common.serviceAccountValue" . }}'
     receiver: '{{ index .Values.global.alert.receiver }}'
+    '{{ include "osc.common.roleKey" . }}': '{{ .Values.global.nodeSelectorRole }}'
   # @ignored
   podLabels:
     '{{ include "osc.common.serviceAccountKey" . }}': '{{ include "osc.common.serviceAccountValue" . }}'
+    receiver: '{{ index .Values.global.alert.receiver }}'
     '{{ include "osc.common.roleKey" . }}': '{{ .Values.global.nodeSelectorRole }}'
   # @ignored
   containerSecurityContext:
@@ -224,45 +254,48 @@ mongodb:
     '{{ include "osc.common.nodeSelectorRoleKey" . }}': ''
   # @ignored
   persistence:
-    enabled: false
-    name: empty
-    mountPath: /empty
-  # @ignored
-  initContainers:
-  - name: create-data-dir
-    image: '{{ include "mongodb.image" . }}'
-    command: ['sh', '-c', 'mkdir -p /bitnami/mongodb/{{ .Values.global.dataDir.subPath }}/{{ include "osc.common.environment" . }}']
-    containerSecurityContext:
-      runAsNonRoot: true
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop:
-        - ALL
-      seccompProfile:
-        type: RuntimeDefault
-      privileged: false
-    resources:
-      limits:
-        cpu: 1
-        memory: 512Mi
-      requests:
-        cpu: 250m
-        memory: 128Mi
-    volumeMounts:
-      - name: data
-        mountPath: /bitnami/mongodb
-  # @ignored
-  extraVolumeMounts:
-    - name: data
-      mountPath: /bitnami/mongodb
-      subPath: '{{ .Values.global.dataDir.subPath }}/{{ include "osc.common.environment" . }}'
-      readOnly: false
-  # @ignored
-  extraVolumes:
-    - name: data
-      hostPath:
-        path: '{{ .Values.global.dataDir.path }}'
-        type: Directory
+    enabled: true
+    accessModes:
+    - ReadWriteMany
+    annotations:
+      osc.edu/fileset: '{{ .Values.global.fileset }}'
+  backup:
+    # @ignored
+    enabled: true
+    cronjob:
+      # -- MongoDB cron backup schedule
+      schedule: '@daily'
+      # @ignored
+      command:
+      - /bin/bash
+      - -c
+      - |
+        set -e
+        find "$MONGODUMP_DIR" -maxdepth 1 -type f -name "mongodump*" -mtime +{{ .Values.global.backup.keep }} -print0 | xargs -0 -r rm -f
+        mongodump --host=${MONGODB_SERVICE_NAME} --port=${MONGODB_PORT_NUMBER} ${MONGODB_CLIENT_EXTRA_FLAGS} {{- if (eq $.Values.architecture "replicaset") }}--oplog{{- end }} --gzip --archive=${MONGODUMP_DIR}/mongodump-$(date '+%Y-%m-%d-%H-%M').gz
+      # @ignored
+      labels:
+        '{{ include "osc.common.serviceAccountKey" . }}': '{{ include "osc.common.serviceAccountValue" . }}'
+        '{{ include "osc.common.roleKey" . }}': '{{ .Values.global.nodeSelectorRole }}'
+        '{{ .Release.Name }}-mongodb-client': 'true'
+      # @ignored
+      nodeSelector:
+        '{{ include "osc.common.nodeSelectorRoleKey" . }}': ''
+      # @ignored
+      resources:
+        limits:
+          cpu: '2'
+          memory: 4Gi
+        requests:
+          cpu: '1'
+          memory: 2Gi
+      # @ignored
+      storage:
+        accessModes:
+        - ReadWriteMany
+      # @ignored
+      annotations:
+        osc.edu/fileset: '{{ .Values.global.fileset }}'
   metrics:
     # @ignored
     enabled: true
@@ -295,19 +328,30 @@ mongodb:
       requests:
         cpu: 250m
         memory: 128Mi
-  # @ignored
-  serviceMonitor:
-    enabled: true
-    interval: 60s
-    relabelings:
-      - sourceLabels: [__meta_kubernetes_service_label_receiver]
-        targetLabel: receiver
+    # @ignored
+    username: metrics
+    # -- MongoDB metrics password
+    password:
+    # @ignored
+    service:
+      annotations:
+        prometheus.io/scrape: "false"
+    # @ignored
+    serviceMonitor:
+      enabled: true
+      interval: 60s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_service_label_receiver]
+          targetLabel: receiver
   # @ignored
   networkPolicy:
     enabled: true
     allowExternal: false
     ingressNSMatchLabels:
       app.kubernetes.io/name: prometheus
+    extraIngress:
+      - from:
+          - podSelector: {}
 postgresql:
   # -- Enable PostgreSQL subchart by setting to `true`
   enable: false
@@ -333,6 +377,7 @@ postgresql:
     password:
   # @ignored
   commonLabels:
+    '{{ include "osc.common.serviceAccountKey" . }}': '{{ include "osc.common.serviceAccountValue" . }}'
     receiver: '{{ index .Values.global.alert.receiver }}'
   primary:
     # @ignored
@@ -392,6 +437,57 @@ postgresql:
           mountPath: '{{ .Values.primary.persistence.mountPath }}'
         - name: dshm
           mountPath: /dev/shm
+    # @ignored
+    initdb:
+      scripts:
+        metrics.sql: |
+          GRANT pg_monitor TO {{ include "postgresql.v1.username" . }};
+          GRANT EXECUTE ON FUNCTION pg_ls_waldir() TO {{ include "postgresql.v1.username" . }};
+    # @ignored
+    networkPolicy:
+      enabled: true
+      allowExternal: false
+      ingressNSMatchLabels:
+        app.kubernetes.io/name: prometheus
+      extraIngress:
+        - from:
+            - podSelector: {}
+  backup:
+    # @ignored
+    enabled: true
+    cronjob:
+      # -- PostgreSQL cron backup schedule
+      schedule: '@daily'
+      # @ignored
+      command:
+      - /bin/bash
+      - -c
+      - |
+        set -e
+        find "$PGDUMP_DIR" -maxdepth 1 -type f -name "pg_dumpall*" -mtime +{{ .Values.global.backup.keep }} -print0 | xargs -0 -r rm -f
+        PGPASSWORD="${PGPASSWORD:-$(< "$PGPASSWORD_FILE")}" pg_dumpall --clean --if-exists --load-via-partition-root --quote-all-identifiers --no-password --file="${PGDUMP_DIR}/pg_dumpall-$(date '+%Y-%m-%d-%H-%M').pgdump"
+      # @ignored
+      labels:
+        '{{ include "osc.common.serviceAccountKey" . }}': '{{ include "osc.common.serviceAccountValue" . }}'
+        '{{ include "osc.common.roleKey" . }}': '{{ .Values.global.nodeSelectorRole }}'
+      # @ignored
+      nodeSelector:
+        '{{ include "osc.common.nodeSelectorRoleKey" . }}': ''
+      # @ignored
+      resources:
+        limits:
+          cpu: '2'
+          memory: 4Gi
+        requests:
+          cpu: '1'
+          memory: 2Gi
+      storage:
+        # @ignored
+        accessModes:
+        - ReadWriteMany
+      # @ignored
+      annotations:
+        osc.edu/fileset: '{{ .Values.global.fileset }}'
   volumePermissions:
     image:
       # -- The OSC registry path to replicated image.
@@ -431,24 +527,17 @@ postgresql:
       requests:
         cpu: 250m
         memory: 128Mi
-  # @ignored
-  serviceMonitor:
-    enabled: true
-    interval: 60s
-    relabelings:
-      - sourceLabels: [__meta_kubernetes_service_label_receiver]
-        targetLabel: receiver
-  # @ignored
-  networkPolicy:
-    enabled: true
-    ingressRules:
-      primaryAccessOnlyFrom:
-        enabled: true
-        podSelector: {}
-    metrics:
+    # @ignored
+    service:
+      annotations:
+        prometheus.io/scrape: "false"
+    # @ignored
+    serviceMonitor:
       enabled: true
-      namespaceSelector:
-        app.kubernetes.io/name: prometheus
+      interval: 60s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_service_label_receiver]
+          targetLabel: receiver
 redis:
   # -- Enable Redis subchart by setting to `true`
   enable: false
@@ -466,6 +555,7 @@ redis:
   architecture: standalone
   # @ignored
   commonLabels:
+    '{{ include "osc.common.serviceAccountKey" . }}': '{{ include "osc.common.serviceAccountValue" . }}'
     receiver: '{{ index .Values.global.alert.receiver }}'
   master:
     # @ignored

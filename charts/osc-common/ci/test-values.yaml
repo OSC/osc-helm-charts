@@ -7,8 +7,16 @@ global:
     ingressAllowedPods:
       - require: foo
       - app.kubernetes.io/name: '{{ include "osc.common.name" . }}'
+    allowFrom:
+      - podSelector: {}
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: '{{ .Values.global.nodeSelectorRole }}'
     ports:
       - '{{ .Values.service.port }}'
+  viewGroups:
+    - viewer1
+    - viewer2
   debugGroups:
     - testdebug
     - testdebug2
@@ -18,5 +26,8 @@ global:
   portforwardGroups:
     - portforward
     - portforward2
+  portforwardServiceAccounts:
+    - name: test
+      namespace: test-ns
 service:
   port: 8080

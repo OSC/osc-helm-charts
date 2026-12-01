@@ -1,6 +1,6 @@
 # osc-chat
 
-![Version: 0.1.11](https://img.shields.io/badge/Version-0.1.11-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.11](https://img.shields.io/badge/AppVersion-0.1.11-informational?style=flat-square)
+![Version: 0.1.25](https://img.shields.io/badge/Version-0.1.25-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.25](https://img.shields.io/badge/AppVersion-0.1.25-informational?style=flat-square)
 
 A Helm chart for the OSC Chat service
 
@@ -34,6 +34,13 @@ global:
   ingress:
     host: <Ingress host>
     hostAlias: <Ingress host alias>
+    minio:
+      api: <minio host name>
+      console: <minio console host name>
+  minio:
+    auth:
+      rootUser: <minio root username>
+      rootPassword: <minio root password>
   llm:
     host: <LLM server host>
   embedding:
@@ -42,6 +49,7 @@ database:
   postgresql:
     auth:
       postgresPassword: <postgres root password>
+      username: <username>
       password: <postgres database password>
   redis:
     auth:
@@ -52,27 +60,26 @@ rabbitmq:
     username: <rabbitmq root username>
     password: <rabbitmq root password>
 
-minio:
-  auth:
-    rootUser: <minio root username>
-    rootPassword: <minio root password>
-  ingress:
-    hostname: <minio host name>
+qdrant:
+  apiKey: <qdrant API key>
 
 secrets:
   api:
     openaiKey: <LLM server API key>
+    posthogKey: <posthost key>
+    ingestApiKey: <ingest api key>
 ```
 
 ## Requirements
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://osc.github.io/osc-helm-charts | database | 0.18.0 |
-| https://osc.github.io/osc-helm-charts | osc-common | 0.14.2 |
+| https://center-for-ai-innovation.github.io/hpcgpt-cli | osc-mcp | 0.1.10 |
+| https://osc.github.io/osc-helm-charts | database | 0.21.1 |
+| https://osc.github.io/osc-helm-charts | osc-common | 0.16.1 |
+| https://osc.github.io/osc-helm-charts | osc-minio | 0.1.4 |
 | https://qdrant.github.io/qdrant-helm | qdrant | 1.16.3 |
 | oci://docker-registry.osc.edu/kubernetes/vllm | vllm-stack | 0.1.11-osc-r1 |
-| oci://registry-1.docker.io/bitnamicharts | minio | 17.0.21 |
 | oci://registry-1.docker.io/bitnamicharts | rabbitmq | 16.0.14 |
 
 ## Values
@@ -96,47 +103,18 @@ secrets:
 | global.alert.receiver | string | `"sciapps"` |  |
 | global.ingress.host | string | `""` |  |
 | global.ingress.hostAlias | string | `""` |  |
-| database.postgresql.schema.enabled | bool | `true` |  |
-| database.postgresql.enable | bool | `true` |  |
-| database.postgresql.imagePullSecret.enable | bool | `false` |  |
+| global.ingress.minio.api | string | `""` | Minio API host |
+| global.ingress.minio.console | string | `""` | Minio console host |
+| global.minio.auth.rootUser | string | `"minioadmin"` | The minio root user |
+| global.minio.auth.rootPassword | string | `"minioadmin"` | The minio root password |
+| global.networkPolicy.ingressAllowedPods[0]."app.kubernetes.io/name" | string | `"osc-mcp"` |  |
 | database.postgresql.auth.postgresPassword | string | `"secret"` |  |
 | database.postgresql.auth.database | string | `"name"` |  |
 | database.postgresql.auth.username | string | `"name"` |  |
 | database.postgresql.auth.password | string | `"secret"` |  |
-| database.postgresql.primary.persistence.annotations."osc.edu/fileset" | string | `"{{ .Values.global.fileset }}"` |  |
 | database.redis.enable | bool | `true` |  |
 | database.redis.auth.password | string | `"secret"` |  |
 | database.redis.master.persistence.annotations."osc.edu/fileset" | string | `"PZS0645"` |  |
-| minio.enable | bool | `true` |  |
-| minio.image.repository | string | `"kubernetes/bitnami/minio"` |  |
-| minio.image.tag | string | `"2025.7.23-debian-12-r5"` |  |
-| minio.image.pullSecrets[0] | string | `"osc-registry"` |  |
-| minio.defaultBuckets | string | `"osc-chat"` |  |
-| minio.commonLabels.receiver | string | `"{{ index .Values.global.alert.receiver }}"` |  |
-| minio.clientImage.repository | string | `"kubernetes/bitnami/minio-client"` |  |
-| minio.clientImage.tag | string | `"2025.7.21-debian-12-r3"` |  |
-| minio.clientImage.pullSecrets[0] | string | `"osc-registry"` |  |
-| minio.console.image.repository | string | `"kubernetes/bitnami/minio-object-browser"` |  |
-| minio.console.image.tag | string | `"2.0.2-debian-12-r3"` |  |
-| minio.console.image.pullSecrets[0] | string | `"osc-registry"` |  |
-| minio.imagePullSecret.enable | bool | `false` |  |
-| minio.metrics.enabled | bool | `true` |  |
-| minio.metrics.serviceMonitor.enabled | bool | `true` |  |
-| minio.metrics.serviceMonitor.interval | string | `"60s"` |  |
-| minio.metrics.serviceMonitor.relabelings[0].sourceLabels[0] | string | `"__meta_kubernetes_service_label_receiver"` |  |
-| minio.metrics.serviceMonitor.relabelings[0].targetLabel | string | `"receiver"` |  |
-| minio.persistence.annotations."osc.edu/fileset" | string | `"PZS0645"` |  |
-| minio.auth.rootUser | string | `"minioadmin"` |  |
-| minio.auth.rootPassword | string | `"minioadmin"` |  |
-| minio.ingress.enabled | bool | `true` |  |
-| minio.ingress.ingressClassName | string | `"nginx"` |  |
-| minio.ingress.hostname | string | `""` |  |
-| minio.ingress.tls | bool | `true` |  |
-| minio.ingress.path | string | `"/"` |  |
-| minio.ingress.pathType | string | `"Prefix"` |  |
-| minio.ingress.annotations."cert-manager.io/cluster-issuer" | string | `"letsencrypt"` |  |
-| minio.ingress.annotations."nginx.ingress.kubernetes.io/ssl-redirect" | string | `"true"` |  |
-| minio.ingress.annotations."nginx.ingress.kubernetes.io/proxy-buffer-size" | string | `"16k"` |  |
 | qdrant.enable | bool | `true` |  |
 | qdrant.resources.limits.cpu | int | `4` |  |
 | qdrant.resources.limits.memory | string | `"8Gi"` |  |
@@ -157,61 +135,60 @@ secrets:
 | qdrant.snapshotPersistence.annotations."osc.edu/fileset" | string | `"PZS0645"` |  |
 | qdrant.snapshotPersistence.additionalLabels."osc.edu/service-account" | string | `"oscchat"` |  |
 | qdrant.imagePullSecrets[0].name | string | `"osc-registry"` |  |
-| qdrant.apiKey | bool | `true` |  |
-| rabbitmq.enable | bool | `true` |  |
+| qdrant.apiKey | string | `"super-secret"` | qdramt API key |
 | rabbitmq.image.repository | string | `"kubernetes/bitnami/rabbitmq"` |  |
 | rabbitmq.image.tag | string | `"4.1.3-debian-12-r1"` |  |
-| rabbitmq.image.pullSecrets[0] | string | `"osc-registry"` |  |
-| rabbitmq.imagePullSecret.enable | bool | `false` |  |
-| rabbitmq.resources.limits.cpu | string | `"750m"` |  |
-| rabbitmq.resources.limits.memory | string | `"768Mi"` |  |
-| rabbitmq.resources.requests.cpu | string | `"500m"` |  |
-| rabbitmq.resources.requests.memory | string | `"512Mi"` |  |
-| rabbitmq.commonLabels.receiver | string | `"{{ index .Values.global.alert.receiver }}"` |  |
-| rabbitmq.metrics.enabled | bool | `true` |  |
-| rabbitmq.metrics.podAnnotations."prometheus.io/scrape" | string | `"false"` |  |
-| rabbitmq.metrics.serviceMonitor.default.enabled | bool | `true` |  |
-| rabbitmq.metrics.serviceMonitor.default.interval | string | `"60s"` |  |
-| rabbitmq.metrics.serviceMonitor.targetLabels[0] | string | `"receiver"` |  |
-| rabbitmq.auth.username | string | `"guest"` |  |
-| rabbitmq.auth.password | string | `"guest"` |  |
-| rabbitmq.persistence.annotations."osc.edu/fileset" | string | `"PZS0645"` |  |
-| rabbitmq.rbac.create | bool | `false` |  |
+| rabbitmq.auth.username | string | `"guest"` | rabbitmq username |
+| rabbitmq.auth.password | string | `"guest"` | rabbitmq password |
 | backend.enabled | bool | `true` |  |
 | backend.ingress.enabled | bool | `false` |  |
 | backend.image.repository | string | `"kubernetes/hpcgpt/backend"` |  |
-| backend.image.tag | string | `"v0.1.1"` |  |
+| backend.image.tag | string | `"v0.1.3"` |  |
 | backend.image.pullPolicy | string | `"Always"` |  |
 | backend.imagePullSecret.enable | bool | `false` |  |
 | backend.replicaCount | int | `1` |  |
 | backend.service.type | string | `"ClusterIP"` |  |
 | backend.service.port | int | `8001` |  |
 | backend.env.FLASK_ENV | string | `"production"` |  |
-| backend.resources.limits.cpu | int | `1` |  |
-| backend.resources.limits.memory | string | `"1Gi"` |  |
-| backend.resources.requests.cpu | string | `"500m"` |  |
-| backend.resources.requests.memory | string | `"512Mi"` |  |
+| backend.env.QWEN_QUERY_INSTRUCTION | string | `""` |  |
+| backend.resources.limits.cpu | int | `4` |  |
+| backend.resources.limits.memory | string | `"8Gi"` |  |
+| backend.resources.requests.cpu | int | `1` |  |
+| backend.resources.requests.memory | string | `"1Gi"` |  |
 | worker.enabled | bool | `true` |  |
 | worker.image.repository | string | `"kubernetes/hpcgpt/backend"` |  |
-| worker.image.tag | string | `"v0.1.1"` |  |
+| worker.image.tag | string | `"v0.1.3"` |  |
 | worker.image.pullPolicy | string | `"Always"` |  |
 | worker.replicaCount | int | `1` |  |
-| worker.env.QDRANT_COLLECTION_NAME | string | `"{{ include \"osc-chat.name\" . }}"` |  |
-| worker.env.S3_BUCKET_NAME | string | `"{{ include \"osc-chat.name\" . }}"` |  |
 | worker.resources.limits.cpu | int | `4` |  |
 | worker.resources.limits.memory | string | `"2Gi"` |  |
 | worker.resources.requests.cpu | int | `2` |  |
 | worker.resources.requests.memory | string | `"512Mi"` |  |
+| osc-mcp.enabled | bool | `false` |  |
+| osc-mcp.extraInitContainers[0].name | string | `"wait-for-frontend"` |  |
+| osc-mcp.extraInitContainers[0].image | string | `"{{ .Values.global.imageRegistry }}/kubernetes/portainer/kubectl-shell:2.39.0"` |  |
+| osc-mcp.extraInitContainers[0].resources.requests.cpu | string | `"250m"` |  |
+| osc-mcp.extraInitContainers[0].resources.requests.memory | string | `"256Mi"` |  |
+| osc-mcp.extraInitContainers[0].resources.limits.cpu | int | `1` |  |
+| osc-mcp.extraInitContainers[0].resources.limits.memory | string | `"512Mi"` |  |
+| osc-mcp.extraInitContainers[0].command[0] | string | `"timeout"` |  |
+| osc-mcp.extraInitContainers[0].command[1] | string | `"300s"` |  |
+| osc-mcp.extraInitContainers[0].command[2] | string | `"/bin/bash"` |  |
+| osc-mcp.extraInitContainers[0].command[3] | string | `"-c"` |  |
+| osc-mcp.extraInitContainers[0].command[4] | string | `"until curl -sf http://{{ .Release.Name }}-frontend:3000/api/healthcheck | jq -e '.healthy == true' >/dev/null\ndo\n  sleep 5\ndone\n"` |  |
+| osc-mcp.osc_chat.chatEndpoint | string | `"http://{{ .Release.Name }}-frontend:3000/api/chat-api/chat"` |  |
+| osc-mcp.osc_chat.image.tag | string | `"v0.1.5"` |  |
 | ollama.enabled | bool | `false` |  |
 | huggingfaceCache.enabled | bool | `true` |  |
 | huggingfaceCache.mountPath | string | `"/var/cache/huggingface"` |  |
 | huggingfaceCache.sizeLimit | string | `"5Gi"` |  |
 | huggingfaceCache.storageClassName | string | `"{{ .Values.global.storageClass }}"` |  |
-| secrets.create | bool | `true` |  |
-| secrets.api.openaiKey | string | `"your_strong_key"` |  |
+| secrets.api.openaiKey | string | `"your_strong_key"` | Open AI key |
+| secrets.api.posthogKey | string | `"secret"` | posthog key |
+| secrets.api.ingestApiKey | string | `"your_strong_key"` | Ingest key |
 | crawlee.enabled | bool | `true` |  |
 | crawlee.image.repository | string | `"kubernetes/hpcgpt/crawlee"` |  |
-| crawlee.image.tag | string | `"v0.1.1"` |  |
+| crawlee.image.tag | string | `"v0.1.2"` |  |
 | crawlee.image.pullPolicy | string | `"Always"` |  |
 | crawlee.imagePullSecret.enable | bool | `false` |  |
 | crawlee.replicaCount | int | `1` |  |
@@ -222,14 +199,14 @@ secrets:
 | crawlee.env.AWS_REGION | string | `"us-east-1"` |  |
 | crawlee.probes.liveness.enabled | bool | `true` |  |
 | crawlee.probes.readiness.enabled | bool | `true` |  |
-| crawlee.resources.limits.cpu | string | `"1000m"` |  |
+| crawlee.resources.limits.cpu | string | `"2000m"` |  |
 | crawlee.resources.limits.memory | string | `"2Gi"` |  |
-| crawlee.resources.requests.cpu | string | `"500m"` |  |
+| crawlee.resources.requests.cpu | string | `"1000m"` |  |
 | crawlee.resources.requests.memory | string | `"1Gi"` |  |
 | keycloak.enabled | bool | `false` |  |
 | frontend.enabled | bool | `true` |  |
 | frontend.image.repository | string | `"kubernetes/hpcgpt/frontend"` |  |
-| frontend.image.tag | string | `"v0.1.5"` |  |
+| frontend.image.tag | string | `"v0.1.10"` |  |
 | frontend.image.pullPolicy | string | `"Always"` |  |
 | frontend.replicaCount | int | `1` |  |
 | frontend.service.type | string | `"ClusterIP"` |  |

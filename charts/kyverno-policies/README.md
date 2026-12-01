@@ -1,6 +1,6 @@
 # kyverno-policies
 
-![Version: 0.45.0](https://img.shields.io/badge/Version-0.45.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.15.3](https://img.shields.io/badge/AppVersion-v1.15.3-informational?style=flat-square)
+![Version: 0.46.8](https://img.shields.io/badge/Version-0.46.8-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.16.4](https://img.shields.io/badge/AppVersion-v1.16.4-informational?style=flat-square)
 
 OSC Kyverno policies deployment
 
@@ -14,7 +14,7 @@ OSC Kyverno policies deployment
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://kyverno.github.io/kyverno/ | kyverno-policies | 3.5.3 |
+| https://kyverno.github.io/kyverno/ | kyverno-policies | 3.6.4 |
 | https://osc.github.io/osc-helm-charts/ | osc-common | 0.14.2 |
 
 ## Policies
@@ -105,9 +105,9 @@ OSC Kyverno policies deployment
 * [pod-resources](templates/pod-resources.yaml)
   * Rules
     * Validates pod resource requests and limits for user namespaces
-    * Validates pod resource limits do not exceed maximum for user namespaces
     * Validates pod resource requests and limits for webservice namespaces
-    * Validates pod resource limits do not exceed maximum for webservice namespaces
+    * Validates pod resource limits do not exceed maximum for user namespaces
+    * Validates pod resource limits do not exceed maximum for webservice namespaces except Dynamo workers
   * Applies to: Pod in user-?* namespaces and webservice namespaces
 
 * [pod-service-account-validation](templates/pod-service-account-validation.yaml)
@@ -125,6 +125,11 @@ OSC Kyverno policies deployment
     * Validates pod has valid user GID for user namespaces
     * Validates pod has valid group GID for user namespaces
   * Applies to: Pod in user-?* namespaces
+
+* [restrict-adding-capabilities](templates/restrict-adding-capabilities.yaml)
+  * Rules
+    * Validate only IPC_LOCK and SYS_RESOURCE are allowed for Dynamo workers
+  * Applies to: Pod in Dynamo webservice namespaces
 
 * [restrict-host-path](templates/restrict-host-path.yaml)
   * Rules
@@ -363,6 +368,7 @@ OSC Kyverno policies deployment
 | Key | Description | Default |
 |-----|-------------|---------|
 | global |  | `{}` |
+| allowImageVolumes.appNames | Pods where `app.kubernetes.io/name` is allowed to have volumes in the image | `["prometheus","postgresql","minio","silo"]` |
 | users.allowHostPaths | Allowed host paths for user namespaces | `["/var/lib/sss/pipes","/etc/sssd","/etc/nsswitch.conf","/etc/pam.d","/etc/slurm","/var/run/munge/munge.socket.2","/users/?*","/fs/?*","/apps/?*","/nfsroot/?*"]` |
 | users.authorizedRegistries | Authorized registries for user namespaces | `["docker-registry.osc.edu","docker-registry-test.osc.edu"]` |
 | webservices.allowHostPaths | Allowed host paths for webservices | `["/var/lib/sss/pipes","/etc/sssd","/etc/nsswitch.conf","/etc/slurm","/var/run/munge/munge.socket.2","/users/?*","/fs/?*"]` |
@@ -389,5 +395,5 @@ OSC Kyverno policies deployment
 
 * [add-dynamo-resources](templates/add-dynamo-resources.yaml)
   * Rules
-    * Add resource requests and limits to `wait-for-leader-mp` init container
+    * Add resource requests and limits to `wait-for-leader*` init container
   * Applies to: Pod in namespaces using Dynamo

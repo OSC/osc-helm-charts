@@ -4,7 +4,7 @@ UPSTREAM_FROM := ghcr.io/open-webui/open-webui
 UPSTREAM_VERSION := 0.12.5$(SUFFIX)
 FROM := ghcr.io/osc/open-webui
 VERSION := osc-0.12.5-r0$(SUFFIX)
-RELEASE := 0
+RELEASE := 1
 MLFLOW_VERSION := 3.18.0
 TAG = docker-registry.osc.edu/kubernetes/open-webui/open-webui:$(VERSION)-build$(RELEASE)
 
@@ -28,3 +28,7 @@ podman-push:
 
 kind-load:
 	kind load docker-image $(TAG)
+
+check-exists:
+	@echo "Checking if $(TAG) exists"
+	docker manifest inspect $(TAG) > /dev/null 2>&1

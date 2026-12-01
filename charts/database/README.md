@@ -1,6 +1,6 @@
 # database
 
-![Version: 0.18.0](https://img.shields.io/badge/Version-0.18.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
+![Version: 0.21.3](https://img.shields.io/badge/Version-0.21.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
 
 OSC database service Helm Chart
 
@@ -17,7 +17,7 @@ OSC database service Helm Chart
 | https://charts.bitnami.com/bitnami | mariadb | 21.0.8 |
 | https://charts.bitnami.com/bitnami | postgresql | 16.7.27 |
 | https://charts.bitnami.com/bitnami | redis | 23.2.12 |
-| https://osc.github.io/osc-helm-charts/ | osc-common | 0.14.2 |
+| https://osc.github.io/osc-helm-charts/ | osc-common | 0.16.0 |
 | oci://registry-1.docker.io/bitnamicharts | mongodb | 18.5.0 |
 
 ## Usage
@@ -108,16 +108,20 @@ redis:
 | global.networkPolicy.podSelector | Labels for NetworkPolicy podSelector. Defaults to `"osc.common.selectorLabels"` | `nil` |
 | global.networkPolicy.ingressAllowedPods | Labels of pods allowed to Ingress from the same namespace | `[]` |
 | global.storageClass | The persistent storage class | `"webservices-nfs-client"` |
+| global.fileset | The fileset for local-ess or local-scratch storage | `""` |
 | global.imageRegistry | Global value to pass down to database charts to set registry to pull images from | `"docker-registry.osc.edu"` |
 | global.imagePullSecrets | The OSC image pull secret name to use to pull images | `["osc-registry"]` |
 | global.debugGroups | Groups that debug pods | `[]` |
 | global.maintenanceGroups | Groups that can perform maintenance operations | `[]` |
 | global.portforwardGroups | Groups that are allowed to perform port forwarding | `[]` |
 | global.webservicesDeploy.create | Create webservices deployment rolebinding | `true` |
-| global.dataDir.path | Base path for storing MongoDB data | `nil` |
-| global.dataDir.subPath | Subpath for dataDir storage | `nil` |
-| global.security.allowInsecureImages |  | `true` |
 | global.alert.receiver | The alert receiver name | `""` |
+| global.backup.keep | Number of backups to keep | `7` |
+| global.postgresql.auth.postgresPassword | The postgres user admin password | `nil` |
+| global.postgresql.auth.database | The database name | `nil` |
+| global.postgresql.auth.username | The database username | `nil` |
+| global.postgresql.auth.password | The database password | `nil` |
+| global.mongodb.auth.rootPassword | The MongoDB root password | `nil` |
 | imagePullSecret.enable | Manage the image pull secret from osc-common. Disable if this chart is used as a subchart. | `true` |
 | mariadb.enable | Enable MariaDB subchart by setting to `true` | `false` |
 | mariadb.image.repository | The OSC registry path to mariadb replicated image. This value should not need to be changed. | `"webservices/mariadb"` |
@@ -128,11 +132,16 @@ redis:
 | mariadb.metrics.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"kubernetes/bitnami/mysqld-exporter"` |
 | mariadb.metrics.image.tag | The version of replicated image. **This version of must replicated to OSC registry** | `"0.17.2-debian-12-r16"` |
 | mongodb.enable | Enable MongoDB subchart by setting to `true` | `false` |
+| mongodb.auth.usernames | The MongoDB usernames | `[]` |
+| mongodb.auth.passwords | The MongoDB passwords | `[]` |
+| mongodb.auth.databases | The MongoDB databases | `[]` |
 | mongodb.image.repository | The OSC registry path to mongodb replicated image. This value should not need to be changed. | `"kubernetes/bitnami/mongodb"` |
 | mongodb.image.tag | The version of MongoDB image. This tag should be replicated into the OSC registry | `"8.0.13-debian-12-r0"` |
 | mongodb.resources | Set limits for the MongoDB pod | `{"limits":{"cpu":4,"memory":"4Gi"},"requests":{"cpu":1,"memory":"256Mi"}}` |
+| mongodb.backup.cronjob.schedule | MongoDB cron backup schedule | `"@daily"` |
 | mongodb.metrics.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"kubernetes/bitnami/mongodb-exporter"` |
 | mongodb.metrics.image.tag | The version of replicated image. **This version of must replicated to OSC registry** | `"0.47.0-debian-12-r1"` |
+| mongodb.metrics.password | MongoDB metrics password | `nil` |
 | postgresql.enable | Enable PostgreSQL subchart by setting to `true` | `false` |
 | postgresql.image.repository | The OSC registry path to postgresql replicated image. This value should not need to be changed. | `"webservices/postgresql"` |
 | postgresql.image.tag | The version of MariaDB image. **This version of must built by this repo** | `"17.6.0-debian-12-r4"` |
@@ -141,6 +150,8 @@ redis:
 | postgresql.auth.username | The database username | **required** |
 | postgresql.auth.password | The database password | **required** |
 | postgresql.primary.resources | Set limits for primary PostgreSQL pod | `{"limits":{"cpu":"4","memory":"4Gi"},"requests":{"cpu":"1","memory":"256Mi"}}` |
+| postgresql.backup.cronjob.schedule | PostgreSQL cron backup schedule | `"@daily"` |
+| postgresql.backup.cronjob.storage |  | `{}` |
 | postgresql.volumePermissions.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"kubernetes/bitnami/os-shell"` |
 | postgresql.volumePermissions.image.tag | The version of replicated image. **This version of must replicated to OSC registry** | `"12-debian-12-r51"` |
 | postgresql.metrics.enabled |  | `true` |

@@ -19,6 +19,8 @@ rules:
   resources:
     - pods
     - pods/attach
+    - pods/ephemeralcontainers
+    - pods/eviction
     - pods/exec
     - pods/portforward
     - pods/proxy
@@ -63,6 +65,28 @@ rules:
     - statefulsets
     - statefulsets/scale
     - statefulsets/status
+  verbs:
+    - get
+    - list
+    - watch
+- apiGroups:
+    - batch
+  resources:
+    - cronjobs
+    - jobs
+  verbs:
+    - create
+    - delete
+    - deletecollection
+    - patch
+    - update
+- apiGroups:
+    - batch
+  resources:
+    - cronjobs
+    - cronjobs/status
+    - jobs
+    - jobs/status
   verbs:
     - get
     - list

@@ -8,6 +8,13 @@ global:
   # @ignored
   webservicesDeploy:
     create: false
+allowImageVolumes:
+  # -- Pods where `app.kubernetes.io/name` is allowed to have volumes in the image
+  appNames:
+    - prometheus
+    - postgresql
+    - minio
+    - silo
 users:
   # -- Allowed host paths for user namespaces
   allowHostPaths:
@@ -156,6 +163,7 @@ kyverno-policies:
         - key: "{{ request.object.metadata.labels.\"nvidia.com/dynamo-component-type\" || '' }}"
           operator: AnyNotIn
           value:
+            - worker
             - decode
             - prefill
     disallow-capabilities-strict:
@@ -171,6 +179,7 @@ kyverno-policies:
         - key: "{{ request.object.metadata.labels.\"nvidia.com/dynamo-component-type\" || '' }}"
           operator: AnyNotIn
           value:
+            - worker
             - decode
             - prefill
     disallow-privilege-escalation:

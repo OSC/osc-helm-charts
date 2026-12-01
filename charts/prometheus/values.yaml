@@ -26,6 +26,15 @@ global:
 nameOverride: ""
 fullnameOverride: ""
 
+networkPolicy:
+  allowNamespaces:
+    - ingress-nginx
+    - k8-namespace-reaper
+    - keda
+    - headlamp
+    - kube-system
+    - kai-scheduler
+
 kube-prometheus-stack:
   fullnameOverride: prometheus
   crds:
@@ -108,14 +117,13 @@ kube-prometheus-stack:
         app.kubernetes.io/component: server
     prometheusSpec:
       image:
-        # TODO: Use old version if upgrade is problematic
-        # tag: v2.44.0
         # Allow debugging by not using distroless
-        # tag: v3.11.3-distroless
-        tag: v3.11.3
+        # tag: v3.13.5-distroless
+        tag: v3.13.5
       persistentVolumeClaimRetentionPolicy:
         whenDeleted: Retain
         whenScaled: Retain
+      enableAdminAPI: true
       scrapeInterval: 1m
       scrapeTimeout: 10s
       scrapeClasses:
@@ -202,7 +210,10 @@ prometheus-pushgateway:
     interval: 15s
     scrapeTimeout: 10s
   persistentVolume:
-    enabled: false
+    enabled: true
+    accessModes:
+      - ReadWriteMany
+    storageClass: nfs-infra
   networkPolicy:
     customSelectors:
       - podSelector: {}
@@ -213,9 +224,13 @@ prometheus-pushgateway:
     - name: osc-registry
   extraContainers:
     - name: cleaner
-      # Ensure image mirrored to OSC registry
+      # TODO: Use local build until merged and released:
+      # https://github.com/abatilo/pushgateway-cleaner/pull/3
+      # Build:
+      #   docker build --platform linux/amd64 -t docker-registry.osc.edu/kubernetes/pushgateway-cleaner:v0.2.0-osc-r2 .
+      #   docker push docker-registry.osc.edu/kubernetes/pushgateway-cleaner:v0.2.0-osc-r2
       # image: ghcr.io/abatilo/pushgateway-cleaner:v0.1.4
-      image: docker-registry.osc.edu/kubernetes/pushgateway-cleaner:v0.1.4
+      image: docker-registry.osc.edu/kubernetes/pushgateway-cleaner:v0.2.0-osc-r2
       imagePullPolicy: IfNotPresent
       args:
         - '-pushgateway-url'
@@ -225,6 +240,8 @@ prometheus-pushgateway:
         - '-ttl'
         - '5m'
         - '-verbose'
+        - '-exclude-jobs'
+        - 'k8-token-accounting'
       securityContext:
         allowPrivilegeEscalation: false
         capabilities:
@@ -330,14 +347,6 @@ sslExporter:
   service:
     type: ClusterIP
     port: 9219
-    annotations:
-      prometheus.io/scrape: 'true'
-      prometheus.io/path: /metrics
-
-ingressName: ingress-nginx
-namespaceReaper: k8-namespace-reaper
-kedaNamespace: keda
-headlampNamespace: headlamp
 
 kube-state-metrics:
   nameOverride: kube-state-metrics
@@ -370,14 +379,20 @@ dcgm-exporter:
   extraEnv:
     - name: "__DCGM_DBG_LVL"
       value: "NONE"
-  podAnnotations:
-    prometheus.io/scrape: 'true'
-    prometheus.io/port: '9400'
   service:
-    enable: false
     port: 9400
+    annotations:
+      prometheus.io/probe_skip: 'true'
   serviceMonitor:
-    enabled: false
+    enabled: true
+    interval: 60s
+    relabelings:
+    - sourceLabels: [__meta_kubernetes_pod_node_name]
+      regex: '(.+)'
+      replacement: '$1'
+      targetLabel: host
+    - sourceLabels: [host]
+      targetLabel: node
   resources:
     limits:
       cpu: '2'
@@ -387,6 +402,37 @@ dcgm-exporter:
       memory: '512Mi'
   nodeSelector:
     feature.node.kubernetes.io/pci-10de.present: "true"
+
+kubeSummary:
+  name: kube-summary-exporter
+  image:
+    repository: quay.io/utilitywarehouse/kube-summary-exporter
+    tag: v0.4.8
+    pullPolicy: IfNotPresent
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+      - ALL
+    seccompProfile:
+      type: RuntimeDefault
+    privileged: false
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+  resources:
+    limits:
+      cpu: 2
+      memory: 512Mi
+    requests:
+      cpu: 1
+      memory: 128Mi
+  service:
+    type: ClusterIP
+    port: 9779
+    protocol: TCP
+  replicas: 1
 
 hook:
   image:

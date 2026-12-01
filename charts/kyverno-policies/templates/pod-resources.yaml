@@ -72,6 +72,14 @@ spec:
             operations:
             - CREATE
             - UPDATE
+    preconditions:
+      all:
+      - key: "{{`{{ request.object.metadata.labels.\"nvidia.com/dynamo-component\" || '' }}`}}"
+        operator: AnyNotIn
+        value:
+            - worker
+            - decode
+            - prefill
     validate:
       message: "CPU and memory limits exceed max 8 CPUs and 32GB of memory"
       pattern:

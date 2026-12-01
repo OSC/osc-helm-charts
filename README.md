@@ -13,7 +13,6 @@ Charts for deploying OSC specific Kubernetes services using Helm
   - [Environment-Specific Values](#environment-specific-values)
 - [Infrastructure charts](#infrastructure-charts)
   - [prometheus](#prometheus)
-  - [kubernetes-dashboard-proxy](#kubernetes-dashboard-proxy)
   - [paas](#paas)
   - [kyverno-policies](#kyverno-policies)
 - [Docker Images](#docker-images)
@@ -164,9 +163,6 @@ The [prometheus](charts/prometheus) chart deploys Prometheus monitoring solution
 - dcgm-exporter for GPU metrics (when applicable)
 - Integration with osc-common for consistent configuration
 
-### kubernetes-dashboard-proxy
-The [kubernetes-dashboard-proxy](charts/kubernetes-dashboard-proxy) chart deploys a proxy for accessing the Kubernetes Dashboard with OSC-specific configurations.
-
 ### paas
 The [paas](charts/paas/README.md) chart provides a bootstrap Helm chart for OSC's Platform as a Service deployments. It includes:
 
@@ -183,8 +179,6 @@ Docker images are built under the [docker-images](./docker-images/) directory fo
 - [dcgm-exporter](./docker-images/dcgm-exporter/) - NVIDIA DCGM exporter for GPU metrics
 - [mariadb](./docker-images/mariadb/) - MariaDB database image
 - [postgresql](./docker-images/postgresql/) - PostgreSQL database image
-- [nominatim](./docker-images/nominatim/) - Nominatim geocoding service image
-- [postgresql-nominatim](./docker-images/postgresql-nominatim/) - PostgreSQL image with Nominatim support
 
 These images are used by various Helm charts in this repository and are built with OSC-specific configurations and security standards.
 

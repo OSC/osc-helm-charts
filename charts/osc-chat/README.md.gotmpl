@@ -35,6 +35,13 @@ global:
   ingress:
     host: <Ingress host>
     hostAlias: <Ingress host alias>
+    minio:
+      api: <minio host name>
+      console: <minio console host name>
+  minio:
+    auth:
+      rootUser: <minio root username>
+      rootPassword: <minio root password>
   llm:
     host: <LLM server host>
   embedding:
@@ -43,6 +50,7 @@ database:
   postgresql:
     auth:
       postgresPassword: <postgres root password>
+      username: <username>
       password: <postgres database password>
   redis:
     auth:
@@ -53,16 +61,14 @@ rabbitmq:
     username: <rabbitmq root username>
     password: <rabbitmq root password>
 
-minio:
-  auth:
-    rootUser: <minio root username>
-    rootPassword: <minio root password>
-  ingress:
-    hostname: <minio host name>
+qdrant:
+  apiKey: <qdrant API key>
 
 secrets:
   api:
     openaiKey: <LLM server API key>
+    posthogKey: <posthost key>
+    ingestApiKey: <ingest api key>
 ```
 
 {{ template "chart.requirementsSection" . }}

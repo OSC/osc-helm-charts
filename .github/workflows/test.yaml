@@ -30,7 +30,7 @@ jobs:
           version: v4.1.1
       - uses: actions/setup-python@v6
         with:
-          python-version: 3.9
+          python-version: 3.12
       - name: Set up chart-testing
         uses: helm/chart-testing-action@v2.6.1
       - name: Helm login
@@ -45,22 +45,66 @@ jobs:
             helm lint $chart
           done
 
+  generate-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v4.1.1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: 3.12
+      - name: Set up chart-testing
+        uses: helm/chart-testing-action@v2.8.0
+      - name: Generate matrix JSON
+        id: set-matrix
+        run: |
+          ALL=()
+          mapfile -t ALL < <(find charts -maxdepth 1 -mindepth 1 -type d -exec basename {} \;)
+          CHANGED=()
+          while IFS= read -r chart; do
+            name=$(basename $chart)
+            if [[ "$name" == "kyverno-policies" ]]; then
+              CHANGED=("${ALL[@]}")
+              break
+            fi
+            CHANGED+=("$name")
+          done < <(ct list-changed --target-branch ${{ github.event.pull_request.base.ref }} --chart-dirs charts)
+          # Detect no charts changed but test file changed
+          if [[ ${#CHANGED[@]} -eq 0 ]]; then
+            echo "No changes, assign all charts"
+            CHANGED=("${ALL[@]}")
+          fi
+          MATRIX=()
+          for chart in "${CHANGED[@]}"; do
+            if [ ! -d "charts/$chart/ci" ]; then
+              echo "Chart $chat has no ci directory, skipping"
+              continue
+            fi
+            if [ -z "$(ls -A charts/$chart/ci/*-values.yaml)" ]; then
+              echo "Chart $chart has no test values, skipping"
+              continue
+            fi
+            MATRIX+=("$chart")
+          done
+          MATRIX_JSON=$(jq -c -n '$ARGS.positional' --args "${MATRIX[@]}")
+          echo "Generated matrix: $MATRIX_JSON"
+          echo "matrix=$MATRIX_JSON" >> "$GITHUB_OUTPUT"
+
   test-helm:
-    needs: [test-helm-lint]
+    needs: [test-helm-lint, generate-matrix]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        chart:
-          - osc-common
-          - database
-          - webservice
-          - prometheus
-          - kubernetes-dashboard-proxy
-          - kyverno-policies
-          - paas
-          - osc-open-webui
-          - cryosparc
+        chart: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}
     name: Test Helm Chart ${{ matrix.chart }}
     steps:
       - name: Checkout
@@ -73,7 +117,7 @@ jobs:
           version: v4.1.1
       - uses: actions/setup-python@v6
         with:
-          python-version: 3.9
+          python-version: 3.12
       - name: Set up chart-testing
         uses: helm/chart-testing-action@v2.8.0
       - name: Free Disk Space (Ubuntu)
@@ -132,6 +176,7 @@ jobs:
         run: |
           sed -i 's|OSC-IMAGE-PULL-PASSWORD|${{ secrets.OSC_REGISTRY_ROBOT_READ_TOKEN}}|g' charts/*/ci/*.yaml
           sed -i 's|IMAGE-PULL-PASSWORD|${{ secrets.OSC_REGISTRY_ROBOT_WEBSERVICES_READ_TOKEN}}|g' charts/*/ci/*.yaml
+          sed -i 's|IMAGE-PULL-PASSWORD|${{ secrets.OSC_REGISTRY_ROBOT_WEBSERVICES_READ_TOKEN}}|g' .github/config/*.yaml
       - name: Set cryosparc license
         if: matrix.chart == 'cryosparc'
         run: |
@@ -140,18 +185,6 @@ jobs:
         run: |
           helm install prometheus-operator-crds oci://ghcr.io/prometheus-community/charts/prometheus-operator-crds -n prometheus-operator-crds --create-namespace --version 28.0.1 \
             --wait --timeout 300s
-      - name: Install Keycloak
-        run: |
-          helm repo add bitnami https://charts.bitnami.com/bitnami
-          helm install keycloak bitnami/keycloak -n keycloak --create-namespace --version 21.2.0 \
-            -f .github/config/keycloak-values.yaml \
-            --wait --timeout 300s
-      - name: Install Kyverno
-        run: |
-          helm repo add kyverno https://kyverno.github.io/kyverno/
-          helm install kyverno kyverno/kyverno -n kyverno --create-namespace -f .github/config/kyverno-values.yaml --version 3.5.3
-          timeout 240 /bin/bash -c 'until kubectl get pods -n kyverno -l app.kubernetes.io/component=admission-controller -o jsonpath="{.items[0].status.phase}" | grep Running ; do echo "Waiting for Kyverno" ; sleep 10 ; done' || exit 0
-          sleep 60
       - name: Install cert-manager
         run: |
           helm repo add jetstack https://charts.jetstack.io
@@ -161,7 +194,25 @@ jobs:
         run: |
           helm repo add keycloak-cr-operator https://osc.github.io/keycloak-cr-operator/
           helm install keycloak-cr-operator keycloak-cr-operator/keycloak-cr-operator -n keycloak-cr-operator --create-namespace \
-            -f .github/config/keycloak-cr-operator-values.yaml --version v0.0.4 --wait --timeout 300s
+            -f .github/config/keycloak-cr-operator-values.yaml --version v0.1.2 --wait --timeout 300s
+      - name: Install Keycloak
+        run: |
+          helm repo add bitnami https://charts.bitnami.com/bitnami
+          helm install keycloak bitnami/keycloak -n keycloak --create-namespace --version 21.2.0 \
+            -f .github/config/keycloak-values.yaml \
+            --wait --timeout 300s
+      - name: Install Kyverno
+        run: |
+          helm repo add kyverno https://kyverno.github.io/kyverno/
+          helm install kyverno kyverno/kyverno -n kyverno --create-namespace -f .github/config/kyverno-values.yaml --version 3.6.4
+          timeout 120 /bin/bash -c 'until kubectl get pods -n kyverno -l app.kubernetes.io/component=admission-controller -o jsonpath="{range .items[*]}{.status.containerStatuses[*].ready}{end}" | grep "true" ; do echo "Waiting for Kyverno" ; sleep 10 ; done'
+      - name: Install Kyverno policies
+        if: matrix.chart != 'kyverno-policies' && matrix.chart != 'paas'
+        run: |
+          helm dependency build charts/kyverno-policies
+          helm install kyverno-policies charts/kyverno-policies -n kyverno -f .github/config/kyverno-policies-values.yaml
+          kubectl apply -f .github/config/k8-ldap-configmaps.yaml
+          sleep 120
       - name: Setup Environment
         run: |
           sudo apt-get update
@@ -177,7 +228,16 @@ jobs:
           sudo mkdir -p /users/PAS0710
           sudo install -d -o 65534 -g 65534 -m 0700 /users/PAS0710/cryosciapps
       - name: Add namespaces
-        run: kubectl create namespace ${{ matrix.chart }}
+        run: |
+          kubectl create namespace ${{ matrix.chart }}
+      - name: Label namespace (infra)
+        if: matrix.chart == 'prometheus' || matrix.chart == 'kyverno-policies'
+        run: |
+          kubectl label namespace ${{ matrix.chart }} osc.edu/role=infrastructure
+      - name: Label namespace (webservice)
+        if: matrix.chart != 'prometheus' && matrix.chart != 'kyverno-policies'
+        run: |
+          kubectl label namespace ${{ matrix.chart }} osc.edu/role=webservice
       - name: Run chart-testing (install)
         run: |
           ct install --config .github/config/cf.yaml --charts charts/${{ matrix.chart }} --namespace ${{ matrix.chart }}
@@ -194,3 +254,4 @@ jobs:
           set +e
           kubectl logs -n kyverno -l app.kubernetes.io/component=admission-controller
           kubectl logs -n keycloak -l app.kubernetes.io/instance=keycloak --tail=200
+          kubectl logs -n keycloak-cr-operator -l app.kubernetes.io/name=keycloak-cr-operator --tail=200

@@ -55,6 +55,12 @@ global:
   alert:
     # Also pulled from global.env.$environment.alert.receiver
     receiver: sciapps
+    # @ignored
+    storage:
+      role: cryosparc-storage-alert
+      serviceAccount:
+        name: cryosparc-storage-alert
+        namespace: default
   # @ignored
   env:
     production:
@@ -123,18 +129,25 @@ image:
 mounts:
   home: /users/{{ tpl .Values.homeDir . }}/{{ tpl (include "osc.common.serviceAccountValue" .) . }}
   project: /fs/ess/{{ required "Project must be provided" .Values.global.project }}
-  scratch: /fs/scratch/{{ required "Project must be provided" .Values.global.project }}
+  # -- Set to '/fs/scratch/{{ .Values.global.project }}' to enable
+  scratch: ''
   rwDir: {}
 
 admin:
   email: ''
   password: ''
 
+# -- Pod termination grace period seconds
+terminationGracePeriodSeconds: 30
+
 nodeSelector: {}
 
 # @ignored
 podSecurityContext:
   runAsNonRoot: true
+
+# -- Additional env data
+extraEnv: []
 
 # @ignored
 initContainerResources:

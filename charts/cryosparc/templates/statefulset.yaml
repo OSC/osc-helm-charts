@@ -23,6 +23,7 @@ spec:
       annotations:
         checksum/env: {{ include "cryosparc.env" . | sha256sum }}
         checksum/config: {{ include "cryosparc.run.content" . | sha256sum }}
+        checksum/secret: {{ pick (include (print $.Template.BasePath "/secret.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
     spec:
       serviceAccountName: {{ include "cryosparc.name" . }}
       securityContext: {{ toYaml .Values.podSecurityContext | nindent 8 }}
@@ -36,6 +37,7 @@ spec:
         hostnames:
         {{- $nodes | toYaml | nindent 8 }}
       {{- end }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
       initContainers:
       - name: init-{{ include "cryosparc.name" . }}
         image: docker-registry.osc.edu/kubernetes/busybox:latest
@@ -69,7 +71,7 @@ spec:
         lifecycle:
           preStop:
             exec:
-              command: ['sh', '-c', 'cryosparcm', 'stop']   # Fix rollout restart issue
+              command: ["sh", "/scripts/prestop.sh"]
         workingDir: /opt/cryosparc_master
         env:
         - name: TZ
@@ -85,6 +87,9 @@ spec:
             secretKeyRef:
               name: {{ include "cryosparc.name" . }}
               key: license
+      {{- with .Values.extraEnv }}
+        {{- tpl (toYaml .) $ | nindent 8 -}}
+      {{- end }}
         volumeMounts:
         - name: scripts
           mountPath: /scripts
@@ -92,8 +97,10 @@ spec:
           mountPath: /cryosparc_data
         - name: project
           mountPath: {{ tpl .Values.mounts.project . }}
+        {{- if .Values.mounts.scratch }}
         - name: scratch
           mountPath: {{ tpl .Values.mounts.scratch . }}
+        {{- end }}
         - name: home
           mountPath: {{ tpl .Values.mounts.home . }}
         {{- range $name, $path := .Values.mounts.rwDir }}
@@ -157,10 +164,12 @@ spec:
         hostPath:
           path: {{ tpl .Values.mounts.project . }}
           type: Directory
+      {{- if .Values.mounts.scratch }}
       - name: scratch
         hostPath:
           path: {{ tpl .Values.mounts.scratch . }}
           type: Directory
+      {{- end }}
       {{- range $name, $path := .Values.mounts.rwDir }}
       - name: {{ $name | lower }}
         hostPath:

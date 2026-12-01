@@ -17,6 +17,9 @@ spec:
       labels:
         {{- include "osc-chat.frontend.selectorLabels" . | nindent 8 }}
         receiver: '{{ index .Values.global.alert.receiver }}'
+      annotations:
+        checksum/config: {{ include "osc-chat.app.config" . | sha256sum }}
+        checksum/secret: {{ include "osc-chat.app.secrets" . | sha256sum }}
     spec:
       imagePullSecrets:
         - name: {{ include "osc.common.imagePullSecret.name" . }}
@@ -137,6 +140,11 @@ spec:
                 secretKeyRef:
                   name: {{ include "osc-chat.fullname" . }}-app-secrets
                   key: OPENAI_API_KEY
+            - name: INGEST_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "osc-chat.fullname" . }}-app-secrets
+                  key: INGEST_API_KEY
             - name: QDRANT_URL
               value: "http://{{ include "osc-chat.fullname" . }}-qdrant:6333"
             - name: QDRANT_COLLECTION_NAME

@@ -1,4 +1,4 @@
-{{- if .Values.global.maintenanceGroups }}
+{{- if and .Values.global.maintenanceGroups .Values.rbac.create }}
 ---
 kind: Role
 apiVersion: rbac.authorization.k8s.io/v1
@@ -34,6 +34,14 @@ rules:
   - apiGroups:
       - ""
     resources:
+      - pods/ephemeralcontainers
+    verbs:
+      - patch
+      - update
+  - apiGroups:
+      - ""
+    resources:
+      - pods/eviction
       - pods/portforward
       - pods/proxy
       - services/proxy
@@ -50,11 +58,18 @@ rules:
       - apps
     resources:
       - deployments
+      - deployments/scale
+      - deployments/status
       - replicasets
+      - replicasets/scale
+      - replicasets/status
       - statefulsets
+      - statefulsets/scale
+      - statefulsets/status
     verbs:
       - get
       - list
+      - watch
   - apiGroups:
       - apps
     resources:
@@ -63,9 +78,17 @@ rules:
       - replicasets/scale
       - statefulsets/scale
     verbs:
-      - get
+      - create
       - patch
       - update
+  # Needed for rollout restart commands
+  - apiGroups:
+      - apps
+    resources:
+      - deployments
+      - statefulsets
+    verbs:
+      - patch
 ---
 kind: RoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
