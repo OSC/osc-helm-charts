@@ -184,3 +184,25 @@ smd:
       prometheus.io/probe_module: http
       prometheus.io/probe_scheme: http
       prometheus.io/probe_path: /hsm/v2/service/ready
+
+ingress:
+  # -- Ingress class name
+  className: nginx
+  # -- Ingress host
+  # @default -- Site specific
+  host: "{{ .Values.global.ingress.host }}"
+  # -- Ingress TLS
+  # @default -- Site specific
+  tls:
+    - hosts:
+        - '{{ .Values.global.ingress.host }}'
+        - '{{ .Values.global.ingress.hostAlias | default .Values.global.ingress.host }}'
+      secretName: '{{ include "openchami.fullname" $ }}-ingress-cert'
+  # -- Ingress annotations
+  # @default -- Site specific
+  annotations:
+    prometheus.io/probe_scheme: 'https'
+    prometheus.io/probe_module: https-healthz
+    cert-manager.io/cluster-issuer: letsencrypt
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
+    prometheus.io/probe_path: /hsm/v2/service/ready

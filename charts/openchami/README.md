@@ -76,6 +76,10 @@ global:
 | smd.service.type | string | `"ClusterIP"` | Service type |
 | smd.service.port | int | `27779` | Service port |
 | smd.service.annotations | object | site specific | Service annotations |
+| ingress.className | string | `"nginx"` | Ingress class name |
+| ingress.host | string | Site specific | Ingress host |
+| ingress.tls | list | Site specific | Ingress TLS |
+| ingress.annotations | object | Site specific | Ingress annotations |
 
 ## Values
 
@@ -124,3 +128,7 @@ global:
 | smd.service.type | string | `"ClusterIP"` | Service type |
 | smd.service.port | int | `27779` | Service port |
 | smd.service.annotations | object | site specific | Service annotations |
+| ingress.className | string | `"nginx"` | Ingress class name |
+| ingress.host | string | Site specific | Ingress host |
+| ingress.tls | list | Site specific | Ingress TLS |
+| ingress.annotations | object | Site specific | Ingress annotations |

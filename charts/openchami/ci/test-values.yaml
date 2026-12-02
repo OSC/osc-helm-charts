@@ -4,6 +4,9 @@ global:
     password: IMAGE-PULL-PASSWORD
   nodeSelectorRole: test
   storageClass: standard
+  ingress:
+    host: test.example.com
+    hostAlias: example.com
   postgresql:
     auth:
       postgresPassword: changeme
