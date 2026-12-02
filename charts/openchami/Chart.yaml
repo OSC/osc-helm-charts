@@ -4,6 +4,8 @@ description: A Helm chart for OpenCHAMI
 type: application
 version: 0.1.0
 appVersion: "v0.2.1"
+maintainers:
+  - name: treydock
 dependencies:
   - name: osc-common
     version: 0.20.0
