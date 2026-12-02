@@ -18,7 +18,7 @@ spec:
   type: {{ .Values.smd.service.type }}
   ports:
     - port: {{ .Values.smd.service.port }}
-      targetPort: {{ .Values.smd.deployment.containerPort }}
+      targetPort: {{ .Values.smd.containerPort }}
       name: smd
       protocol: TCP
   selector:

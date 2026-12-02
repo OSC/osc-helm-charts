@@ -70,3 +70,4 @@ Create the SMD image name
 {{- $tag := .Values.smd.image.tag -}}
 {{- printf "%s/%s:%s" $registry $image $tag -}}
 {{- end -}}
+

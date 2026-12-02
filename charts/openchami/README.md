@@ -44,11 +44,12 @@ global:
 | global.ingress.hostAlias | string | **required** | Ingress host alias |
 | global.auth | object | `{}` |  |
 | global.storageClass | string | `"nfs-webservice"` | Storage class for persistence |
+| global.imageRegistry | string | `"docker-registry.osc.edu"` | Global image registry |
 | global.postgresql.auth.postgresPassword | string | `nil` | postgres password |
 | global.postgresql.auth.password | string | `nil` | openwebui user password |
 | commonLabels | object | Site specific labels | Common labels to apply to all openchami resources |
 | database | object | `{}` |  |
-| smd | object | `{"affinity":{},"containerPort":27779,"dbHost":"{{ printf \"%s.%s.svc.%s\" .Values.global.postgresql.fullnameOverride .Release.Namespace .Values.clusterDomain }}","dbName":"{{ .Values.global.postgresql.auth.database }}","dbOpts":"sslmode=disable","dbPassword":"{{ .Values.global.postgresql.auth.password }}","dbPort":"5432","dbUser":"{{ .Values.global.postgresql.auth.username }}","image":{"name":"smd","pullPolicy":"IfNotPresent","repository":"ghcr.io/openchami","tag":"v2.20.5"},"initContainer":{"resources":{"limits":{"cpu":1,"memory":"512Mi"},"requests":{"cpu":"500m","memory":"256Mi"}}},"livenessProbe":{"failureThreshold":6,"periodSeconds":5,"timeoutSeconds":5},"nodeSelector":{"{{ include \"osc.common.nodeSelectorRoleKey\" . }}":""},"podSecurityContext":{"fsGroup":65534,"runAsGroup":65534,"runAsNonRoot":true,"runAsUser":65534},"readinessProbe":{"failureThreshold":6,"periodSeconds":5,"timeoutSeconds":5},"replicaCount":1,"resources":{"limits":{"cpu":4,"memory":"2Gi"},"requests":{"cpu":1,"memory":"512Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"privileged":false,"seccompProfile":{"type":"RuntimeDefault"}},"service":{"annotations":{},"port":27779,"type":"ClusterIP"},"startupProbe":{"failureThreshold":6,"initialDelaySeconds":10,"periodSeconds":5,"timeoutSeconds":5},"tolerations":{}}` | SMD (Service Management Daemon) configuration |
+| smd | object | `{"affinity":{},"containerPort":27779,"dbHost":"{{ printf \"%s.%s.svc.%s\" .Values.global.postgresql.fullnameOverride .Release.Namespace .Values.clusterDomain }}","dbName":"{{ .Values.global.postgresql.auth.database }}","dbOpts":"sslmode=disable","dbPassword":"{{ .Values.global.postgresql.auth.password }}","dbPort":"5432","dbUser":"{{ .Values.global.postgresql.auth.username }}","image":{"pullPolicy":"IfNotPresent","registry":"ghcr.io","repository":"openchami/smd","tag":"v2.20.5"},"imagePullSecrets":[{"name":"{{ .Values.global.imagePullSecret.name }}"}],"initContainer":{"resources":{"limits":{"cpu":1,"memory":"512Mi"},"requests":{"cpu":"500m","memory":"256Mi"}}},"livenessProbe":{"failureThreshold":6,"periodSeconds":5,"timeoutSeconds":5},"nodeSelector":{"{{ include \"osc.common.nodeSelectorRoleKey\" . }}":""},"podSecurityContext":{"fsGroup":65534,"runAsGroup":65534,"runAsNonRoot":true,"runAsUser":65534},"readinessProbe":{"failureThreshold":6,"periodSeconds":5,"timeoutSeconds":5},"replicaCount":1,"resources":{"limits":{"cpu":4,"memory":"2Gi"},"requests":{"cpu":1,"memory":"512Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"privileged":false,"seccompProfile":{"type":"RuntimeDefault"}},"service":{"annotations":{"prometheus.io/probe_module":"http","prometheus.io/probe_path":"/hsm/v2/service/ready","prometheus.io/probe_scheme":"http"},"port":27779,"type":"ClusterIP"},"startupProbe":{"failureThreshold":6,"initialDelaySeconds":10,"periodSeconds":5,"timeoutSeconds":5},"tolerations":{}}` | SMD (Service Management Daemon) configuration |
 | smd.dbHost | string | `"{{ printf \"%s.%s.svc.%s\" .Values.global.postgresql.fullnameOverride .Release.Namespace .Values.clusterDomain }}"` | Database host (defaults to postgresql service) |
 | smd.dbPort | string | `"5432"` | Database port |
 | smd.dbName | string | `"{{ .Values.global.postgresql.auth.database }}"` | Database name |
@@ -56,10 +57,11 @@ global:
 | smd.dbUser | string | `"{{ .Values.global.postgresql.auth.username }}"` | Database user |
 | smd.dbPassword | string | **required** | Database password (required) |
 | smd.replicaCount | int | `1` | Number of replicas |
-| smd.image.repository | string | `"ghcr.io/openchami"` | Image repository |
-| smd.image.name | string | `"smd"` | Image name |
+| smd.image.registry | string | `"ghcr.io"` | Image registry |
+| smd.image.repository | string | `"openchami/smd"` | Image repository (relative to registry) |
 | smd.image.tag | string | `"v2.20.5"` | Image tag |
 | smd.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
+| smd.imagePullSecrets | list | `[{"name":"{{ .Values.global.imagePullSecret.name }}"}]` | Image pull secrets for SMD |
 | smd.containerPort | int | `27779` | Container port |
 | smd.resources | object | `{"limits":{"cpu":4,"memory":"2Gi"},"requests":{"cpu":1,"memory":"512Mi"}}` | Resources for the main smd container |
 | smd.initContainer | object | `{"resources":{"limits":{"cpu":1,"memory":"512Mi"},"requests":{"cpu":"500m","memory":"256Mi"}}}` | Resources for the smd-init initContainer |
@@ -73,7 +75,7 @@ global:
 | smd.tolerations | object | `{}` | Tolerations for pod scheduling |
 | smd.service.type | string | `"ClusterIP"` | Service type |
 | smd.service.port | int | `27779` | Service port |
-| smd.service.annotations | object | `{}` | Service annotations |
+| smd.service.annotations | object | site specific | Service annotations |
 
 ## Values
 
@@ -90,11 +92,12 @@ global:
 | global.ingress.hostAlias | string | **required** | Ingress host alias |
 | global.auth | object | `{}` |  |
 | global.storageClass | string | `"nfs-webservice"` | Storage class for persistence |
+| global.imageRegistry | string | `"docker-registry.osc.edu"` | Global image registry |
 | global.postgresql.auth.postgresPassword | string | `nil` | postgres password |
 | global.postgresql.auth.password | string | `nil` | openwebui user password |
 | commonLabels | object | Site specific labels | Common labels to apply to all openchami resources |
 | database | object | `{}` |  |
-| smd | object | `{"affinity":{},"containerPort":27779,"dbHost":"{{ printf \"%s.%s.svc.%s\" .Values.global.postgresql.fullnameOverride .Release.Namespace .Values.clusterDomain }}","dbName":"{{ .Values.global.postgresql.auth.database }}","dbOpts":"sslmode=disable","dbPassword":"{{ .Values.global.postgresql.auth.password }}","dbPort":"5432","dbUser":"{{ .Values.global.postgresql.auth.username }}","image":{"name":"smd","pullPolicy":"IfNotPresent","repository":"ghcr.io/openchami","tag":"v2.20.5"},"initContainer":{"resources":{"limits":{"cpu":1,"memory":"512Mi"},"requests":{"cpu":"500m","memory":"256Mi"}}},"livenessProbe":{"failureThreshold":6,"periodSeconds":5,"timeoutSeconds":5},"nodeSelector":{"{{ include \"osc.common.nodeSelectorRoleKey\" . }}":""},"podSecurityContext":{"fsGroup":65534,"runAsGroup":65534,"runAsNonRoot":true,"runAsUser":65534},"readinessProbe":{"failureThreshold":6,"periodSeconds":5,"timeoutSeconds":5},"replicaCount":1,"resources":{"limits":{"cpu":4,"memory":"2Gi"},"requests":{"cpu":1,"memory":"512Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"privileged":false,"seccompProfile":{"type":"RuntimeDefault"}},"service":{"annotations":{},"port":27779,"type":"ClusterIP"},"startupProbe":{"failureThreshold":6,"initialDelaySeconds":10,"periodSeconds":5,"timeoutSeconds":5},"tolerations":{}}` | SMD (Service Management Daemon) configuration |
+| smd | object | `{"affinity":{},"containerPort":27779,"dbHost":"{{ printf \"%s.%s.svc.%s\" .Values.global.postgresql.fullnameOverride .Release.Namespace .Values.clusterDomain }}","dbName":"{{ .Values.global.postgresql.auth.database }}","dbOpts":"sslmode=disable","dbPassword":"{{ .Values.global.postgresql.auth.password }}","dbPort":"5432","dbUser":"{{ .Values.global.postgresql.auth.username }}","image":{"pullPolicy":"IfNotPresent","registry":"ghcr.io","repository":"openchami/smd","tag":"v2.20.5"},"imagePullSecrets":[{"name":"{{ .Values.global.imagePullSecret.name }}"}],"initContainer":{"resources":{"limits":{"cpu":1,"memory":"512Mi"},"requests":{"cpu":"500m","memory":"256Mi"}}},"livenessProbe":{"failureThreshold":6,"periodSeconds":5,"timeoutSeconds":5},"nodeSelector":{"{{ include \"osc.common.nodeSelectorRoleKey\" . }}":""},"podSecurityContext":{"fsGroup":65534,"runAsGroup":65534,"runAsNonRoot":true,"runAsUser":65534},"readinessProbe":{"failureThreshold":6,"periodSeconds":5,"timeoutSeconds":5},"replicaCount":1,"resources":{"limits":{"cpu":4,"memory":"2Gi"},"requests":{"cpu":1,"memory":"512Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"privileged":false,"seccompProfile":{"type":"RuntimeDefault"}},"service":{"annotations":{"prometheus.io/probe_module":"http","prometheus.io/probe_path":"/hsm/v2/service/ready","prometheus.io/probe_scheme":"http"},"port":27779,"type":"ClusterIP"},"startupProbe":{"failureThreshold":6,"initialDelaySeconds":10,"periodSeconds":5,"timeoutSeconds":5},"tolerations":{}}` | SMD (Service Management Daemon) configuration |
 | smd.dbHost | string | `"{{ printf \"%s.%s.svc.%s\" .Values.global.postgresql.fullnameOverride .Release.Namespace .Values.clusterDomain }}"` | Database host (defaults to postgresql service) |
 | smd.dbPort | string | `"5432"` | Database port |
 | smd.dbName | string | `"{{ .Values.global.postgresql.auth.database }}"` | Database name |
@@ -102,10 +105,11 @@ global:
 | smd.dbUser | string | `"{{ .Values.global.postgresql.auth.username }}"` | Database user |
 | smd.dbPassword | string | **required** | Database password (required) |
 | smd.replicaCount | int | `1` | Number of replicas |
-| smd.image.repository | string | `"ghcr.io/openchami"` | Image repository |
-| smd.image.name | string | `"smd"` | Image name |
+| smd.image.registry | string | `"ghcr.io"` | Image registry |
+| smd.image.repository | string | `"openchami/smd"` | Image repository (relative to registry) |
 | smd.image.tag | string | `"v2.20.5"` | Image tag |
 | smd.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
+| smd.imagePullSecrets | list | `[{"name":"{{ .Values.global.imagePullSecret.name }}"}]` | Image pull secrets for SMD |
 | smd.containerPort | int | `27779` | Container port |
 | smd.resources | object | `{"limits":{"cpu":4,"memory":"2Gi"},"requests":{"cpu":1,"memory":"512Mi"}}` | Resources for the main smd container |
 | smd.initContainer | object | `{"resources":{"limits":{"cpu":1,"memory":"512Mi"},"requests":{"cpu":"500m","memory":"256Mi"}}}` | Resources for the smd-init initContainer |
@@ -119,4 +123,4 @@ global:
 | smd.tolerations | object | `{}` | Tolerations for pod scheduling |
 | smd.service.type | string | `"ClusterIP"` | Service type |
 | smd.service.port | int | `27779` | Service port |
-| smd.service.annotations | object | `{}` | Service annotations |
+| smd.service.annotations | object | site specific | Service annotations |
