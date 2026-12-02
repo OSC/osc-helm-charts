@@ -28,12 +28,31 @@ spec:
         {{- with .Values.commonLabels }}
         {{- tpl (toYaml .) $ | nindent 8 }}
         {{- end }}
+      annotations:
+        checksum/configmap: {{ pick (include (print $.Template.BasePath "/smd/configmap.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/secret: {{ pick (include (print $.Template.BasePath "/smd/secret.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
     spec:
+      serviceAccountName: {{ printf "%s-smd" (include "openchami.fullname" .) | quote }}
       {{- with .Values.smd.podSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       initContainers:
+        - name: db-wait
+          image: {{ tpl .Values.smd.dbWait.image.repository $ }}:{{ .Values.smd.dbWait.image.tag }}
+          imagePullPolicy: {{ .Values.smd.dbWait.image.pullPolicy }}
+          command:
+            - /bin/bash
+            - -c
+            - |
+              echo "Wait for postgresql"
+              kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app.kubernetes.io/name=postgresql -l app.kubernetes.io/component=primary --timeout=300s
+          {{- with .Values.smd.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.smd.dbWait.resources | nindent 12 }}
         - name: smd-init
           image: {{ include "openchami.smd.image" . }}
           imagePullPolicy: {{ .Values.smd.image.pullPolicy }}

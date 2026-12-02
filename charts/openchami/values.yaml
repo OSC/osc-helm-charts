@@ -99,6 +99,19 @@ smd:
   # -- Image pull secrets for SMD
   imagePullSecrets:
     - name: '{{ .Values.global.imagePullSecret.name }}'
+  # @ignored
+  dbWait:
+    image:
+      repository: '{{ .Values.global.imagePullSecret.registry }}/kubernetes/portainer/kubectl-shell'
+      tag: "2.39.0"
+      pullPolicy: IfNotPresent
+    resources:
+      limits:
+        cpu: 1
+        memory: 512Mi
+      requests:
+        cpu: 250m
+        memory: 64Mi
   # -- Container port
   containerPort: 27779
   # -- Resources for the main smd container
@@ -166,4 +179,8 @@ smd:
     # -- Service port
     port: 27779
     # -- Service annotations
-    annotations: {}
+    # @default -- site specific
+    annotations:
+      prometheus.io/probe_module: http
+      prometheus.io/probe_scheme: http
+      prometheus.io/probe_path: /hsm/v2/service/ready
