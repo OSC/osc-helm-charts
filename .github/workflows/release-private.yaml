@@ -85,11 +85,11 @@ jobs:
                 -f sha="${{ github.sha }}"
             fi
             # Extract unique HTTP/HTTPS repository URLs from Chart.yaml
-            REPOS=$(yq '.dependencies[].repository // ""' "$chart/Chart.yaml" | grep -E '^https?://' | sort -u)
-            if [ -n "$REPOS" ]; then
+            DEPS=$(yq '.dependencies[].repository // ""' "$chart/Chart.yaml" | grep -E '^https?://' | sort -u)
+            if [ -n "$DEPS" ]; then
               INDEX=0
-              for REPO in $REPOS; do
-                helm repo add "dep-repo-${INDEX}" "$REPO"
+              for DEP in $DEPS; do
+                helm repo add "dep-repo-${INDEX}" "$DEP"
                 INDEX=$((INDEX + 1))
               done
               helm repo update
