@@ -94,7 +94,8 @@ smd:
     # -- Image registry
     registry: ghcr.io
     # -- Image repository (relative to registry)
-    repository: openchami/smd
+    # @default -- Site specific
+    repository: kubernetes/openchami/smd
     # -- Image tag
     tag: "v2.20.5"
     # -- Image pull policy
