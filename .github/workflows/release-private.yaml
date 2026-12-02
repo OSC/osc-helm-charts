@@ -11,6 +11,7 @@ on:
       - 'charts-private/**'
 
 permissions:
+  actions: read
   contents: write
   pull-requests: write
 
@@ -35,6 +36,7 @@ jobs:
       - name: Wait for Test Workflow
         uses: ArcticLampyrid/action-wait-for-workflow@v1
         if: github.event_name == 'pull_request'
+        timeout-minutes: 30
         with:
           workflow: test-private.yaml
       - name: Log in to GitHub Container Registry
