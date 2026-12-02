@@ -12,10 +12,6 @@ metadata:
     {{- end }}
 spec:
   replicas: {{ .Values.smd.replicaCount }}
-  {{- with .Values.smd.imagePullSecrets }}
-  imagePullSecrets:
-    {{- tpl (toYaml .) $ | nindent 4 }}
-  {{- end }}
   selector:
     matchLabels:
       app: smd
@@ -33,6 +29,10 @@ spec:
         checksum/secret: {{ pick (include (print $.Template.BasePath "/smd/secret.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
     spec:
       serviceAccountName: {{ printf "%s-smd" (include "openchami.fullname" .) | quote }}
+      {{- with .Values.smd.imagePullSecrets }}
+      imagePullSecrets:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
       {{- with .Values.smd.podSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
