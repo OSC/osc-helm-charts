@@ -1,4 +1,4 @@
-name: Cleanup PR Images
+name: Cleanup PR Images on PR close
 on:
   pull_request:
     types: [closed]
