@@ -4,6 +4,12 @@
 
 A Helm chart for OpenCHAMI
 
+## Maintainers
+
+| Name | Email | Url |
+| ---- | ------ | --- |
+| treydock |  |  |
+
 ## Requirements
 
 | Repository | Name | Version |
