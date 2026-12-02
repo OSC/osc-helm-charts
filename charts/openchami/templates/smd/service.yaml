@@ -1,0 +1,26 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: {{ .Release.Namespace }}
+  name: smd
+  labels:
+    app: smd
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+  {{- with .Values.smd.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.smd.service.type }}
+  ports:
+    - port: {{ .Values.smd.service.port }}
+      targetPort: {{ .Values.smd.deployment.containerPort }}
+      name: smd
+      protocol: TCP
+  selector:
+    app: smd
+    {{- include "openchami.selectorLabels" . | nindent 4 }}
