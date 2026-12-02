@@ -86,6 +86,16 @@ jobs:
                 -f ref="refs/tags/$tag" \
                 -f sha="${{ github.sha }}"
             fi
+            # Extract unique HTTP/HTTPS repository URLs from Chart.yaml
+            REPOS=$(yq '.dependencies[].repository // ""' "$chart/Chart.yaml" | grep -E '^https?://' | sort -u)
+            if [ -n "$REPOS" ]; then
+              INDEX=0
+              for REPO in $REPOS; do
+                helm repo add "dep-repo-${INDEX}" "$REPO"
+                INDEX=$((INDEX + 1))
+              done
+              helm repo update
+            fi
             package=$(helm package $chart -u -d /tmp --version $version | awk '{print $NF}')
             echo "Publish $package"
             helm push $package $REPO
