@@ -1,0 +1,15 @@
+name: Cleanup PR Images on PR close
+on:
+  pull_request:
+    types: [closed]
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - uses: dataaxiom/ghcr-cleanup-action@v1
+        with:
+          packages: 'osc/charts/*'
+          delete-tags: '*pr.${{ github.event.pull_request.number }}.*'
+          keep-n-tagged: 2

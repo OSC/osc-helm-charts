@@ -166,6 +166,8 @@ scaling:
   #   threshold: 2
 
 podMonitor:
+  # -- Enable the PodMonitor
+  enable: true
   # -- Additional relabelings
   relabelings: []
   # -- Additional metric relabelings
