@@ -23,8 +23,8 @@ global:
   imagePullSecret:
     password: SECRET
   ingress:
-    host: testuser.k8.osc.edu
-    hostAlias: testuser.osc.edu
+    host: openchami.k8.example.com
+    hostAlias: openchami.example.com
   postgresql:
     auth:
       postgresPassword: secret
@@ -33,4 +33,4 @@ global:
 
 {{ template "chart.valuesSection" . }}
 
-{{ template "chart.valuesSection" . }}
+{{ template "helm-docs.versionFooter" . }}
