@@ -69,17 +69,20 @@ database:
     # @ignored
     enable: true
 
-# -- SMD (Service Management Daemon) configuration
+# SMD (Service Management Daemon) configuration
 smd:
   # -- Database host (defaults to postgresql service)
+  # @default -- Site specific
   dbHost: '{{ printf "%s.%s.svc.%s" .Values.global.postgresql.fullnameOverride .Release.Namespace .Values.clusterDomain }}'
   # -- Database port
   dbPort: "5432"
   # -- Database name
+  # @default -- Site specific
   dbName: '{{ .Values.global.postgresql.auth.database }}'
   # -- Database options (SSL mode)
   dbOpts: sslmode=disable
   # -- Database user
+  # @default -- Site specific
   dbUser: '{{ .Values.global.postgresql.auth.username }}'
   # -- Database password (required)
   # @default -- **required**
@@ -97,6 +100,7 @@ smd:
     # -- Image pull policy
     pullPolicy: IfNotPresent
   # -- Image pull secrets for SMD
+  # @default -- Site specific
   imagePullSecrets:
     - name: '{{ .Values.global.imagePullSecret.name }}'
   # @ignored
@@ -114,22 +118,28 @@ smd:
         memory: 64Mi
   # -- Container port
   containerPort: 27779
-  # -- Resources for the main smd container
   resources:
     limits:
+      # -- smd cpu limit
       cpu: 4
+      # -- smd memory limit
       memory: 2Gi
     requests:
+      # -- smd cpu request
       cpu: 1
+      # -- smd memory request
       memory: 512Mi
-  # -- Resources for the smd-init initContainer
   initContainer:
     resources:
       limits:
+        # -- smd init cpu limit
         cpu: 1
+        # -- smd init memory limit
         memory: 512Mi
       requests:
+        # -- smd init cpu request
         cpu: 500m
+        # -- smd init memory request
         memory: 256Mi
   # -- Pod security context for SMD
   # @default -- Non-root setup
@@ -149,17 +159,20 @@ smd:
       type: RuntimeDefault
     privileged: false
   # -- Startup probe configuration
+  # @default -- Site specific
   startupProbe:
     initialDelaySeconds: 10
     periodSeconds: 5
     timeoutSeconds: 5
     failureThreshold: 6
   # -- Liveness probe configuration
+  # @default -- Site specific
   livenessProbe:
     periodSeconds: 5
     timeoutSeconds: 5
     failureThreshold: 6
   # -- Readiness probe configuration
+  # @default -- Site specific
   readinessProbe:
     periodSeconds: 5
     timeoutSeconds: 5
@@ -184,6 +197,9 @@ smd:
       prometheus.io/probe_module: http
       prometheus.io/probe_scheme: http
       prometheus.io/probe_path: /hsm/v2/service/ready
+  networkPolicy:
+    # -- Enable the smd network policy
+    enable: true
 
 ingress:
   # -- Ingress class name
