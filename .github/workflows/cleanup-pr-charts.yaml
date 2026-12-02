@@ -11,6 +11,6 @@ jobs:
       - uses: dataaxiom/ghcr-cleanup-action@v1
         with:
           token: ${{ secrets.PACKAGE_PAT }}
-          packages: 'osc/charts/*'
+          packages: 'charts/*'
           delete-tags: '*pr.${{ github.event.pull_request.number }}.*'
           keep-n-tagged: 2
