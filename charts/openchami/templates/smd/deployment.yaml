@@ -56,7 +56,7 @@ spec:
         - name: smd-init
           image: {{ include "openchami.smd.image" . }}
           imagePullPolicy: {{ .Values.smd.image.pullPolicy }}
-          command: ["/bin/sh", "-c", "/smd-init"]
+          command: ["/smd-init"]
           {{- with .Values.smd.securityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
