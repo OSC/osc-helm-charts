@@ -11,6 +11,7 @@ on:
       - 'charts/**'
 
 permissions:
+  actions: read
   contents: write
   packages: write
   pull-requests: write
