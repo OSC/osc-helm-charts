@@ -1,0 +1,97 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smd
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: smd
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+spec:
+  replicas: {{ .Values.smd.replicaCount }}
+  {{- with .Values.smd.imagePullSecrets }}
+  imagePullSecrets:
+    {{- tpl (toYaml .) $ | nindent 4 }}
+  {{- end }}
+  selector:
+    matchLabels:
+      app: smd
+      {{- include "openchami.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: smd
+        {{- include "openchami.selectorLabels" . | nindent 8 }}
+        {{- with .Values.commonLabels }}
+        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.smd.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: smd-init
+          image: {{ include "openchami.smd.image" . }}
+          imagePullPolicy: {{ .Values.smd.image.pullPolicy }}
+          command: ["/bin/sh", "-c", "/smd-init"]
+          {{- with .Values.smd.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-smd-config
+            - secretRef:
+                name: {{ include "openchami.fullname" . }}-smd-secrets
+          resources:
+            {{- toYaml .Values.smd.initContainer.resources | nindent 12 }}
+      containers:
+        - name: smd
+          image: {{ include "openchami.smd.image" . }}
+          imagePullPolicy: {{ .Values.smd.image.pullPolicy }}
+          {{- with .Values.smd.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: smd
+              containerPort: {{ .Values.smd.containerPort }}
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /hsm/v2/service/ready
+              port: {{ .Values.smd.containerPort }}
+            {{- toYaml .Values.smd.startupProbe | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /hsm/v2/service/ready
+              port: {{ .Values.smd.containerPort }}
+            {{- toYaml .Values.smd.livenessProbe | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /hsm/v2/service/ready
+              port: {{ .Values.smd.containerPort }}
+            {{- toYaml .Values.smd.readinessProbe | nindent 12 }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-smd-config
+            - secretRef:
+                name: {{ include "openchami.fullname" . }}-smd-secrets
+          resources:
+            {{- toYaml .Values.smd.resources | nindent 12 }}
+      {{- with .Values.smd.nodeSelector }}
+      nodeSelector:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
+      {{- with .Values.smd.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.smd.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

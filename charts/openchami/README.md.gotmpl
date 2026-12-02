@@ -1,0 +1,36 @@
+{{ template "chart.header" . }}
+{{ template "chart.deprecationWarning" . }}
+
+{{ template "chart.badgesSection" . }}
+
+{{ template "chart.description" . }}
+
+{{ template "chart.homepageLine" . }}
+
+{{ template "chart.maintainersSection" . }}
+
+{{ template "chart.sourcesSection" . }}
+
+{{ template "chart.requirementsSection" . }}
+
+## Usage
+
+Define necessary values:
+
+```yaml
+global:
+  oscServiceAccount: testuser
+  imagePullSecret:
+    password: SECRET
+  ingress:
+    host: testuser.k8.osc.edu
+    hostAlias: testuser.osc.edu
+  postgresql:
+    auth:
+      postgresPassword: secret
+      password: secret
+```
+
+{{ template "chart.valuesSection" . }}
+
+{{ template "chart.valuesSection" . }}

@@ -1,0 +1,169 @@
+global:
+  # -- The service account used by OSC deployments.
+  oscServiceAccount: openchami
+  # -- The deployment's OSC environment
+  environment: production
+  # -- The nodeSelector role
+  nodeSelectorRole: webservices
+  imagePullSecret:
+    # -- Create the image pull secret
+    create: true
+    # -- image pull secret name
+    name: osc-registry
+    # -- OSC registry address
+    registry: docker-registry.osc.edu
+    # -- The image pull secret password for database images
+    # @default -- **required**
+    password:
+  # @ignored
+  networkPolicy:
+    create: false
+    ingressNamespace: ingress-nginx
+    prometheusNamespace: prometheus
+  # @ignored
+  webservicesDeploy:
+    create: false
+  ingress:
+    # -- Ingress host
+    # @default -- **required**
+    host: ""
+    # -- Ingress host alias
+    # @default -- **required**
+    hostAlias: ""
+  auth:
+    # @ignored
+    enable: false
+    # @ignored
+    keycloakClient:
+      forceCreate: true
+  # -- Storage class for persistence
+  storageClass: nfs-webservice
+  # -- Global image registry
+  imageRegistry: docker-registry.osc.edu
+  postgresql:
+    auth:
+      # -- postgres password
+      postgresPassword:
+      # @ignored
+      username: smd
+      # -- openwebui user password
+      password:
+      # @ignored
+      database: smd
+    # @ignored
+    fullnameOverride: smd-postgresql
+
+# @ignored
+clusterDomain: cluster.local
+# -- Common labels to apply to all openchami resources
+# @default -- Site specific labels
+commonLabels:
+  '{{ include "osc.common.serviceAccountKey" . }}': '{{ include "osc.common.serviceAccountValue" . }}'
+
+database:
+  # @ignored
+  oscCommon:
+    enable: false
+  # @ignored
+  postgresql:
+    # @ignored
+    enable: true
+
+# -- SMD (Service Management Daemon) configuration
+smd:
+  # -- Database host (defaults to postgresql service)
+  dbHost: '{{ printf "%s.%s.svc.%s" .Values.global.postgresql.fullnameOverride .Release.Namespace .Values.clusterDomain }}'
+  # -- Database port
+  dbPort: "5432"
+  # -- Database name
+  dbName: '{{ .Values.global.postgresql.auth.database }}'
+  # -- Database options (SSL mode)
+  dbOpts: sslmode=disable
+  # -- Database user
+  dbUser: '{{ .Values.global.postgresql.auth.username }}'
+  # -- Database password (required)
+  # @default -- **required**
+  dbPassword: '{{ .Values.global.postgresql.auth.password }}'
+
+  # -- Number of replicas
+  replicaCount: 1
+  image:
+    # -- Image registry
+    registry: ghcr.io
+    # -- Image repository (relative to registry)
+    repository: openchami/smd
+    # -- Image tag
+    tag: "v2.20.5"
+    # -- Image pull policy
+    pullPolicy: IfNotPresent
+  # -- Image pull secrets for SMD
+  imagePullSecrets:
+    - name: '{{ .Values.global.imagePullSecret.name }}'
+  # -- Container port
+  containerPort: 27779
+  # -- Resources for the main smd container
+  resources:
+    limits:
+      cpu: 4
+      memory: 2Gi
+    requests:
+      cpu: 1
+      memory: 512Mi
+  # -- Resources for the smd-init initContainer
+  initContainer:
+    resources:
+      limits:
+        cpu: 1
+        memory: 512Mi
+      requests:
+        cpu: 500m
+        memory: 256Mi
+  # -- Pod security context for SMD
+  # @default -- Non-root setup
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    fsGroup: 65534
+  # -- Security context for SMD container
+  # @default -- Non-root setup
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault
+    privileged: false
+  # -- Startup probe configuration
+  startupProbe:
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 6
+  # -- Liveness probe configuration
+  livenessProbe:
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 6
+  # -- Readiness probe configuration
+  readinessProbe:
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 6
+  # -- Node selector for pod assignment
+  # @default -- Site specific values
+  nodeSelector:
+    '{{ include "osc.common.nodeSelectorRoleKey" . }}': ''
+  # -- Affinity rules for pod scheduling
+  affinity: {}
+  # -- Tolerations for pod scheduling
+  tolerations: {}
+
+  service:
+    # -- Service type
+    type: ClusterIP
+    # -- Service port
+    port: 27779
+    # -- Service annotations
+    annotations: {}

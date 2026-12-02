@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ include "openchami.fullname" . }}-smd-test-connection"
+  labels:
+    {{- include "openchami.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+spec:
+  containers:
+    - name: wget
+      image: busybox
+      command: ['wget']
+      args: ['smd:{{ .Values.smd.service.port }}']
+  restartPolicy: Never
