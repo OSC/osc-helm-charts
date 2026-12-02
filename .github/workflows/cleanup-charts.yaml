@@ -12,6 +12,7 @@ jobs:
     steps:
       - uses: dataaxiom/ghcr-cleanup-action@v1
         with:
+          token: ${{ secrets.PACKAGE_PAT }}
           packages: 'osc/charts/*'
           delete-tags: '*.pr.*'
           older-than: 1 month
