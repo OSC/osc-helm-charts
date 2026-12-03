@@ -98,7 +98,15 @@ jobs:
             fi
             package=$(helm package $chart -u -d /tmp --version $version | awk '{print $NF}')
             echo "Publish $package"
+            set +e
             helm push $package $REPO
+            RET=$?
+            set -e
+            if [ $RET -ne 0 ]; then
+              sleep 10
+              echo "Attempt second push"
+              helm push $package $REPO
+            fi
             if [[ "${{ github.event_name }}" == "pull_request" ]]; then
               url=$(gh api /orgs/OSC/packages/container/charts%2F$name/versions --paginate --jq ".[] | select(.metadata.container.tags[]? == \"$version\") | .html_url")
               url="$url?tag=$version"
