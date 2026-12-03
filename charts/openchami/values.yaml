@@ -96,8 +96,11 @@ smd:
     # -- Image repository (relative to registry)
     # @default -- Site specific
     repository: kubernetes/openchami/smd
+    # Use custom image
+    # make binaries
+    # docker build --push --build-arg TARGETPLATFORM="" -t docker-registry.osc.edu/kubernetes/openchami/smd:v2.20.5-osc-r0 .
     # -- Image tag
-    tag: "v2.20.5"
+    tag: "v2.20.5-osc-r0"
     # -- Image pull policy
     pullPolicy: IfNotPresent
   # -- Image pull secrets for SMD
