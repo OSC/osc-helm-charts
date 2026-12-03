@@ -81,3 +81,13 @@ Create the tokensmith image name
 {{- printf "%s/%s:%s" $registry $image $tag -}}
 {{- end -}}
 
+{{/*
+Create the boot-service image name
+*/}}
+{{- define "openchami.bootService.image" -}}
+{{- $registry := .Values.global.imageRegistry | default .Values.bootService.image.registry -}}
+{{- $image := .Values.bootService.image.repository | default "openchami/boot-service" -}}
+{{- $tag := .Values.bootService.image.tag -}}
+{{- printf "%s/%s:%s" $registry $image $tag -}}
+{{- end -}}
+

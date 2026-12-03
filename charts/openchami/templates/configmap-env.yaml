@@ -14,3 +14,4 @@ data:
   HSM_URL: http://smd:{{ .Values.smd.service.port }}
   TOKENSMITH_JWKS_URL: {{ tpl .Values.smd.jwksUrl $ | quote }}
   TOKENSMITH_URL: http://tokensmith:{{ .Values.tokensmith.service.port }}
+  TOKENSMITH_RFC8693_BOOTSTRAP_STORE: {{ printf "%s/bootstrap" ( tpl .Values.tokensmith.dataDir $) | quote }}
