@@ -1,0 +1,163 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: boot-service
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: boot-service
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+spec:
+  replicas: {{ .Values.bootService.replicaCount }}
+  selector:
+    matchLabels:
+      app: boot-service
+      {{- include "openchami.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: boot-service
+        {{- include "openchami.selectorLabels" . | nindent 8 }}
+        {{- with .Values.commonLabels }}
+        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- end }}
+      annotations:
+        checksum/configmap: {{ pick (include (print $.Template.BasePath "/boot-service/configmap.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+    spec:
+      serviceAccountName: {{ printf "%s-boot-service" (include "openchami.fullname" .) | quote }}
+      {{- with .Values.bootService.imagePullSecrets }}
+      imagePullSecrets:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
+      {{- with .Values.bootService.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: pod-wait
+          image: {{ tpl .Values.bootService.podWait.image.repository $ }}:{{ .Values.bootService.podWait.image.tag }}
+          imagePullPolicy: {{ .Values.bootService.podWait.image.pullPolicy }}
+          command:
+            - /bin/bash
+            - -c
+            - |
+              echo "Wait for tokensmith"
+              kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app=tokensmith --timeout=300s
+          {{- with .Values.bootService.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.bootService.podWait.resources | nindent 12 }}
+        - name: tokensmith-bootstrap
+          image: {{ include "openchami.tokensmith.image" . }}
+          imagePullPolicy: {{ .Values.bootService.image.pullPolicy }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "Generating bootstrap token for boot-service"
+              TOKEN=$(/usr/local/bin/tokensmith bootstrap-token create \
+                --bootstrap-store ${TOKENSMITH_RFC8693_BOOTSTRAP_STORE} \
+                --subject boot-service \
+                --audience "$BOOT_SERVICE_TOKENSMITH_TARGET_SERVICE" \
+                --scopes "read" \
+                --output-format json | jq -r '.bootstrap_token')
+              echo "export BOOT_SERVICE_TOKENSMITH_BOOTSTRAP_TOKEN=${TOKEN}" > /bootstrap-token/env.sh
+              echo "Bootstrap token written to /bootstrap-token/env.sh"
+          envFrom:
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-env
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-boot-service-config
+          {{- with .Values.bootService.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.bootService.initContainer.resources | nindent 12 }}
+          volumeMounts:
+            - name: bootstrap-token
+              mountPath: /bootstrap-token
+            {{- if .Values.tokensmith.persistence.enable }}
+            - name: tokensmith-data
+              mountPath: {{ tpl .Values.tokensmith.dataDir $ }}
+              readOnly: true
+            {{- if .Values.tokensmith.persistence.enable }}
+      containers:
+        - name: boot-service
+          image: {{ include "openchami.bootService.image" . }}
+          imagePullPolicy: {{ .Values.bootService.image.pullPolicy }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              source /bootstrap-token/env.sh
+              /usr/local/bin/boot-service serve
+          {{- with .Values.bootService.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: boot-service
+              containerPort: {{ .Values.bootService.containerPort }}
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.bootService.containerPort }}
+            {{- toYaml .Values.bootService.startupProbe | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.bootService.containerPort }}
+            {{- toYaml .Values.bootService.livenessProbe | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.bootService.containerPort }}
+            {{- toYaml .Values.bootService.readinessProbe | nindent 12 }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-env
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-boot-service-config
+          volumeMounts:
+            {{- if .Values.bootService.persistence.enable }}
+            - name: data
+              mountPath: {{ tpl .Values.bootService.dataDir $ }}
+            {{- end }}
+            - name: bootstrap-token
+              mountPath: /bootstrap-token
+              readOnly: true
+          resources:
+            {{- toYaml .Values.bootService.resources | nindent 12 }}
+      volumes:
+        {{- if .Values.bootService.persistence.enable }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "openchami.fullname" . }}-boot-service
+        {{- end }}
+        {{- if .Values.tokensmith.persistence.enable }}
+        - name: tokensmith-data
+          persistentVolumeClaim:
+            claimName: {{ include "openchami.fullname" . }}-tokensmith
+        {{- if .Values.tokensmith.persistence.enable }}
+        - name: bootstrap-token
+          emptyDir:
+            medium: Memory
+      {{- with .Values.bootService.nodeSelector }}
+      nodeSelector:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
+      {{- with .Values.bootService.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.bootService.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

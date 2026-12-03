@@ -427,3 +427,160 @@ tokensmith:
   networkPolicy:
     # -- Enable the tokensmith network policy
     enable: true
+
+# Boot-Service configuration
+bootService:
+  # -- Number of replicas
+  replicaCount: 1
+  image:
+    # -- Image registry
+    registry: ghcr.io
+    # -- Image repository (relative to registry)
+    # @default -- Site specific
+    repository: kubernetes/openchami/boot-service
+    # -- Image tag
+    tag: "v0.3.1"
+    # -- Image pull policy
+    pullPolicy: IfNotPresent
+  # -- Image pull secrets for boot-service
+  # @default -- Site specific
+  imagePullSecrets:
+    - name: '{{ .Values.global.imagePullSecret.name }}'
+  # -- Container port
+  containerPort: 8080
+  # -- Host/IP address to bind to
+  host: "0.0.0.0"
+  # -- HTTP request read timeout (seconds)
+  readTimeout: 30
+  # -- HTTP request write timeout (seconds)
+  writeTimeout: 30
+  # -- HTTP connection idle timeout (seconds)
+  idleTimeout: 120
+  # -- Enable authentication
+  # @default -- Site specific
+  authEnabled: true
+  # -- Enable metrics
+  # @default -- Site specific
+  enableMetrics: true
+  # -- Enable legacy BSS-compatible boot API
+  enableLegacyApi: false
+  # -- Metrics port
+  metricsPort: 9090
+  # -- Data directory
+  dataDir: "/app/data"
+  # -- Tokensmith URL
+  # @default -- tokensmith service
+  tokensmithUrl: "http://tokensmith:{{ .Values.tokensmith.service.port }}"
+  # -- Target service name for TokenSmith
+  # @default -- smd auth audience
+  tokensmithTargetService: "{{ tpl .Values.smd.authAudiences $ }}"
+  # -- TokenSmith refresh skew (seconds)
+  tokensmithRefreshSkewSec: 120
+  # -- HSM URL
+  # @default -- smd service
+  hsmUrl: "http://smd:{{ .Values.smd.service.port }}"
+  # -- Enable HSM sync
+  hsmSyncEnabled: true
+  # -- HSM sync interval (minutes)
+  hsmSyncInterval: 5
+  resources:
+    limits:
+      # -- boot-service cpu limit
+      cpu: 2
+      # -- boot-service memory limit
+      memory: 1Gi
+    requests:
+      # -- boot-service cpu request
+      cpu: 500m
+      # -- boot-service memory request
+      memory: 256Mi
+  # -- Pod security context for boot-service
+  # @default -- Non-root setup
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    fsGroup: 65534
+  # -- Security context for boot-service container
+  # @default -- Non-root setup
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault
+    privileged: false
+  # -- Startup probe configuration
+  startupProbe:
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 30
+  # -- Liveness probe configuration
+  livenessProbe:
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  # -- Readiness probe configuration
+  readinessProbe:
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 3
+  # -- Pod wait init container configuration
+  podWait:
+    image:
+      repository: '{{ .Values.global.imagePullSecret.registry }}/kubernetes/portainer/kubectl-shell'
+      tag: "2.39.0"
+      pullPolicy: IfNotPresent
+    resources:
+      limits:
+        cpu: 1
+        memory: 256Mi
+      requests:
+        cpu: 100m
+        memory: 64Mi
+  # -- Tokensmith bootstrap init container configuration
+  initContainer:
+    resources:
+      limits:
+        cpu: 1
+        memory: 256Mi
+      requests:
+        cpu: 100m
+        memory: 64Mi
+  # -- Node selector for pod assignment
+  # @default -- Site specific values
+  nodeSelector:
+    '{{ include "osc.common.nodeSelectorRoleKey" . }}': ''
+  # -- Affinity rules for pod scheduling
+  affinity: {}
+  # -- Tolerations for pod scheduling
+  tolerations: {}
+
+  service:
+    # -- Service type
+    type: ClusterIP
+    # -- Service port
+    port: 8080
+    # -- Service annotations
+    # @default -- site specific
+    annotations:
+      prometheus.io/probe_module: http
+      prometheus.io/probe_scheme: http
+      prometheus.io/probe_path: /health
+  networkPolicy:
+    # -- Enable the boot-service network policy
+    enable: true
+
+  # Persistence configuration
+  persistence:
+    # -- Enable persistence
+    enable: true
+    # -- Storage class
+    # @default -- Site specific
+    storageClass: '{{ .Values.global.storageClass }}'
+    # -- Access mode
+    accessMode: ReadWriteMany
+    # -- Storage size
+    size: 1Gi

@@ -1,0 +1,29 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "openchami.fullname" . }}-boot-service-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: boot-service
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+data:
+  BOOT_SERVICE_PORT: {{ tpl (.Values.bootService.containerPort | toString) $ | quote }}
+  BOOT_SERVICE_HOST: {{ tpl .Values.bootService.host $ | quote }}
+  BOOT_SERVICE_READ_TIMEOUT: {{ tpl (.Values.bootService.readTimeout | toString) $ | quote }}
+  BOOT_SERVICE_WRITE_TIMEOUT: {{ tpl (.Values.bootService.writeTimeout | toString) $ | quote }}
+  BOOT_SERVICE_IDLE_TIMEOUT: {{ tpl (.Values.bootService.idleTimeout | toString) $ | quote }}
+  BOOT_SERVICE_AUTH_ENABLED: {{ tpl (.Values.bootService.authEnabled | toString) $ | quote }}
+  BOOT_SERVICE_ENABLE_METRICS: {{ tpl (.Values.bootService.enableMetrics | toString) $ | quote }}
+  BOOT_SERVICE_ENABLE_LEGACY_API: {{ tpl (.Values.bootService.enableLegacyApi | toString) $ | quote }}
+  BOOT_SERVICE_METRICS_PORT: {{ tpl (.Values.bootService.metricsPort | toString) $ | quote }}
+  BOOT_SERVICE_DATA_DIR: {{ tpl .Values.bootService.dataDir $ | quote }}
+  BOOT_SERVICE_TOKENSMITH_URL: {{ tpl .Values.bootService.tokensmithUrl $ | quote }}
+  BOOT_SERVICE_TOKENSMITH_TARGET_SERVICE: {{ tpl .Values.bootService.tokensmithTargetService $ | quote }}
+  BOOT_SERVICE_TOKENSMITH_REFRESH_SKEW_SEC: {{ tpl (.Values.bootService.tokensmithRefreshSkewSec | toString) $ | quote }}
+  BOOT_SERVICE_HSM_URL: {{ tpl .Values.bootService.hsmUrl $ | quote }}
+  BOOT_SERVICE_HSM_SYNC_ENABLED: {{ tpl (.Values.bootService.hsmSyncEnabled | toString) $ | quote }}
+  BOOT_SERVICE_HSM_SYNC_INTERVAL: {{ tpl (.Values.bootService.hsmSyncInterval | toString) $ | quote }}

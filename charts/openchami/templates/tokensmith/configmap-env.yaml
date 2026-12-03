@@ -17,7 +17,6 @@ data:
   TOKENSMITH_OPENCHAMI_ID: {{ tpl .Values.tokensmith.openchamiId $ | quote }}
   TOKENSMITH_CONFIG: {{ tpl .Values.tokensmith.config $ | quote }}
   TOKENSMITH_KEY_DIR: {{ printf "%s/keys" ( tpl .Values.tokensmith.dataDir $) | quote }}
-  TOKENSMITH_RFC8693_BOOTSTRAP_STORE: {{ printf "%s/bootstrap" ( tpl .Values.tokensmith.dataDir $) | quote }}
   TOKENSMITH_RFC8693_REFRESH_STORE: {{ printf "%s/refresh" ( tpl .Values.tokensmith.dataDir $) | quote }}
   TOKENSMITH_PORT: {{ .Values.tokensmith.containerPort | quote }}
   {{- if .Values.tokensmith.oidcProvider }}

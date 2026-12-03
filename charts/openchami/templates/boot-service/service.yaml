@@ -1,0 +1,26 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: boot-service
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: boot-service
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+  {{- with .Values.bootService.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.bootService.service.type }}
+  ports:
+    - port: {{ .Values.bootService.service.port }}
+      targetPort: {{ .Values.bootService.containerPort }}
+      name: boot-service
+      protocol: TCP
+  selector:
+    app: boot-service
+    {{- include "openchami.selectorLabels" . | nindent 4 }}
