@@ -19,7 +19,7 @@ data:
   TOKENSMITH_KEY_DIR: {{ printf "%s/keys" ( tpl .Values.tokensmith.dataDir $) | quote }}
   TOKENSMITH_RFC8693_BOOTSTRAP_STORE: {{ printf "%s/bootstrap" ( tpl .Values.tokensmith.dataDir $) | quote }}
   TOKENSMITH_RFC8693_REFRESH_STORE: {{ printf "%s/refresh" ( tpl .Values.tokensmith.dataDir $) | quote }}
-  TOKENSMITH_PORT: {{ .Values.tokensmith.containerPort }}
+  TOKENSMITH_PORT: {{ .Values.tokensmith.containerPort | quote }}
   {{- if .Values.tokensmith.oidcProvider }}
   TOKENSMITH_OIDC_PROVIDER: {{ tpl .Values.tokensmith.oidcProvider $ | quote }}
   {{- end }}
