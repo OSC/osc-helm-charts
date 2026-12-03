@@ -86,7 +86,7 @@ spec:
             - name: tokensmith-data
               mountPath: {{ tpl .Values.tokensmith.dataDir $ }}
               readOnly: true
-            {{- if .Values.tokensmith.persistence.enable }}
+            {{- end }}
       containers:
         - name: boot-service
           image: {{ include "openchami.bootService.image" . }}
@@ -145,7 +145,7 @@ spec:
         - name: tokensmith-data
           persistentVolumeClaim:
             claimName: {{ include "openchami.fullname" . }}-tokensmith
-        {{- if .Values.tokensmith.persistence.enable }}
+        {{- end }}
         - name: bootstrap-token
           emptyDir:
             medium: Memory
