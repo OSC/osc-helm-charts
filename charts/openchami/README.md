@@ -64,7 +64,7 @@ global:
 | smd.replicaCount | int | `1` | Number of replicas |
 | smd.image.registry | string | `"ghcr.io"` | Image registry |
 | smd.image.repository | string | Site specific | Image repository (relative to registry) |
-| smd.image.tag | string | `"v2.20.5"` | Image tag |
+| smd.image.tag | string | `"v2.20.5-osc-r0"` | Image tag |
 | smd.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | smd.imagePullSecrets | list | Site specific | Image pull secrets for SMD |
 | smd.containerPort | int | `27779` | Container port |
