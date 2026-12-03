@@ -72,3 +72,14 @@ tokensmith:
       memory: 128Mi
   persistence:
     accessMode: ReadWriteOnce
+
+bootService:
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 128Mi
+  persistence:
+    accessMode: ReadWriteOnce
