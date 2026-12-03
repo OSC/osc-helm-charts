@@ -364,7 +364,7 @@ tokensmith:
   oidcClaimPolicy: csm-keycloak
   # -- Tokensmith max exchange session lifetime
   # @default -- Site specific
-  maxExchangeSessionLifetime: 30d
+  maxExchangeSessionLifetime: 168h
 
   # -- OIDC Client ID
   oidcClientId: ""
