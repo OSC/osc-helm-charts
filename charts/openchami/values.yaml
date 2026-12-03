@@ -36,6 +36,9 @@ global:
     # @ignored
     keycloakClient:
       forceCreate: true
+    # @ignored
+    extraDefaultClientScropes:
+      - offline_access
   # -- Storage class for persistence
   storageClass: nfs-webservice
   # -- Global image registry
@@ -69,6 +72,23 @@ database:
     # @ignored
     enable: true
 
+# @ignored
+osc-common:
+  nameOverride: openchami
+  keycloakClient:
+    enable: true
+    secret:
+      name: openchami-auth-secret
+      envVarKeys: true
+      keyPrefix: OIDC_
+    configMap:
+      name: openchami-auth-config
+      envVarKeys: true
+      keyPrefix: ""
+      issuerUrlKey: TOKENSMITH_OIDC_PROVIDER
+    config:
+      public: true
+
 # SMD (Service Management Daemon) configuration
 smd:
   # -- Database host (defaults to postgresql service)
@@ -87,6 +107,16 @@ smd:
   # -- Database password (required)
   # @default -- **required**
   dbPassword: '{{ .Values.global.postgresql.auth.password }}'
+
+  # -- auth JWKS URL
+  jwksUrl: 'http://tokensmith:{{ .Values.tokensmith.service.port }}/.well-known/jwks.json'
+  # -- auth backend
+  authBackend: tokensmith
+  # -- auth issuer
+  # @default -- tokensmith service
+  authIssuer: 'http://tokensmith:{{ .Values.tokensmith.service.port }}'
+  # -- auth audiences
+  authAudiences: smd
 
   # -- Number of replicas
   replicaCount: 1
@@ -227,3 +257,157 @@ ingress:
     cert-manager.io/cluster-issuer: letsencrypt
     nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
     prometheus.io/probe_path: /hsm/v2/service/ready
+
+# Tokensmith configuration
+tokensmith:
+  # -- Number of replicas
+  replicaCount: 1
+  image:
+    # -- Image registry
+    registry: ghcr.io
+    # -- Image repository (relative to registry)
+    repository: openchami/tokensmith
+    # -- Image tag
+    tag: "v0.4.1"
+    # -- Image pull policy
+    pullPolicy: IfNotPresent
+  # -- Image pull secrets for tokensmith
+  # @default -- Site specific
+  imagePullSecrets:
+    - name: '{{ .Values.global.imagePullSecret.name }}'
+  # -- Tokensmith deployment labels
+  # @default -- Site specific
+  deploymentLabels:
+    keycloak.osc.edu/keycloakclient: '{{ index .Values "osc-common" "nameOverride" }}'
+  # -- Container port
+  containerPort: 8080
+  resources:
+    limits:
+      # -- tokensmith cpu limit
+      cpu: 4
+      # -- tokensmith memory limit
+      memory: 2Gi
+    requests:
+      # -- tokensmith cpu request
+      cpu: 1
+      # -- tokensmith memory request
+      memory: 512Mi
+  # -- Pod security context for tokensmith
+  # @default -- Non-root setup
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    fsGroup: 65534
+  # -- Security context for tokensmith container
+  # @default -- Non-root setup
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault
+    privileged: false
+  # -- Startup probe configuration
+  # @default -- Site specific
+  startupProbe:
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 6
+  # -- Liveness probe configuration
+  # @default -- Site specific
+  livenessProbe:
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 6
+  # -- Readiness probe configuration
+  # @default -- Site specific
+  readinessProbe:
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 6
+  # -- Node selector for pod assignment
+  # @default -- Site specific values
+  nodeSelector:
+    '{{ include "osc.common.nodeSelectorRoleKey" . }}': ''
+  # -- Affinity rules for pod scheduling
+  affinity: {}
+  # -- Tolerations for pod scheduling
+  tolerations: {}
+
+  # Tokensmith environment variables
+  # -- TokenSmith issuer URL
+  # @default -- The tokensmith service
+  issuer: http://tokensmith:{{ .Values.tokensmith.service.port }}
+  # -- TokenSmith cluster ID
+  clusterId: "demo-cluster"
+  # -- TokenSmith OpenCHAMI ID
+  openchamiId: "demo-openchami"
+  # -- TokenSmith config file path
+  config: "/etc/tokensmith/config.json"
+  # -- TokenSmith data directory
+  dataDir: "/tokensmith/data"
+  # -- TokenSmith OIDC provider URL
+  oidcProvider: ""
+  # -- TokenSmith OIDC claim policy
+  # @default -- Site specific
+  oidcClaimPolicy: csm-keycloak
+  # -- Tokensmith max exchange session lifetime
+  # @default -- Site specific
+  maxExchangeSessionLifetime: 30d
+
+  # -- OIDC Client ID
+  oidcClientId: ""
+  # -- OIDC Client Secret
+  oidcClientSecret: ""
+
+  # -- Additional envFrom data
+  # @default -- Site specific
+  extraEnvFrom:
+    - configMapRef:
+        name: '{{ index .Values "osc-common" "keycloakClient" "configMap" "name" }}'
+    - secretRef:
+        name: '{{ index .Values "osc-common" "keycloakClient" "secret" "name" }}'
+
+  # -- Group scopes configuration for tokensmith.json
+  groupScopes:
+    admin:
+      - "admin"
+      - "write"
+      - "read"
+    operator:
+      - "write"
+      - "read"
+    user:
+      - "read"
+    viewer:
+      - "read"
+
+  # Persistence configuration
+  persistence:
+    # -- Enable persistence
+    enable: true
+    # -- Storage class
+    # @default -- Site specific
+    storageClass: '{{ .Values.global.storageClass }}'
+    # -- Access mode
+    accessMode: ReadWriteMany
+    # -- Storage size
+    size: 1Gi
+
+  service:
+    # -- Service type
+    type: ClusterIP
+    # -- Service port
+    port: 8080
+    # -- Service annotations
+    # @default -- site specific
+    annotations:
+      prometheus.io/probe_module: http
+      prometheus.io/probe_scheme: http
+      prometheus.io/probe_path: /health
+  networkPolicy:
+    # -- Enable the tokensmith network policy
+    enable: true
