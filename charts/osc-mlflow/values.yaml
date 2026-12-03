@@ -166,6 +166,24 @@ osc-silo:
       annotations:
         nginx.ingress.kubernetes.io/whitelist-source-range: '131.187.45.7,192.148.247.0/24,192.148.248.0/24,10.0.0.0/8'
 
+authProviders:
+  - display_name: OSC OIDC
+    type: oidc
+    id: default
+    interactive: true
+    discovery_url: "https://idp.osc.edu/realms/osc/.well-known/openid-configuration"
+    issuer: "https://idp.osc.edu/realms/osc"
+    client_id: "kubernetes-skhuvis-osc-mlflow"
+    audience: "kubernetes-skhuvis-osc-mlflow"
+  - display_name: kubernetes
+    type: k8s
+    id: k8s
+    issuer: "https://kubernetes.default.svc.cluster.local"
+    jwks_uri: "https://kubernetes.default.svc/openid/v1/jwks"
+    audience: "mlflow"
+    namespace_allowlist: '{{ .Release.Namespace }}'
+    in_cluster: true
+
 mlflow:
   image:
     # -- mlflow image
@@ -279,6 +297,17 @@ mlflow:
   extraEnvVars:
     AWS_DEFAULT_REGION: "us-east-1"
     MLFLOW_S3_ENDPOINT_URL: "http://mlflow-silo:9000"
+    AUTH_PROVIDERS_FILE: "/etc/mlflow-auth-providers/auth-providers.json"
+  # @ignored
+  extraVolumes:
+    - name: mlflow-auth-providers
+      configMap:
+        name: '{{ .Release.Name }}-auth-providers-config'
+  # @ignored
+  extraVolumeMounts:
+    - name: mlflow-auth-providers
+      mountPath: /etc/mlflow-auth-providers
+      readOnly: true
   # @ignored
   extraSecretNamesForEnvFrom:
     - '{{ .Release.Name }}-app-secrets'

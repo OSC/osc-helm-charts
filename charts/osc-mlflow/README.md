@@ -1,6 +1,6 @@
 # osc-mlflow
 
-![Version: 0.3.1](https://img.shields.io/badge/Version-0.3.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.3.1](https://img.shields.io/badge/AppVersion-0.3.1-informational?style=flat-square)
+![Version: 0.3.2](https://img.shields.io/badge/Version-0.3.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.3.2](https://img.shields.io/badge/AppVersion-0.3.2-informational?style=flat-square)
 
 A Helm chart for mlflow deployment at OSC
 
@@ -58,7 +58,7 @@ mlflow:
 | https://osc.github.io/osc-helm-charts | database | 0.21.3 |
 | https://osc.github.io/osc-helm-charts | osc-common | 0.20.0 |
 | https://osc.github.io/osc-helm-charts | osc-silo | 0.1.1 |
-| oci://docker-registry.osc.edu/kubernetes | mlflow | 1.11.8-osc-r2 |
+| oci://docker-registry.osc.edu/kubernetes | mlflow | 1.11.8-osc-r3 |
 
 ## Values
 
@@ -80,6 +80,22 @@ mlflow:
 | global.mlflow.auth.adminPassword | string | `"changeme-admin"` | The mlflow admin password |
 | global.mlflow.auth.postgresql.username | string | `"mlflow-auth"` | The mlflow auth db username |
 | global.mlflow.auth.postgresql.password | string | `"changeme-mlflow-auth"` | The mlflow auth db password |
+| authProviders[0].display_name | string | `"OSC OIDC"` |  |
+| authProviders[0].type | string | `"oidc"` |  |
+| authProviders[0].id | string | `"default"` |  |
+| authProviders[0].interactive | bool | `true` |  |
+| authProviders[0].discovery_url | string | `"https://idp.osc.edu/realms/osc/.well-known/openid-configuration"` |  |
+| authProviders[0].issuer | string | `"https://idp.osc.edu/realms/osc"` |  |
+| authProviders[0].client_id | string | `"kubernetes-skhuvis-osc-mlflow"` |  |
+| authProviders[0].audience | string | `"kubernetes-skhuvis-osc-mlflow"` |  |
+| authProviders[1].display_name | string | `"kubernetes"` |  |
+| authProviders[1].type | string | `"k8s"` |  |
+| authProviders[1].id | string | `"k8s"` |  |
+| authProviders[1].issuer | string | `"https://kubernetes.default.svc.cluster.local"` |  |
+| authProviders[1].jwks_uri | string | `"https://kubernetes.default.svc/openid/v1/jwks"` |  |
+| authProviders[1].audience | string | `"mlflow"` |  |
+| authProviders[1].namespace_allowlist | string | `"{{ .Release.Namespace }}"` |  |
+| authProviders[1].in_cluster | bool | `true` |  |
 | mlflow.image.repository | string | `"docker-registry.osc.edu/kubernetes/mlflow-tracking-server"` | mlflow image |
 | mlflow.image.tag | string | `"3.18.0-11.3.1-20261119"` | mlflow image tag |
 | mlflow.initImages.dbchecker.repository | string | `"docker-registry.osc.edu/kubernetes/busybox"` | mlflow init image |
