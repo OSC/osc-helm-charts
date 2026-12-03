@@ -266,7 +266,8 @@ tokensmith:
     # -- Image registry
     registry: ghcr.io
     # -- Image repository (relative to registry)
-    repository: openchami/tokensmith
+    # @default -- Site specific
+    repository: kubernetes/openchami/tokensmith
     # -- Image tag
     tag: "v0.4.1"
     # -- Image pull policy
