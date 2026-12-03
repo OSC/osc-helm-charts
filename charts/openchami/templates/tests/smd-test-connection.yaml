@@ -23,7 +23,10 @@ spec:
     - name: wget
       image: busybox:latest
       command: ['wget']
-      args: ['http://smd:{{ .Values.smd.service.port }}/hsm/v2/service/ready']
+      args:
+        - -O-
+        - -S
+        - 'http://smd:{{ .Values.smd.service.port }}/hsm/v2/service/ready'
       {{- with .Values.smd.securityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}

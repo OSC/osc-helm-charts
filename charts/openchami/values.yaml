@@ -99,7 +99,7 @@ smd:
     # Use custom image until merged and released
     # https://github.com/OpenCHAMI/smd/pull/145
     #   make binaries
-    #   docker build --push --build-arg TARGETPLATFORM="" -t docker-registry.osc.edu/kubernetes/openchami/smd:v2.20.5-osc-r0 .
+    #   docker build --push --platform linux/amd64 --build-arg TARGETPLATFORM="" -t docker-registry.osc.edu/kubernetes/openchami/smd:v2.20.5-osc-r0 .
     # -- Image tag
     tag: "v2.20.5-osc-r0"
     # -- Image pull policy
