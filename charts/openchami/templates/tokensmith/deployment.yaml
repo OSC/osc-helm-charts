@@ -71,8 +71,10 @@ spec:
                 name: {{ include "openchami.fullname" . }}-env
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-tokensmith-env
+            {{- if or .Values.tokensmith.oidcClientId .Values.tokensmith.oidcClientSecret }}
             - secretRef:
                 name: {{ include "openchami.fullname" . }}-tokensmith-secrets
+            {{- end }}
           {{- with .Values.tokensmith.extraEnvFrom }}
             {{- tpl (toYaml .) $ | nindent 12 }}
           {{- end }}
