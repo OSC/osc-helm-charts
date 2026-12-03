@@ -87,7 +87,7 @@ osc-common:
       keyPrefix: ""
       issuerUrlKey: TOKENSMITH_OIDC_PROVIDER
     config:
-      public: true
+      publicClient: true
 
 # SMD (Service Management Daemon) configuration
 smd:
