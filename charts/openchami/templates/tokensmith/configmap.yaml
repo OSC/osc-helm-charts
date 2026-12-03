@@ -11,7 +11,7 @@ metadata:
     {{- tpl (toYaml .) $ | nindent 4 }}
     {{- end }}
 data:
-  tokensmith.json: |
+  config.json: |
     {{- .Values.tokensmith.groupScopes | toPrettyJson | nindent 4 }}
   10-policy.csv: |
     {{- range .Values.tokensmith.policyRules }}

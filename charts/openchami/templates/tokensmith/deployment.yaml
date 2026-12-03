@@ -93,8 +93,8 @@ spec:
           configMap:
             name: {{ include "openchami.fullname" . }}-tokensmith-config
             items:
-              - key: tokensmith.json
-                path: tokensmith.json
+              - key: config.json
+                path: config.json
               {{- if .Values.tokensmith.policyRules }}
               - key: 10-policy.csv
                 path: authz/10-policy.csv
