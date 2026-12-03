@@ -268,8 +268,12 @@ tokensmith:
     # -- Image repository (relative to registry)
     # @default -- Site specific
     repository: kubernetes/openchami/tokensmith
+    # Use forked image until merged and released:
+    #
+    # GOOS=linux GOARCH=amd64 make build
+    # docker build --pull --push --platform linux/amd64 -t docker-registry.osc.edu/kubernetes/openchami/tokensmith:v0.4.1-osc-r0 -f Dockerfile bin/
     # -- Image tag
-    tag: "v0.4.1"
+    tag: "v0.4.1-osc-r0"
     # -- Image pull policy
     pullPolicy: IfNotPresent
   # -- Image pull secrets for tokensmith

@@ -99,7 +99,7 @@ global:
 | tokensmith.replicaCount | int | `1` | Number of replicas |
 | tokensmith.image.registry | string | `"ghcr.io"` | Image registry |
 | tokensmith.image.repository | string | Site specific | Image repository (relative to registry) |
-| tokensmith.image.tag | string | `"v0.4.1"` | Image tag |
+| tokensmith.image.tag | string | `"v0.4.1-osc-r0"` | Image tag |
 | tokensmith.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | tokensmith.imagePullSecrets | list | Site specific | Image pull secrets for tokensmith |
 | tokensmith.deploymentLabels | object | Site specific | Tokensmith deployment labels |
