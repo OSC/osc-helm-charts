@@ -139,7 +139,7 @@ smd:
   imagePullSecrets:
     - name: '{{ .Values.global.imagePullSecret.name }}'
   # @ignored
-  dbWait:
+  podWait:
     image:
       repository: '{{ .Values.global.imagePullSecret.registry }}/kubernetes/portainer/kubectl-shell'
       tag: "2.39.0"

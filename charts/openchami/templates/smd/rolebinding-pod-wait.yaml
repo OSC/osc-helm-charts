@@ -1,17 +1,5 @@
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: smd-pod-wait
-  namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "openchami.labels" . | nindent 4 }}
-rules:
-  - apiGroups: [""]
-    resources: ["pods", "pods/status"]
-    verbs: ["get", "list", "watch"]
----
-apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: smd-pod-wait
@@ -24,5 +12,5 @@ subjects:
   namespace: {{ .Release.Namespace }}
 roleRef:
   kind: Role
-  name: smd-pod-wait
+  name: pod-wait
   apiGroup: rbac.authorization.k8s.io
