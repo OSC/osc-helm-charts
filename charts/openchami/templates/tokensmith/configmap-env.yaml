@@ -21,11 +21,14 @@ data:
   TOKENSMITH_RFC8693_REFRESH_STORE: {{ printf "%s/refresh" ( tpl .Values.tokensmith.dataDir $) | quote }}
   TOKENSMITH_PORT: {{ .Values.tokensmith.containerPort }}
   {{- if .Values.tokensmith.oidcProvider }}
-  TOKENSMITH_OIDC_PROVIDER: {{ tpl .Values.tokensmith.oidcProvider $ }}
+  TOKENSMITH_OIDC_PROVIDER: {{ tpl .Values.tokensmith.oidcProvider $ | quote }}
   {{- end }}
   {{- if .Values.tokensmith.oidcClaimPolicy }}
-  TOKENSMITH_OIDC_CLAIM_POLICY: {{ tpl .Values.tokensmith.oidcClaimPolicy $ }}
+  TOKENSMITH_OIDC_CLAIM_POLICY: {{ tpl .Values.tokensmith.oidcClaimPolicy $ | quote }}
   {{- end }}
   {{- if .Values.tokensmith.maxExchangeSessionLifetime }}
-  TOKENSMITH_MAX_EXCHANGE_SESSION_LIFETIME: {{ tpl .Values.tokensmith.maxExchangeSessionLifetime $ }}
+  TOKENSMITH_MAX_EXCHANGE_SESSION_LIFETIME: {{ tpl .Values.tokensmith.maxExchangeSessionLifetime $ | quote }}
+  {{- end }}
+  {{- if or .Values.tokensmith.policyRules .Values.tokensmith.groupingRules }}
+  TOKENSMITH_POLICY_DIR: {{ printf "%s/authz" (tpl .Values.tokensmith.configDir $) | quote }}
   {{- end }}

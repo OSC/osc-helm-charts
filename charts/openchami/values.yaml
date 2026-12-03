@@ -346,8 +346,11 @@ tokensmith:
   clusterId: "demo-cluster"
   # -- TokenSmith OpenCHAMI ID
   openchamiId: "demo-openchami"
+  # -- TokenSmith config directory
+  configDir: /etc/tokensmith
   # -- TokenSmith config file path
-  config: "/etc/tokensmith/config.json"
+  # @default -- /etc/tokensmith/config.json
+  config: "{{ .Values.tokensmith.configDir }}/config.json"
   # -- TokenSmith data directory
   dataDir: "/tokensmith/data"
   # -- TokenSmith OIDC provider URL
@@ -363,6 +366,14 @@ tokensmith:
   oidcClientId: ""
   # -- OIDC Client Secret
   oidcClientSecret: ""
+
+  # -- TokenSmith policy rules
+  policyRules: []
+
+  # -- TokenSmith grouping rules
+  # @default -- Site specific
+  groupingRules:
+    - 'g, sysstf, role:admin'
 
   # -- Additional envFrom data
   # @default -- Site specific
