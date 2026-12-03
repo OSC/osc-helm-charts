@@ -1,0 +1,31 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "openchami.fullname" . }}-tokensmith-env
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: tokensmith
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+data:
+  # Tokensmith Environment Variables
+  TOKENSMITH_ISSUER: {{ tpl .Values.tokensmith.issuer $ | quote }}
+  TOKENSMITH_CLUSTER_ID: {{ tpl .Values.tokensmith.clusterId $ | quote }}
+  TOKENSMITH_OPENCHAMI_ID: {{ tpl .Values.tokensmith.openchamiId $ | quote }}
+  TOKENSMITH_CONFIG: {{ tpl .Values.tokensmith.config $ | quote }}
+  TOKENSMITH_KEY_DIR: {{ printf "%s/keys" ( tpl .Values.tokensmith.dataDir $) | quote }}
+  TOKENSMITH_RFC8693_BOOTSTRAP_STORE: {{ printf "%s/bootstrap" ( tpl .Values.tokensmith.dataDir $) | quote }}
+  TOKENSMITH_RFC8693_REFRESH_STORE: {{ printf "%s/refresh" ( tpl .Values.tokensmith.dataDir $) | quote }}
+  TOKENSMITH_PORT: {{ .Values.tokensmith.containerPort }}
+  {{- if .Values.tokensmith.oidcProvider }}
+  TOKENSMITH_OIDC_PROVIDER: {{ tpl .Values.tokensmith.oidcProvider $ }}
+  {{- end }}
+  {{- if .Values.tokensmith.oidcClaimPolicy }}
+  TOKENSMITH_OIDC_CLAIM_POLICY: {{ tpl .Values.tokensmith.oidcClaimPolicy $ }}
+  {{- end }}
+  {{- if .Values.tokensmith.maxExchangeSessionLifetime }}
+  TOKENSMITH_MAX_EXCHANGE_SESSION_LIFETIME: {{ tpl .Values.tokensmith.maxExchangeSessionLifetime $ }}
+  {{- end }}

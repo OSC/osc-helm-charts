@@ -63,6 +63,8 @@ spec:
           {{- end }}
           envFrom:
             - configMapRef:
+                name: {{ include "openchami.fullname" . }}-env
+            - configMapRef:
                 name: {{ include "openchami.fullname" . }}-smd-config
             - secretRef:
                 name: {{ include "openchami.fullname" . }}-smd-secrets

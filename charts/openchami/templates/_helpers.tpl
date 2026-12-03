@@ -71,3 +71,13 @@ Create the SMD image name
 {{- printf "%s/%s:%s" $registry $image $tag -}}
 {{- end -}}
 
+{{/*
+Create the tokensmith image name
+*/}}
+{{- define "openchami.tokensmith.image" -}}
+{{- $registry := .Values.global.imageRegistry | default .Values.tokensmith.image.registry -}}
+{{- $image := .Values.tokensmith.image.repository | default "openchami/tokensmith" -}}
+{{- $tag := .Values.tokensmith.image.tag -}}
+{{- printf "%s/%s:%s" $registry $image $tag -}}
+{{- end -}}
+

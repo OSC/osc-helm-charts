@@ -49,16 +49,26 @@ database:
 smd:
   resources:
     limits:
-      cpu: 4
-      memory: 2Gi
-    requests:
       cpu: 1
       memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 128Mi
   initContainer:
     resources:
       limits:
         cpu: 1
-        memory: 512Mi
+        memory: 128Mi
       requests:
-        cpu: 500m
-        memory: 256Mi
+        cpu: 250m
+        memory: 64Mi
+tokensmith:
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 128Mi
+  persistence:
+    accessMode: ReadWriteOnce

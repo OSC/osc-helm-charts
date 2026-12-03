@@ -29,3 +29,10 @@ spec:
             name: smd
             port:
               number: {{ .Values.smd.service.port }}
+      - path: /tokensmith(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: tokensmith
+            port:
+              number: {{ .Values.tokensmith.service.port }}
