@@ -4,9 +4,17 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'charts/**'
+  pull_request:
+    paths:
+      - 'charts/**'
 
 permissions:
+  actions: read
   contents: write
+  packages: write
+  pull-requests: write
 
 jobs:
   release:
@@ -17,34 +25,83 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - name: Install Helm
+      - name: Set up Helm
         uses: azure/setup-helm@v4
         with:
           version: v4.1.1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: 3.12
+      - name: Set up chart-testing
+        uses: helm/chart-testing-action@v2.6.1
+      - name: Wait for Test Workflow
+        uses: ArcticLampyrid/action-wait-for-workflow@v1
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 30
+        with:
+          workflow: test.yaml
+      - name: Log in to GitHub Container Registry
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io \
+            --username ${{ github.actor }} \
+            --password-stdin
       - name: Helm login
         run: |
           echo -n '${{ secrets.OSC_REGISTRY_ROBOT_WEBSERVICES_TOKEN }}' | helm registry login docker-registry.osc.edu -u '${{ secrets.OSC_REGISTRY_ROBOT_WEBSERVICES_USERNAME }}' --password-stdin
-      - name: Publish Helm charts
-        # TODO: Move this logic into this file maybe using
-        # https://github.com/helm/chart-releaser-action/issues/168#issuecomment-2015204236
-        uses: treydock/helm-gh-pages@master
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          login_registry: 'on'
-          registry_host: docker-registry.osc.edu
-          registry_username: '${{ secrets.OSC_REGISTRY_ROBOT_WEBSERVICES_USERNAME }}'
-          registry_password: '${{ secrets.OSC_REGISTRY_ROBOT_WEBSERVICES_TOKEN }}'
-      - name: Publish private Helm charts
+      - name: Detect changed charts
+        id: list-changed
         run: |
-          for chart in $(find charts-private -maxdepth 1 -mindepth 1 -type d); do
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            changed=$(ct list-changed --target-branch ${{ github.event.pull_request.base.ref }} --chart-dirs charts)
+          else
+            changed=$(find charts -maxdepth 1 -mindepth 1 -type d)
+          fi
+          echo "changed<<EOF" >> $GITHUB_OUTPUT
+          echo "$changed" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+      - name: Publish Helm charts
+        env:
+          PR_NUM: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          REPO=$(echo "oci://ghcr.io/$REPO_OWNER/charts" | tr '[:upper:]' '[:lower:]')
+          SHORT_SHA=${SHA:0:7}
+          while IFS= read -r chart; do
             name=$(basename $chart)
             version=$(helm show chart $chart | grep "^version:" | awk '{ print $2 }')
-            released_version=$(helm show chart oci://docker-registry.osc.edu/webservices/${name} 2>&1 | grep "^version:" | awk '{ print $2 }')
-            if [ "$version" == "$released_version" ]; then
+            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+              version="${version}-pr.${PR_NUM}.${SHORT_SHA}"
+            fi
+            if helm show chart $REPO/${name} --version "$version" >/dev/null 2>&1; then
               echo "Chart ${name} already pushed, skipping"
               continue
             fi
-            helm package $chart -u
-            package=${name}-${version}.tgz
-            helm push $package oci://docker-registry.osc.edu/webservices
-          done
+            if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+              tag="$name/$version"
+              echo "Create tag $tag"
+              gh api repos/${{ github.repository }}/git/refs \
+                -f ref="refs/tags/$tag" \
+                -f sha="${{ github.sha }}"
+            fi
+            # Extract unique HTTP/HTTPS repository URLs from Chart.yaml
+            DEPS=$(yq '.dependencies[].repository // ""' "$chart/Chart.yaml" | grep -E '^https?://' | sort -u)
+            if [ -n "$DEPS" ]; then
+              INDEX=0
+              for DEP in $DEPS; do
+                helm repo add "dep-repo-${INDEX}" "$DEP"
+                INDEX=$((INDEX + 1))
+              done
+              helm repo update
+            fi
+            package=$(helm package $chart -u -d /tmp --version $version | awk '{print $NF}')
+            echo "Publish $package"
+            helm push $package $REPO
+            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+              url=$(gh api /orgs/OSC/packages/container/charts%2F$name/versions --paginate --jq ".[] | select(.metadata.container.tags[]? == \"$version\") | .html_url")
+              url="$url?tag=$version"
+              printf "### PR chart available\n- **chart:** \`%s\`\n- **version:** \`%s\`\n- **ghcr.io URL:** %s" "$REPO/$name" "$version" "$url" | gh pr comment "$PR_URL" --body-file -
+            fi
+          done <<< "${{ steps.list-changed.outputs.changed }}"

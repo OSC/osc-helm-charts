@@ -27,27 +27,66 @@ jobs:
       - name: Run chart-testing (lint)
         run: ct lint --config .github/config/cf.yaml --chart-dirs charts-private
 
+  generate-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v4.1.1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: 3.12
+      - name: Set up chart-testing
+        uses: helm/chart-testing-action@v2.8.0
+      - name: Generate matrix JSON
+        id: set-matrix
+        run: |
+          ALL=()
+          mapfile -t ALL < <(find charts-private -maxdepth 1 -mindepth 1 -type d -exec basename {} \;)
+          CHANGED=()
+          while IFS= read -r chart; do
+            name=$(basename $chart)
+            CHANGED+=("$name")
+          done < <(ct list-changed --target-branch ${{ github.event.pull_request.base.ref }} --chart-dirs charts-private)
+          # Detect no charts changed but test file changed
+          if [[ ${#CHANGED[@]} -eq 0 ]]; then
+            echo "No changes, assign all charts"
+            CHANGED=("${ALL[@]}")
+          fi
+          MATRIX=()
+          for chart in "${CHANGED[@]}"; do
+            if [ ! -d "charts-private/$chart/ci" ]; then
+              echo "Chart $chart has no ci directory, skipping"
+              continue
+            fi
+            if [ -z "$(ls -A charts-private/$chart/ci/*-values.yaml)" ]; then
+              echo "Chart $chart has no test values, skipping"
+              continue
+            fi
+            MATRIX+=("$chart")
+          done
+          MATRIX_JSON=$(jq -c -n '$ARGS.positional' --args "${MATRIX[@]}")
+          echo "Generated matrix: $MATRIX_JSON"
+          echo "matrix=$MATRIX_JSON" >> "$GITHUB_OUTPUT"
+
   test-helm-install:
-    needs: [test-helm-lint]
+    needs: [test-helm-lint, generate-matrix]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        chart:
-          # TODO: Add back once phylogatr is fixed
+        chart: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}
+        exclude:
+          # TODO: Remove once phylogatr is fixed
           # https://github.com/OSC/phylogatr-web/pull/91
-          # - "phylogatr-web"
-          - "sirmodel"
-          # TODO: Maybe too few resources with Kind cluster to support init job
-          # Init job is required to bootstrap Nominatim
-          #- nominatim
-          - "rigatoni"
-          - webmo
-          - chatsqc
-          - webmo-oberlin
-          - chatisa
-          - ouollama
-          - wlebmodel
+          - chart: phylogatr-web
     name: Test Install Helm Chart ${{ matrix.chart }}
     steps:
       - name: Checkout
@@ -71,15 +110,6 @@ jobs:
         run: |
           kubectl label node kind-control-plane node-role.kubernetes.io/test=''
           kubectl label node kind-control-plane node-role.kubernetes.io/webservices=''
-      - name: Build and Load nominatim images
-        if: matrix.chart == 'nominatim'
-        run: |
-          make -f docker-images/postgresql/Makefile build
-          make -f docker-images/postgresql/Makefile kind-load
-          make -f docker-images/nominatim/Makefile build
-          make -f docker-images/nominatim/Makefile kind-load
-          make -f docker-images/postgresql-nominatim/Makefile build
-          make -f docker-images/postgresql-nominatim/Makefile kind-load
       - name: Set image pull secret
         run: |
           sed -i 's|IMAGE-PULL-PASSWORD|${{ secrets.OSC_REGISTRY_ROBOT_WEBSERVICES_READ_TOKEN}}|g' charts-private/${{ matrix.chart }}/ci/*.yaml
@@ -125,10 +155,6 @@ jobs:
           kubectl describe pod -A
           kubectl describe service -A
           kubectl describe daemonset -A
-          if [ ${{ matrix.chart }} == "nominatim" ]; then
-            kubectl describe job -A
-            kubectl logs job.batch/$(kubectl get jobs -n nominatim -o jsonpath="{.items[0].metadata.name}") -n nominatim
-          fi
       - name: Get logs
         if: failure()
         run: |

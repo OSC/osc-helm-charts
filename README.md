@@ -8,6 +8,7 @@ Charts for deploying OSC specific Kubernetes services using Helm
   - [webservice](#webservice)
   - [osc-open-webui](#osc-open-webui)
   - [database](#database)
+  - [dynamo](#dynamo)
 - [Helm Chart Values Patterns](#helm-chart-values-patterns)
   - [Environment-Specific Values](#environment-specific-values)
 - [Infrastructure charts](#infrastructure-charts)
@@ -60,6 +61,10 @@ The [database](charts/database/README.md) chart provides database service deploy
 - Redis
 
 It includes integration with osc-common for consistent security and configuration practices.
+
+### dynamo
+
+The [dynamo](charts/dynamo/README.md) chart handles deploying Dynamo and resources related to Dynamo at OSC.
 
 ## Helm Chart Values Patterns
 
@@ -174,8 +179,6 @@ Docker images are built under the [docker-images](./docker-images/) directory fo
 - [dcgm-exporter](./docker-images/dcgm-exporter/) - NVIDIA DCGM exporter for GPU metrics
 - [mariadb](./docker-images/mariadb/) - MariaDB database image
 - [postgresql](./docker-images/postgresql/) - PostgreSQL database image
-- [nominatim](./docker-images/nominatim/) - Nominatim geocoding service image
-- [postgresql-nominatim](./docker-images/postgresql-nominatim/) - PostgreSQL image with Nominatim support
 
 These images are used by various Helm charts in this repository and are built with OSC-specific configurations and security standards.
 

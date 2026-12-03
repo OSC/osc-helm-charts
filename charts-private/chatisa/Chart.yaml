@@ -2,7 +2,7 @@ apiVersion: v2
 name: chatisa
 description: OSC chatisa web service
 type: application
-version: 0.3.3
+version: 0.3.4
 appVersion: v4.3.0
 maintainers:
   - name: treydock
