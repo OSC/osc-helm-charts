@@ -78,8 +78,7 @@ spec:
           {{- end }}
           volumeMounts:
             - name: config
-              mountPath: {{ tpl .Values.tokensmith.config $ }}
-              subPath: tokensmith.json
+              mountPath: {{ tpl .Values.tokensmith.configDir $ }}
               readOnly: true
             {{- if .Values.tokensmith.persistence.enable }}
             - name: data
@@ -91,6 +90,17 @@ spec:
         - name: config
           configMap:
             name: {{ include "openchami.fullname" . }}-tokensmith-config
+            items:
+              - key: tokensmith.json
+                path: tokensmith.json
+              {{- if .Values.tokensmith.policyRules }}
+              - key: 10-policy.csv
+                path: authz/10-policy.csv
+              {{- end }}
+              {{- if .Values.tokensmith.groupingRules }}
+              - key: 20-grouping.csv
+                path: authz/20-grouping.csv
+              {{- end }}
         {{- if .Values.tokensmith.persistence.enable }}
         - name: data
           persistentVolumeClaim:

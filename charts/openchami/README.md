@@ -119,13 +119,16 @@ global:
 | tokensmith.issuer | string | The tokensmith service | TokenSmith issuer URL |
 | tokensmith.clusterId | string | `"demo-cluster"` | TokenSmith cluster ID |
 | tokensmith.openchamiId | string | `"demo-openchami"` | TokenSmith OpenCHAMI ID |
-| tokensmith.config | string | `"/etc/tokensmith/config.json"` | TokenSmith config file path |
+| tokensmith.configDir | string | `"/etc/tokensmith"` | TokenSmith config directory |
+| tokensmith.config | string | /etc/tokensmith/config.json | TokenSmith config file path |
 | tokensmith.dataDir | string | `"/tokensmith/data"` | TokenSmith data directory |
 | tokensmith.oidcProvider | string | `""` | TokenSmith OIDC provider URL |
 | tokensmith.oidcClaimPolicy | string | Site specific | TokenSmith OIDC claim policy |
 | tokensmith.maxExchangeSessionLifetime | string | Site specific | Tokensmith max exchange session lifetime |
 | tokensmith.oidcClientId | string | `""` | OIDC Client ID |
 | tokensmith.oidcClientSecret | string | `""` | OIDC Client Secret |
+| tokensmith.policyRules | list | `[]` | TokenSmith policy rules |
+| tokensmith.groupingRules | list | Site specific | TokenSmith grouping rules |
 | tokensmith.extraEnvFrom | list | Site specific | Additional envFrom data |
 | tokensmith.groupScopes | object | `{"admin":["admin","write","read"],"operator":["write","read"],"user":["read"],"viewer":["read"]}` | Group scopes configuration for tokensmith.json |
 | tokensmith.persistence.enable | bool | `true` | Enable persistence |
