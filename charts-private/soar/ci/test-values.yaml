@@ -18,5 +18,5 @@ webservice:
     roDir: null
     socket: null
   env:
-  - name: SOAR_G7297_PERSON_KEY
+  - name: SOAR_G6777_PERSON_KEY
     value: 'fakefakefake'
