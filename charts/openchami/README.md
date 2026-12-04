@@ -142,7 +142,7 @@ global:
 | bootService.replicaCount | int | `1` | Number of replicas |
 | bootService.image.registry | string | `"ghcr.io"` | Image registry |
 | bootService.image.repository | string | Site specific | Image repository (relative to registry) |
-| bootService.image.tag | string | `"v0.3.3-osc-r0"` | Image tag |
+| bootService.image.tag | string | `"v0.3.3-osc-r1"` | Image tag |
 | bootService.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | bootService.imagePullSecrets | list | Site specific | Image pull secrets for boot-service |
 | bootService.containerPort | int | `8080` | Container port |
