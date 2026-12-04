@@ -166,24 +166,6 @@ osc-silo:
       annotations:
         nginx.ingress.kubernetes.io/whitelist-source-range: '131.187.45.7,192.148.247.0/24,192.148.248.0/24,10.0.0.0/8'
 
-authProviders:
-  - display_name: OSC OIDC
-    type: oidc
-    id: default
-    interactive: true
-    discovery_url: "https://idp.osc.edu/realms/osc/.well-known/openid-configuration"
-    issuer: "https://idp.osc.edu/realms/osc"
-    client_id: "kubernetes-skhuvis-osc-mlflow"
-    audience: "kubernetes-skhuvis-osc-mlflow"
-  - display_name: kubernetes
-    type: k8s
-    id: k8s
-    issuer: "https://kubernetes.default.svc.cluster.local"
-    jwks_uri: "https://kubernetes.default.svc/openid/v1/jwks"
-    audience: "mlflow"
-    namespace_allowlist: '{{ .Release.Namespace }}'
-    in_cluster: true
-
 mlflow:
   image:
     # -- mlflow image
@@ -193,6 +175,69 @@ mlflow:
   # @ignored
   imagePullSecrets:
     - name: '{{ .Values.global.imagePullSecret.name }}'
+  # -- Init container to generate auth-providers.json from OIDC environment variables
+  initContainers:
+    - name: generate-auth-providers
+      image: '{{ .Values.initImages.dbchecker.repository }}:{{ .Values.initImages.dbchecker.tag }}'
+      imagePullPolicy: '{{ .Values.initImages.dbchecker.pullPolicy }}'
+      command:
+        - sh
+        - -c
+        - |
+          #!/bin/sh
+          set -e
+
+          # Generate auth-providers.json using environment variables
+          cat > /etc/mlflow-auth-providers/auth-providers.json << EOF
+          [
+            {
+              "display_name": "OSC OIDC",
+              "type": "oidc",
+              "id": "default",
+              "interactive": true,
+              "discovery_url": "${OIDC_DISCOVERY_URL}",
+              "issuer": "${OIDC_ISSUER_URL}",
+              "client_id": "${OIDC_CLIENT_ID}",
+              "audience": "${OIDC_CLIENT_ID}"
+            },
+            {
+              "display_name": "kubernetes",
+              "type": "k8s",
+              "id": "k8s",
+              "issuer": "https://kubernetes.default.svc.cluster.local",
+              "jwks_uri": "https://kubernetes.default.svc/openid/v1/jwks",
+              "audience": "mlflow",
+              "namespace_allowlist": "${NAMESPACE}",
+              "in_cluster": true
+            }
+          ]
+          EOF
+
+          echo "Generated auth-providers.json:"
+          cat /etc/mlflow-auth-providers/auth-providers.json
+      env:
+        - name: NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: OIDC_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: '{{ tpl .Values.global.auth.keycloakClient.secret.name . }}'
+              key: OIDC_CLIENT_ID
+        - name: OIDC_ISSUER_URL
+          valueFrom:
+            secretKeyRef:
+              name: '{{ tpl .Values.global.auth.keycloakClient.secret.name . }}'
+              key: OIDC_ISSUER_URL
+        - name: OIDC_DISCOVERY_URL
+          valueFrom:
+            configMapKeyRef:
+              name: '{{ tpl .Values.global.auth.keycloakClient.configMap.name . }}'
+              key: OIDC_DISCOVERY_URL
+      volumeMounts:
+        - name: mlflow-auth-providers
+          mountPath: /etc/mlflow-auth-providers
   # @ignored
   resources:
     requests:
@@ -301,13 +346,11 @@ mlflow:
   # @ignored
   extraVolumes:
     - name: mlflow-auth-providers
-      configMap:
-        name: '{{ .Release.Name }}-auth-providers-config'
+      emptyDir: {}
   # @ignored
   extraVolumeMounts:
     - name: mlflow-auth-providers
       mountPath: /etc/mlflow-auth-providers
-      readOnly: true
   # @ignored
   extraSecretNamesForEnvFrom:
     - '{{ .Release.Name }}-app-secrets'
