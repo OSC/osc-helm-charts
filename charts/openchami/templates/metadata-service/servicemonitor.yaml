@@ -1,0 +1,23 @@
+{{- if .Values.metadataService.enableMetrics }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "openchami.fullname" . }}-metadata-service
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: metadata-service
+    {{- include "openchami.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app: metadata-service
+      instance: metrics
+      {{- include "openchami.selectorLabels" . | nindent 6 }}
+  targetLabels:
+    - app
+  endpoints:
+  - port: metrics
+    interval: 60s
+    path: /metrics
+{{- end }}

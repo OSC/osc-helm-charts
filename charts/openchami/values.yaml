@@ -552,6 +552,14 @@ bootService:
       prometheus.io/probe_module: http
       prometheus.io/probe_scheme: http
       prometheus.io/probe_path: /health
+  metrics:
+    service:
+      # -- metrics Service type
+      type: ClusterIP
+      # -- metric service annotations
+      # @default -- site specific
+      annotations:
+        prometheus.io/probe_skip: 'true'
   networkPolicy:
     # -- Enable the boot-service network policy
     enable: true
@@ -697,6 +705,14 @@ metadataService:
       prometheus.io/probe_module: http
       prometheus.io/probe_scheme: http
       prometheus.io/probe_path: /health
+  metrics:
+    service:
+      # -- metrics Service type
+      type: ClusterIP
+      # -- metric service annotations
+      # @default -- site specific
+      annotations:
+        prometheus.io/probe_skip: 'true'
   networkPolicy:
     # -- Enable the metadata-service network policy
     enable: true
