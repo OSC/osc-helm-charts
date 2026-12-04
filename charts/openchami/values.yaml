@@ -426,13 +426,14 @@ bootService:
     # @default -- Site specific
     repository: kubernetes/openchami/boot-service
     # Use custom image until released:
-    #
-    # git tag v0.3.3-osc-r0
+    # https://github.com/OpenCHAMI/boot-service/pull/97
+    # https://github.com/OpenCHAMI/boot-service/pull/98
+    # git tag v0.3.3-osc-r1
     # IS_PR_BUILD=true goreleaser release --snapshot --clean
-    # docker tag ghcr.io/openchami/boot-service:v0.3.3-osc-r0-amd64 docker-registry.osc.edu/kubernetes/openchami/boot-service:v0.3.3-osc-r0
-    # docker push --platform linux/amd64 docker-registry.osc.edu/kubernetes/openchami/boot-service:v0.3.3-osc-r0
+    # docker tag ghcr.io/openchami/boot-service:v0.3.3-osc-r1-amd64 docker-registry.osc.edu/kubernetes/openchami/boot-service:v0.3.3-osc-r1
+    # docker push --platform linux/amd64 docker-registry.osc.edu/kubernetes/openchami/boot-service:v0.3.3-osc-r1
     # -- Image tag
-    tag: "v0.3.3-osc-r0"
+    tag: "v0.3.3-osc-r1"
     # -- Image pull policy
     pullPolicy: IfNotPresent
   # -- Image pull secrets for boot-service
