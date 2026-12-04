@@ -80,6 +80,8 @@ mlflow:
 | global.mlflow.auth.adminPassword | string | `"changeme-admin"` | The mlflow admin password |
 | global.mlflow.auth.postgresql.username | string | `"mlflow-auth"` | The mlflow auth db username |
 | global.mlflow.auth.postgresql.password | string | `"changeme-mlflow-auth"` | The mlflow auth db password |
+| global.mlflow.kubernetesAuth.allowedNamespaces[0] | string | `"{{ .Release.Namespace }}"` |  |
+| global.mlflow.kubernetesAuth.allowedNamespaces[1] | string | `"dynamo"` |  |
 | mlflow.image.repository | string | `"docker-registry.osc.edu/kubernetes/mlflow-tracking-server"` | mlflow image |
 | mlflow.image.tag | string | `"3.18.0-11.3.1-20261119"` | mlflow image tag |
 | mlflow.initImages.dbchecker.repository | string | `"docker-registry.osc.edu/kubernetes/busybox"` | mlflow init image |
