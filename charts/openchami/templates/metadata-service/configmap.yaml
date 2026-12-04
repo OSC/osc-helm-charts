@@ -1,0 +1,26 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "openchami.fullname" . }}-metadata-service-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: metadata-service
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+data:
+  METADATA_SERVICE_PORT: {{ tpl (.Values.metadataService.containerPort | toString) $ | quote }}
+  METADATA_SERVICE_HOST: {{ tpl .Values.metadataService.host $ | quote }}
+  METADATA_SERVICE_READ_TIMEOUT: {{ tpl (.Values.metadataService.readTimeout | toString) $ | quote }}
+  METADATA_SERVICE_WRITE_TIMEOUT: {{ tpl (.Values.metadataService.writeTimeout | toString) $ | quote }}
+  METADATA_SERVICE_IDLE_TIMEOUT: {{ tpl (.Values.metadataService.idleTimeout | toString) $ | quote }}
+  METADATA_SERVICE_ENABLE_METRICS: {{ tpl (.Values.metadataService.enableMetrics | toString) $ | quote }}
+  METADATA_SERVICE_METRICS_PORT: {{ tpl (.Values.metadataService.metricsPort | toString) $ | quote }}
+  METADATA_SERVICE_DATA_DIR: {{ tpl .Values.metadataService.dataDir $ | quote }}
+  METADATA_SERVICE_SMD_SYNC_ENABLED: {{ tpl (.Values.metadataService.smdSyncEnabled | toString) $ | quote }}
+  METADATA_SERVICE_SMD_SYNC_INTERVAL: {{ tpl (.Values.metadataService.smdSyncInterval | toString) $ | quote }}
+  METADATA_SERVICE_WIREGUARD_SERVER: {{ tpl .Values.metadataService.wireguardServer $ | quote }}
+  METADATA_SERVICE_WIREGUARD_ONLY: {{ tpl (.Values.metadataService.wireguardOnly | toString) $ | quote }}
+  METADATA_SERVICE_WIREGUARD_STATE_FILE: {{ tpl .Values.metadataService.wireguardStateFile $ | quote }}
