@@ -238,6 +238,13 @@ mlflow:
       volumeMounts:
         - name: mlflow-auth-providers
           mountPath: /etc/mlflow-auth-providers
+      resources:
+        limits:
+          cpu: 1000m
+          memory: 1Gi
+        requests:
+          cpu: 500m
+          memory: 128Mi
   # @ignored
   resources:
     requests:
