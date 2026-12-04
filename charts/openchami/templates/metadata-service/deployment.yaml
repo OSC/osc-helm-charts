@@ -100,7 +100,7 @@ spec:
             {{- toYaml . | nindent 12 }}
           {{- end }}
           ports:
-            - name: metadata-service
+            - name: metadata
               containerPort: {{ .Values.metadataService.containerPort }}
               protocol: TCP
           startupProbe:

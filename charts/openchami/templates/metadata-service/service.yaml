@@ -19,7 +19,7 @@ spec:
   ports:
     - port: {{ .Values.metadataService.service.port }}
       targetPort: {{ .Values.metadataService.containerPort }}
-      name: metadata-service
+      name: metadata
       protocol: TCP
   selector:
     app: metadata-service
