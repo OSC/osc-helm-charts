@@ -136,19 +136,6 @@ smd:
   # @default -- Site specific
   imagePullSecrets:
     - name: '{{ .Values.global.imagePullSecret.name }}'
-  # @ignored
-  podWait:
-    image:
-      repository: '{{ .Values.global.imagePullSecret.registry }}/kubernetes/portainer/kubectl-shell'
-      tag: "2.39.0"
-      pullPolicy: IfNotPresent
-    resources:
-      limits:
-        cpu: 1
-        memory: 512Mi
-      requests:
-        cpu: 250m
-        memory: 64Mi
   # -- Container port
   containerPort: 27779
   resources:
@@ -524,19 +511,6 @@ bootService:
     periodSeconds: 5
     timeoutSeconds: 5
     failureThreshold: 3
-  # -- Pod wait init container configuration
-  podWait:
-    image:
-      repository: '{{ .Values.global.imagePullSecret.registry }}/kubernetes/portainer/kubectl-shell'
-      tag: "2.39.0"
-      pullPolicy: IfNotPresent
-    resources:
-      limits:
-        cpu: 1
-        memory: 256Mi
-      requests:
-        cpu: 100m
-        memory: 64Mi
   # -- Tokensmith bootstrap init container configuration
   initContainer:
     resources:
@@ -581,3 +555,25 @@ bootService:
     accessMode: ReadWriteMany
     # -- Storage size
     size: 1Gi
+
+# @ignored
+initPodWait:
+  image:
+    repository: '{{ .Values.global.imagePullSecret.registry }}/kubernetes/portainer/kubectl-shell'
+    tag: "2.39.0"
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 64Mi
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault
+    privileged: false
