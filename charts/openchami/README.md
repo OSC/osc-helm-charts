@@ -182,7 +182,7 @@ global:
 | metadataService.replicaCount | int | `1` | Number of replicas |
 | metadataService.image.registry | string | `"ghcr.io"` | Image registry |
 | metadataService.image.repository | string | Site specific | Image repository (relative to registry) |
-| metadataService.image.tag | string | `"v0.2.2-osc-r1"` | Image tag |
+| metadataService.image.tag | string | `"v0.2.2-osc-r2"` | Image tag |
 | metadataService.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | metadataService.imagePullSecrets | list | Site specific | Image pull secrets for metadata-service |
 | metadataService.containerPort | int | `8080` | Container port |
