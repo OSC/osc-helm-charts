@@ -89,7 +89,7 @@ jobs:
             if [ -n "$DEPS" ]; then
               INDEX=0
               for DEP in $DEPS; do
-                helm repo add "dep-repo-${INDEX}" "$DEP"
+                helm repo add "$name-dep-repo-${INDEX}" "$DEP"
                 INDEX=$((INDEX + 1))
               done
               helm repo update
