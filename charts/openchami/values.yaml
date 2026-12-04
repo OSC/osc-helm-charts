@@ -249,7 +249,6 @@ ingress:
   annotations:
     prometheus.io/probe_scheme: 'https'
     prometheus.io/probe_module: https-healthz
-    cert-manager.io/cluster-issuer: letsencrypt
     nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
     nginx.ingress.kubernetes.io/server-alias: '{{ tpl .Values.global.ingress.hostAlias $ }}'
     prometheus.io/probe_path: /tokensmith/health
