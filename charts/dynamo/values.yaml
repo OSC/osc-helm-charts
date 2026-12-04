@@ -362,11 +362,13 @@ osc-open-webui:
     # @ignored
     ollama:
       enabled: false
+    # @ignored
     volumeMounts:
       container:
         - name: mlflow-sa-token
           mountPath: /var/run/secrets/mlflow
           readOnly: true
+    # @ignored
     volumes:
       - name: scripts
         configMap:

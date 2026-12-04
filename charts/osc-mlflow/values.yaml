@@ -175,7 +175,8 @@ mlflow:
   # @ignored
   imagePullSecrets:
     - name: '{{ .Values.global.imagePullSecret.name }}'
-  # -- Init container to generate auth-providers.json from OIDC environment variables
+  # Init container to generate auth-providers.json from OIDC environment variables
+  # @ignored
   initContainers:
     - name: generate-auth-providers
       image: '{{ .Values.initImages.dbchecker.repository }}:{{ .Values.initImages.dbchecker.tag }}'
