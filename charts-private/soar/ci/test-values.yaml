@@ -13,8 +13,10 @@ webservice:
     requests:
       cpu: 1
       memory: 256Mi
-
   mounts:
     rwDir: null
     roDir: null
     socket: null
+  env:
+  - name: SOAR_G7297_PERSON_KEY
+    value: 'fakefakefake'
