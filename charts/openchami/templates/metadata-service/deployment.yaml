@@ -103,6 +103,9 @@ spec:
             - name: metadata
               containerPort: {{ .Values.metadataService.containerPort }}
               protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.metadataService.metricsPort }}
+              protocol: TCP
           startupProbe:
             httpGet:
               path: /health

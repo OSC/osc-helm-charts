@@ -175,6 +175,8 @@ global:
 | bootService.service.type | string | `"ClusterIP"` | Service type |
 | bootService.service.port | int | `8080` | Service port |
 | bootService.service.annotations | object | site specific | Service annotations |
+| bootService.metrics.service.type | string | `"ClusterIP"` | metrics Service type |
+| bootService.metrics.service.annotations | object | site specific | metric service annotations |
 | bootService.networkPolicy.enable | bool | `true` | Enable the boot-service network policy |
 | bootService.persistence.enable | bool | `true` | Enable persistence |
 | bootService.persistence.storageClass | string | Site specific | Storage class |
@@ -215,6 +217,8 @@ global:
 | metadataService.service.type | string | `"ClusterIP"` | Service type |
 | metadataService.service.port | int | `8080` | Service port |
 | metadataService.service.annotations | object | site specific | Service annotations |
+| metadataService.metrics.service.type | string | `"ClusterIP"` | metrics Service type |
+| metadataService.metrics.service.annotations | object | site specific | metric service annotations |
 | metadataService.networkPolicy.enable | bool | `true` | Enable the metadata-service network policy |
 | metadataService.persistence.enable | bool | `true` | Enable persistence |
 | metadataService.persistence.storageClass | string | Site specific | Storage class |
