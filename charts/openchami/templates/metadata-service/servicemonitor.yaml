@@ -1,4 +1,4 @@
-{{- if .Values.metadataService.enableMetrics }}
+{{- if and .Values.metadataService.enableMetrics .Values.metadataService.metrics.serviceMonitor.enable }}
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
@@ -20,4 +20,12 @@ spec:
   - port: metrics
     interval: 60s
     path: /metrics
+    {{- with .Values.metadataService.metrics.serviceMonitor.relabelings }}
+    relabelings:
+      {{- tpl (toYaml .) $ | nindent 6 }}
+    {{- end }}
+    {{- with .Values.metadataService.metrics.serviceMonitor.metricRelabelings }}
+    metricRelabelings:
+      {{- tpl (toYaml .) $ | nindent 6 }}
+    {{- end }}
 {{- end }}
