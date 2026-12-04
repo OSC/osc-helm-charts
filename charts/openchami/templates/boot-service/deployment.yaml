@@ -48,6 +48,8 @@ spec:
             - |
               echo "Wait for tokensmith"
               kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app=tokensmith --timeout=300s
+              echo "Wait for smd"
+              kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app=smd --timeout=300s
           {{- with .Values.initPodWait.securityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
