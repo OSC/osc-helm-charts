@@ -99,7 +99,7 @@ global:
 | tokensmith.replicaCount | int | `1` | Number of replicas |
 | tokensmith.image.registry | string | `"ghcr.io"` | Image registry |
 | tokensmith.image.repository | string | Site specific | Image repository (relative to registry) |
-| tokensmith.image.tag | string | `"v0.4.1-osc-r0"` | Image tag |
+| tokensmith.image.tag | string | `"v0.4.2-osc-r0"` | Image tag |
 | tokensmith.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | tokensmith.imagePullSecrets | list | Site specific | Image pull secrets for tokensmith |
 | tokensmith.deploymentLabels | object | Site specific | Tokensmith deployment labels |
@@ -142,7 +142,7 @@ global:
 | bootService.replicaCount | int | `1` | Number of replicas |
 | bootService.image.registry | string | `"ghcr.io"` | Image registry |
 | bootService.image.repository | string | Site specific | Image repository (relative to registry) |
-| bootService.image.tag | string | `"v0.3.1-osc-r0"` | Image tag |
+| bootService.image.tag | string | `"v0.3.3-osc-r0"` | Image tag |
 | bootService.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | bootService.imagePullSecrets | list | Site specific | Image pull secrets for boot-service |
 | bootService.containerPort | int | `8080` | Container port |
@@ -150,14 +150,16 @@ global:
 | bootService.readTimeout | int | `30` | HTTP request read timeout (seconds) |
 | bootService.writeTimeout | int | `30` | HTTP request write timeout (seconds) |
 | bootService.idleTimeout | int | `120` | HTTP connection idle timeout (seconds) |
-| bootService.authEnabled | bool | Site specific | Enable authentication |
+| bootService.enableAuth | bool | Site specific | Enable authentication |
 | bootService.enableMetrics | bool | Site specific | Enable metrics |
 | bootService.enableLegacyApi | bool | `false` | Enable legacy BSS-compatible boot API |
 | bootService.metricsPort | int | `9090` | Metrics port |
 | bootService.dataDir | string | `"/app/data"` | Data directory |
+| bootService.storageType | string | `"file"` | Storage type (file or database) |
 | bootService.tokensmithUrl | string | tokensmith service | Tokensmith URL |
 | bootService.tokensmithTargetService | string | smd auth audience | Target service name for TokenSmith |
 | bootService.tokensmithRefreshSkewSec | int | `120` | TokenSmith refresh skew (seconds) |
+| bootService.jwksEndpoint | string | `"{{ tpl .Values.smd.jwksUrl $ }}"` | JWKS endpoint for JWT validation |
 | bootService.hsmUrl | string | smd service | HSM URL |
 | bootService.hsmSyncEnabled | bool | `true` | Enable HSM sync |
 | bootService.hsmSyncInterval | int | `5` | HSM sync interval (minutes) |

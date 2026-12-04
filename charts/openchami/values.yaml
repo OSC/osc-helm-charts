@@ -271,9 +271,9 @@ tokensmith:
     # Use forked image until merged and released:
     # https://github.com/OpenCHAMI/tokensmith/pull/95
     # GOOS=linux GOARCH=amd64 make build
-    # docker build --pull --push --platform linux/amd64 -t docker-registry.osc.edu/kubernetes/openchami/tokensmith:v0.4.1-osc-r0 -f Dockerfile bin/
+    # docker build --pull --push --platform linux/amd64 -t docker-registry.osc.edu/kubernetes/openchami/tokensmith:v0.4.2-osc-r0 -f Dockerfile bin/
     # -- Image tag
-    tag: "v0.4.1-osc-r0"
+    tag: "v0.4.2-osc-r0"
     # -- Image pull policy
     pullPolicy: IfNotPresent
   # -- Image pull secrets for tokensmith
@@ -440,11 +440,12 @@ bootService:
     repository: kubernetes/openchami/boot-service
     # Use custom image until released:
     #
+    # git tag v0.3.3-osc-r0
     # IS_PR_BUILD=true goreleaser release --snapshot --clean
-    # docker tag ghcr.io/openchami/boot-service:v0.3.1-osc-r0-amd64 docker-registry.osc.edu/kubernetes/openchami/boot-service:v0.3.1-osc-r0
-    # docker push --platform linux/amd64 docker-registry.osc.edu/kubernetes/openchami/boot-service:v0.3.1-osc-r0
+    # docker tag ghcr.io/openchami/boot-service:v0.3.3-osc-r0-amd64 docker-registry.osc.edu/kubernetes/openchami/boot-service:v0.3.3-osc-r0
+    # docker push --platform linux/amd64 docker-registry.osc.edu/kubernetes/openchami/boot-service:v0.3.3-osc-r0
     # -- Image tag
-    tag: "v0.3.1-osc-r0"
+    tag: "v0.3.3-osc-r0"
     # -- Image pull policy
     pullPolicy: IfNotPresent
   # -- Image pull secrets for boot-service
@@ -463,7 +464,7 @@ bootService:
   idleTimeout: 120
   # -- Enable authentication
   # @default -- Site specific
-  authEnabled: true
+  enableAuth: true
   # -- Enable metrics
   # @default -- Site specific
   enableMetrics: true
@@ -473,6 +474,8 @@ bootService:
   metricsPort: 9090
   # -- Data directory
   dataDir: "/app/data"
+  # -- Storage type (file or database)
+  storageType: "file"
   # -- Tokensmith URL
   # @default -- tokensmith service
   tokensmithUrl: "http://tokensmith:{{ .Values.tokensmith.service.port }}"
@@ -481,6 +484,8 @@ bootService:
   tokensmithTargetService: "{{ tpl .Values.smd.authAudiences $ }}"
   # -- TokenSmith refresh skew (seconds)
   tokensmithRefreshSkewSec: 120
+  # -- JWKS endpoint for JWT validation
+  jwksEndpoint: "{{ tpl .Values.smd.jwksUrl $ }}"
   # -- HSM URL
   # @default -- smd service
   hsmUrl: "http://smd:{{ .Values.smd.service.port }}"
