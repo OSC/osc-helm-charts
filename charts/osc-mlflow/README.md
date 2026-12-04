@@ -80,24 +80,9 @@ mlflow:
 | global.mlflow.auth.adminPassword | string | `"changeme-admin"` | The mlflow admin password |
 | global.mlflow.auth.postgresql.username | string | `"mlflow-auth"` | The mlflow auth db username |
 | global.mlflow.auth.postgresql.password | string | `"changeme-mlflow-auth"` | The mlflow auth db password |
-| authProviders[0].display_name | string | `"OSC OIDC"` |  |
-| authProviders[0].type | string | `"oidc"` |  |
-| authProviders[0].id | string | `"default"` |  |
-| authProviders[0].interactive | bool | `true` |  |
-| authProviders[0].discovery_url | string | `"https://idp.osc.edu/realms/osc/.well-known/openid-configuration"` |  |
-| authProviders[0].issuer | string | `"https://idp.osc.edu/realms/osc"` |  |
-| authProviders[0].client_id | string | `"kubernetes-skhuvis-osc-mlflow"` |  |
-| authProviders[0].audience | string | `"kubernetes-skhuvis-osc-mlflow"` |  |
-| authProviders[1].display_name | string | `"kubernetes"` |  |
-| authProviders[1].type | string | `"k8s"` |  |
-| authProviders[1].id | string | `"k8s"` |  |
-| authProviders[1].issuer | string | `"https://kubernetes.default.svc.cluster.local"` |  |
-| authProviders[1].jwks_uri | string | `"https://kubernetes.default.svc/openid/v1/jwks"` |  |
-| authProviders[1].audience | string | `"mlflow"` |  |
-| authProviders[1].namespace_allowlist | string | `"{{ .Release.Namespace }}"` |  |
-| authProviders[1].in_cluster | bool | `true` |  |
 | mlflow.image.repository | string | `"docker-registry.osc.edu/kubernetes/mlflow-tracking-server"` | mlflow image |
 | mlflow.image.tag | string | `"3.18.0-11.3.1-20261119"` | mlflow image tag |
+| mlflow.initContainers | list | `[{"command":["sh","-c","#!/bin/sh\nset -e\n\n# Generate auth-providers.json using environment variables\ncat > /etc/mlflow-auth-providers/auth-providers.json << EOF\n[\n  {\n    \"display_name\": \"OSC OIDC\",\n    \"type\": \"oidc\",\n    \"id\": \"default\",\n    \"interactive\": true,\n    \"discovery_url\": \"${OIDC_DISCOVERY_URL}\",\n    \"issuer\": \"${OIDC_ISSUER_URL}\",\n    \"client_id\": \"${OIDC_CLIENT_ID}\",\n    \"audience\": \"${OIDC_CLIENT_ID}\"\n  },\n  {\n    \"display_name\": \"kubernetes\",\n    \"type\": \"k8s\",\n    \"id\": \"k8s\",\n    \"issuer\": \"https://kubernetes.default.svc.cluster.local\",\n    \"jwks_uri\": \"https://kubernetes.default.svc/openid/v1/jwks\",\n    \"audience\": \"mlflow\",\n    \"namespace_allowlist\": \"${NAMESPACE}\",\n    \"in_cluster\": true\n  }\n]\nEOF\n\necho \"Generated auth-providers.json:\"\ncat /etc/mlflow-auth-providers/auth-providers.json\n"],"env":[{"name":"NAMESPACE","valueFrom":{"fieldRef":{"fieldPath":"metadata.namespace"}}},{"name":"OIDC_CLIENT_ID","valueFrom":{"secretKeyRef":{"key":"OIDC_CLIENT_ID","name":"{{ tpl .Values.global.auth.keycloakClient.secret.name . }}"}}},{"name":"OIDC_ISSUER_URL","valueFrom":{"secretKeyRef":{"key":"OIDC_ISSUER_URL","name":"{{ tpl .Values.global.auth.keycloakClient.secret.name . }}"}}},{"name":"OIDC_DISCOVERY_URL","valueFrom":{"configMapKeyRef":{"key":"OIDC_DISCOVERY_URL","name":"{{ tpl .Values.global.auth.keycloakClient.configMap.name . }}"}}}],"image":"{{ .Values.initImages.dbchecker.repository }}:{{ .Values.initImages.dbchecker.tag }}","imagePullPolicy":"{{ .Values.initImages.dbchecker.pullPolicy }}","name":"generate-auth-providers","volumeMounts":[{"mountPath":"/etc/mlflow-auth-providers","name":"mlflow-auth-providers"}]}]` | Init container to generate auth-providers.json from OIDC environment variables |
 | mlflow.initImages.dbchecker.repository | string | `"docker-registry.osc.edu/kubernetes/busybox"` | mlflow init image |
 | mlflow.initImages.dbchecker.tag | string | `"1.38.0"` | mlflow init image tag |
 | mlflow.flaskServerSecretKey | string | **required** | flask server secret key |
