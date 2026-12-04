@@ -25,6 +25,7 @@ spec:
         {{- tpl (toYaml .) $ | nindent 8 }}
         {{- end }}
       annotations:
+        checksum/configmap-env: {{ pick (include (print $.Template.BasePath "/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
         checksum/configmap: {{ pick (include (print $.Template.BasePath "/smd/configmap.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
         checksum/secret: {{ pick (include (print $.Template.BasePath "/smd/secret.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
     spec:
@@ -63,13 +64,6 @@ spec:
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          envFrom:
-            - configMapRef:
-                name: {{ include "openchami.fullname" . }}-env
-            - configMapRef:
-                name: {{ include "openchami.fullname" . }}-smd-config
-            - secretRef:
-                name: {{ include "openchami.fullname" . }}-smd-secrets
           resources:
             {{- toYaml .Values.smd.initContainer.resources | nindent 12 }}
       containers:
@@ -99,7 +93,16 @@ spec:
               path: /hsm/v2/service/ready
               port: {{ .Values.smd.containerPort }}
             {{- toYaml .Values.smd.readinessProbe | nindent 12 }}
+          env:
+            # TODO: Update upstream to accept this central env var
+            - name: SMD_JWKS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "openchami.fullname" . }}-env
+                  key: TOKENSMITH_JWKS_URL
           envFrom:
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-env
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-smd-config
             - secretRef:

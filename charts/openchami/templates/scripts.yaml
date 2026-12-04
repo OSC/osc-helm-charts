@@ -1,0 +1,29 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "openchami.fullname" . }}-scripts
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+data:
+  bootstrap-token.sh: |
+    #!/bin/sh
+    set -e
+    SUBJECT="${1}"
+    if [ -z "$SUBJECT" ]; then
+      echo "Usage: $0 <subject>" >&2
+      exit 1
+    fi
+    echo "Generating bootstrap token for ${SUBJECT}"
+    TOKEN=$(/usr/local/bin/tokensmith bootstrap-token create \
+      --bootstrap-store ${TOKENSMITH_RFC8693_BOOTSTRAP_STORE} \
+      --subject "${SUBJECT}" \
+      --audience "${TOKENSMITH_TARGET_SERVICE}" \
+      --scopes "read" \
+      --output-format json | jq -r '.bootstrap_token')
+    echo "export TOKENSMITH_BOOTSTRAP_TOKEN=${TOKEN}" > /bootstrap-token/env.sh
+    echo "Bootstrap token written to /bootstrap-token/env.sh"

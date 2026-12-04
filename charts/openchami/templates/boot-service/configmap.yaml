@@ -22,10 +22,5 @@ data:
   BOOT_SERVICE_METRICS_PORT: {{ tpl (.Values.bootService.metricsPort | toString) $ | quote }}
   BOOT_SERVICE_DATA_DIR: {{ tpl .Values.bootService.dataDir $ | quote }}
   BOOT_SERVICE_STORAGE_TYPE: {{ tpl .Values.bootService.storageType $ | quote }}
-  BOOT_SERVICE_TOKENSMITH_URL: {{ tpl .Values.bootService.tokensmithUrl $ | quote }}
-  BOOT_SERVICE_TOKENSMITH_TARGET_SERVICE: {{ tpl .Values.bootService.tokensmithTargetService $ | quote }}
-  BOOT_SERVICE_TOKENSMITH_REFRESH_SKEW_SEC: {{ tpl (.Values.bootService.tokensmithRefreshSkewSec | toString) $ | quote }}
-  BOOT_SERVICE_JWKS_ENDPOINT: {{ tpl .Values.bootService.jwksEndpoint $ | quote }}
-  BOOT_SERVICE_HSM_URL: {{ tpl .Values.bootService.hsmUrl $ | quote }}
   BOOT_SERVICE_HSM_SYNC_ENABLED: {{ tpl (.Values.bootService.hsmSyncEnabled | toString) $ | quote }}
   BOOT_SERVICE_HSM_SYNC_INTERVAL: {{ tpl (.Values.bootService.hsmSyncInterval | toString) $ | quote }}

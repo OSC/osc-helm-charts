@@ -61,7 +61,6 @@ global:
 | smd.dbOpts | string | `"sslmode=disable"` | Database options (SSL mode) |
 | smd.dbUser | string | Site specific | Database user |
 | smd.dbPassword | string | **required** | Database password (required) |
-| smd.jwksUrl | string | `"http://tokensmith:{{ .Values.tokensmith.service.port }}/.well-known/jwks.json"` | auth JWKS URL |
 | smd.authBackend | string | `"tokensmith"` | auth backend |
 | smd.authIssuer | string | tokensmith service | auth issuer |
 | smd.authAudiences | string | `"smd"` | auth audiences |
@@ -125,6 +124,7 @@ global:
 | tokensmith.oidcProvider | string | `""` | TokenSmith OIDC provider URL |
 | tokensmith.oidcClaimPolicy | string | Site specific | TokenSmith OIDC claim policy |
 | tokensmith.maxExchangeSessionLifetime | string | Site specific | Tokensmith max exchange session lifetime |
+| tokensmith.refreshSkewSec | int | `120` | TokenSmith refresh skew (seconds) |
 | tokensmith.oidcClientId | string | `""` | OIDC Client ID |
 | tokensmith.oidcClientSecret | string | `""` | OIDC Client Secret |
 | tokensmith.policyRules | list | `[]` | TokenSmith policy rules |
@@ -156,11 +156,6 @@ global:
 | bootService.metricsPort | int | `9090` | Metrics port |
 | bootService.dataDir | string | `"/app/data"` | Data directory |
 | bootService.storageType | string | `"file"` | Storage type (file or database) |
-| bootService.tokensmithUrl | string | tokensmith service | Tokensmith URL |
-| bootService.tokensmithTargetService | string | smd auth audience | Target service name for TokenSmith |
-| bootService.tokensmithRefreshSkewSec | int | `120` | TokenSmith refresh skew (seconds) |
-| bootService.jwksEndpoint | string | `"{{ tpl .Values.smd.jwksUrl $ }}"` | JWKS endpoint for JWT validation |
-| bootService.hsmUrl | string | smd service | HSM URL |
 | bootService.hsmSyncEnabled | bool | `true` | Enable HSM sync |
 | bootService.hsmSyncInterval | int | `5` | HSM sync interval (minutes) |
 | bootService.resources.limits.cpu | int | `2` | boot-service cpu limit |
