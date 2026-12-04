@@ -40,8 +40,8 @@ spec:
       {{- end }}
       initContainers:
         - name: pod-wait
-          image: {{ tpl .Values.smd.podWait.image.repository $ }}:{{ .Values.smd.podWait.image.tag }}
-          imagePullPolicy: {{ .Values.smd.podWait.image.pullPolicy }}
+          image: {{ tpl .Values.initPodWait.image.repository $ }}:{{ .Values.initPodWait.image.tag }}
+          imagePullPolicy: {{ .Values.initPodWait.image.pullPolicy }}
           command:
             - /bin/bash
             - -c
@@ -50,12 +50,12 @@ spec:
               kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app.kubernetes.io/name=postgresql -l app.kubernetes.io/component=primary --timeout=300s
               echo "Wait for tokensmith"
               kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app=tokensmith --timeout=300s
-          {{- with .Values.smd.securityContext }}
+          {{- with .Values.initPodWait.securityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
           resources:
-            {{- toYaml .Values.smd.podWait.resources | nindent 12 }}
+            {{- toYaml .Values.initPodWait.resources | nindent 12 }}
         - name: smd-init
           image: {{ include "openchami.smd.image" . }}
           imagePullPolicy: {{ .Values.smd.image.pullPolicy }}

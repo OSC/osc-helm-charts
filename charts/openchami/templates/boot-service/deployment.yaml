@@ -40,20 +40,20 @@ spec:
       {{- end }}
       initContainers:
         - name: pod-wait
-          image: {{ tpl .Values.bootService.podWait.image.repository $ }}:{{ .Values.bootService.podWait.image.tag }}
-          imagePullPolicy: {{ .Values.bootService.podWait.image.pullPolicy }}
+          image: {{ tpl .Values.initPodWait.image.repository $ }}:{{ .Values.initPodWait.image.tag }}
+          imagePullPolicy: {{ .Values.initPodWait.image.pullPolicy }}
           command:
             - /bin/bash
             - -c
             - |
               echo "Wait for tokensmith"
               kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app=tokensmith --timeout=300s
-          {{- with .Values.bootService.securityContext }}
+          {{- with .Values.initPodWait.securityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
           resources:
-            {{- toYaml .Values.bootService.podWait.resources | nindent 12 }}
+            {{- toYaml .Values.initPodWait.resources | nindent 12 }}
         - name: tokensmith-bootstrap
           image: {{ include "openchami.tokensmith.image" . }}
           imagePullPolicy: {{ .Values.bootService.image.pullPolicy }}
@@ -128,7 +128,7 @@ spec:
               valueFrom:
                 configMapKeyRef:
                   name: {{ include "openchami.fullname" . }}-env
-                  key: TOKENSMITH_JWKS_URL.
+                  key: TOKENSMITH_JWKS_URL
           envFrom:
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-env

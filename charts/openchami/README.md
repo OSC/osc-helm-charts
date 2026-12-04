@@ -167,7 +167,6 @@ global:
 | bootService.startupProbe | object | `{"failureThreshold":30,"initialDelaySeconds":5,"periodSeconds":5,"timeoutSeconds":5}` | Startup probe configuration |
 | bootService.livenessProbe | object | `{"failureThreshold":3,"periodSeconds":10,"timeoutSeconds":5}` | Liveness probe configuration |
 | bootService.readinessProbe | object | `{"failureThreshold":3,"periodSeconds":5,"timeoutSeconds":5}` | Readiness probe configuration |
-| bootService.podWait | object | `{"image":{"pullPolicy":"IfNotPresent","repository":"{{ .Values.global.imagePullSecret.registry }}/kubernetes/portainer/kubectl-shell","tag":"2.39.0"},"resources":{"limits":{"cpu":1,"memory":"256Mi"},"requests":{"cpu":"100m","memory":"64Mi"}}}` | Pod wait init container configuration |
 | bootService.initContainer | object | `{"resources":{"limits":{"cpu":1,"memory":"256Mi"},"requests":{"cpu":"100m","memory":"64Mi"}}}` | Tokensmith bootstrap init container configuration |
 | bootService.nodeSelector | object | Site specific values | Node selector for pod assignment |
 | bootService.affinity | object | `{}` | Affinity rules for pod scheduling |
