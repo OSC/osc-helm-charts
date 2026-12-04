@@ -60,6 +60,13 @@ spec:
           image: {{ include "openchami.smd.image" . }}
           imagePullPolicy: {{ .Values.smd.image.pullPolicy }}
           command: ["/smd-init"]
+          envFrom:
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-env
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-smd-config
+            - secretRef:
+                name: {{ include "openchami.fullname" . }}-smd-secrets
           {{- with .Values.smd.securityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
