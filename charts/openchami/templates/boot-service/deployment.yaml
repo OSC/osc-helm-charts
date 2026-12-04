@@ -85,7 +85,6 @@ spec:
             {{- if .Values.tokensmith.persistence.enable }}
             - name: tokensmith-data
               mountPath: {{ tpl .Values.tokensmith.dataDir $ }}
-              readOnly: true
             {{- end }}
       containers:
         - name: boot-service
