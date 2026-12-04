@@ -28,8 +28,12 @@ spec:
         {{- tpl (toYaml .) $ | nindent 8 }}
         {{- end }}
       annotations:
-        checksum/configmap-env: {{ pick (include (print $.Template.BasePath "/tokensmith/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/configmap-env: {{ pick (include (print $.Template.BasePath "/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/tokensmith-configmap-env: {{ pick (include (print $.Template.BasePath "/tokensmith/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
         checksum/configmap: {{ pick (include (print $.Template.BasePath "/tokensmith/configmap.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        {{- if or .Values.tokensmith.oidcClientId .Values.tokensmith.oidcClientSecret }}
+        checksum/secret: {{ pick (include (print $.Template.BasePath "/tokensmith/secret.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        {{- end }}
     spec:
       {{- with .Values.tokensmith.imagePullSecrets }}
       imagePullSecrets:

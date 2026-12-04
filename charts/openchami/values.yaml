@@ -108,13 +108,11 @@ smd:
   # @default -- **required**
   dbPassword: '{{ .Values.global.postgresql.auth.password }}'
 
-  # -- auth JWKS URL
-  jwksUrl: 'http://tokensmith:{{ .Values.tokensmith.service.port }}/.well-known/jwks.json'
   # -- auth backend
   authBackend: tokensmith
   # -- auth issuer
   # @default -- tokensmith service
-  authIssuer: 'http://tokensmith:{{ .Values.tokensmith.service.port }}'
+  authIssuer: '{{ tpl .Values.tokensmith.issuer $ }}'
   # -- auth audiences
   authAudiences: smd
 
@@ -365,6 +363,8 @@ tokensmith:
   # -- Tokensmith max exchange session lifetime
   # @default -- Site specific
   maxExchangeSessionLifetime: 168h
+  # -- TokenSmith refresh skew (seconds)
+  refreshSkewSec: 120
 
   # -- OIDC Client ID
   oidcClientId: ""
@@ -476,19 +476,6 @@ bootService:
   dataDir: "/app/data"
   # -- Storage type (file or database)
   storageType: "file"
-  # -- Tokensmith URL
-  # @default -- tokensmith service
-  tokensmithUrl: "http://tokensmith:{{ .Values.tokensmith.service.port }}"
-  # -- Target service name for TokenSmith
-  # @default -- smd auth audience
-  tokensmithTargetService: "{{ tpl .Values.smd.authAudiences $ }}"
-  # -- TokenSmith refresh skew (seconds)
-  tokensmithRefreshSkewSec: 120
-  # -- JWKS endpoint for JWT validation
-  jwksEndpoint: "{{ tpl .Values.smd.jwksUrl $ }}"
-  # -- HSM URL
-  # @default -- smd service
-  hsmUrl: "http://smd:{{ .Values.smd.service.port }}"
   # -- Enable HSM sync
   hsmSyncEnabled: true
   # -- HSM sync interval (minutes)

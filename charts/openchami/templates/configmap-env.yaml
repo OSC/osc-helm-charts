@@ -12,6 +12,8 @@ metadata:
 data:
   SMD_URL: http://smd:{{ .Values.smd.service.port }}
   HSM_URL: http://smd:{{ .Values.smd.service.port }}
-  TOKENSMITH_JWKS_URL: {{ tpl .Values.smd.jwksUrl $ | quote }}
-  TOKENSMITH_URL: http://tokensmith:{{ .Values.tokensmith.service.port }}
+  TOKENSMITH_JWKS_URL: {{ tpl .Values.tokensmith.issuer $ }}/.well-known/jwks.json
+  TOKENSMITH_URL: {{ tpl .Values.tokensmith.issuer $ | quote }}
   TOKENSMITH_RFC8693_BOOTSTRAP_STORE: {{ printf "%s/bootstrap" ( tpl .Values.tokensmith.dataDir $) | quote }}
+  TOKENSMITH_TARGET_SERVICE: {{ tpl .Values.smd.authAudiences $ | quote }}
+  TOKENSMITH_REFRESH_SKEW_SEC: {{ tpl (.Values.tokensmith.refreshSkewSec | toString) $ | quote }}

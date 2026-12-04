@@ -25,7 +25,9 @@ spec:
         {{- tpl (toYaml .) $ | nindent 8 }}
         {{- end }}
       annotations:
+        checksum/configmap-env: {{ pick (include (print $.Template.BasePath "/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
         checksum/configmap: {{ pick (include (print $.Template.BasePath "/boot-service/configmap.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/scripts: {{ pick (include (print $.Template.BasePath "/scripts.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
     spec:
       serviceAccountName: {{ printf "%s-boot-service" (include "openchami.fullname" .) | quote }}
       {{- with .Values.bootService.imagePullSecrets }}
@@ -59,15 +61,7 @@ spec:
             - /bin/sh
             - -c
             - |
-              echo "Generating bootstrap token for boot-service"
-              TOKEN=$(/usr/local/bin/tokensmith bootstrap-token create \
-                --bootstrap-store ${TOKENSMITH_RFC8693_BOOTSTRAP_STORE} \
-                --subject boot-service \
-                --audience "$BOOT_SERVICE_TOKENSMITH_TARGET_SERVICE" \
-                --scopes "read" \
-                --output-format json | jq -r '.bootstrap_token')
-              echo "export BOOT_SERVICE_TOKENSMITH_BOOTSTRAP_TOKEN=${TOKEN}" > /bootstrap-token/env.sh
-              echo "Bootstrap token written to /bootstrap-token/env.sh"
+              /scripts/bootstrap-token.sh boot-service
           envFrom:
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-env
@@ -80,6 +74,9 @@ spec:
           resources:
             {{- toYaml .Values.bootService.initContainer.resources | nindent 12 }}
           volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
             - name: bootstrap-token
               mountPath: /bootstrap-token
             {{- if .Values.tokensmith.persistence.enable }}
@@ -95,7 +92,7 @@ spec:
             - -c
             - |
               source /bootstrap-token/env.sh
-              /usr/local/bin/boot-service serve
+              /usr/local/bin/boot-server serve
           {{- with .Values.bootService.securityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
@@ -119,6 +116,19 @@ spec:
               path: /health
               port: {{ .Values.bootService.containerPort }}
             {{- toYaml .Values.bootService.readinessProbe | nindent 12 }}
+          env:
+            # TODO: Update upstream to accept this central env var
+            - name: BOOT_SERVICE_HSM_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "openchami.fullname" . }}-env
+                  key: HSM_URL
+            # TODO: Update upstream to accept this central env var
+            - name: BOOT_SERVICE_JWKS_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "openchami.fullname" . }}-env
+                  key: TOKENSMITH_JWKS_URL.
           envFrom:
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-env
@@ -135,6 +145,10 @@ spec:
           resources:
             {{- toYaml .Values.bootService.resources | nindent 12 }}
       volumes:
+        - name: scripts
+          configMap:
+            name: {{ include "openchami.fullname" . }}-scripts
+            defaultMode: 0555
         {{- if .Values.bootService.persistence.enable }}
         - name: data
           persistentVolumeClaim:
