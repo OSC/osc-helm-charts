@@ -36,3 +36,10 @@ spec:
             name: tokensmith
             port:
               number: {{ .Values.tokensmith.service.port }}
+      - path: /boot-service(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: boot-service
+            port:
+              number: {{ .Values.bootService.service.port }}
