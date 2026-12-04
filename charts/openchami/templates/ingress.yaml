@@ -14,21 +14,10 @@ metadata:
     {{- tpl (toYaml .Values.ingress.annotations) $ | nindent 4 }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
-  {{- with .Values.ingress.tls }}
-  tls:
-    {{- tpl (toYaml .) $ | nindent 4 }}
-  {{- end }}
   rules:
   - host: {{ required "Ingress host is required" (tpl .Values.ingress.host $) | quote }}
     http:
       paths:
-      - path: /hsm/v2(/|$)(.*)
-        pathType: ImplementationSpecific
-        backend:
-          service:
-            name: smd
-            port:
-              number: {{ .Values.smd.service.port }}
       - path: /tokensmith(/|$)(.*)
         pathType: ImplementationSpecific
         backend:

@@ -217,6 +217,15 @@ smd:
       prometheus.io/probe_module: http
       prometheus.io/probe_scheme: http
       prometheus.io/probe_path: /hsm/v2/service/ready
+  # -- smd ingress annotations
+  # @default -- site specific
+  ingress:
+    annotations:
+      prometheus.io/probe_scheme: 'https'
+      prometheus.io/probe_module: https-healthz
+      cert-manager.io/cluster-issuer: letsencrypt
+      nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
+      prometheus.io/probe_path: /hsm/v2/service/ready
   networkPolicy:
     # -- Enable the smd network policy
     enable: true
@@ -241,7 +250,7 @@ ingress:
     prometheus.io/probe_module: https-healthz
     cert-manager.io/cluster-issuer: letsencrypt
     nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
-    prometheus.io/probe_path: /hsm/v2/service/ready
+    prometheus.io/probe_path: /tokensmith/health
 
 # Tokensmith configuration
 tokensmith:
