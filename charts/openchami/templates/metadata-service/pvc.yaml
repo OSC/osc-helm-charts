@@ -1,0 +1,21 @@
+---
+{{- if .Values.metadataService.persistence.enable }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "openchami.fullname" . }}-metadata-service
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: metadata-service
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+spec:
+  storageClassName: {{ tpl .Values.metadataService.persistence.storageClass $ }}
+  accessModes:
+    - {{ .Values.metadataService.persistence.accessMode }}
+  resources:
+    requests:
+      storage: {{ .Values.metadataService.persistence.size }}
+{{- end }}

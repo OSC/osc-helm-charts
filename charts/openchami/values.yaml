@@ -557,6 +557,149 @@ bootService:
     # -- Storage size
     size: 1Gi
 
+# Metadata-Service configuration
+metadataService:
+  # -- Number of replicas
+  replicaCount: 1
+  image:
+    # -- Image registry
+    registry: ghcr.io
+    # -- Image repository (relative to registry)
+    # @default -- Site specific
+    repository: kubernetes/openchami/metadata-service
+    # Use custom image until released:
+    # https://github.com/OpenCHAMI/metadata-service/pull/81
+    # git tag v0.2.2-osc-r0
+    # GOOS=linux GOARCH=amd64 make build
+    # mv bin/metadata-service-server bin/metadata-server ; mv bin/metadata-service-client bin/metadata-client
+    # docker build --pull --push --platform linux/amd64 --build-arg TARGETPLATFORM="" -t docker-registry.osc.edu/kubernetes/openchami/metadata-service:v0.2.2-osc-r0 -f Dockerfile bin/
+    # OR - broken, skip
+    # docker run --platform linux/amd64 --rm -v $(pwd):/work -w /work -v /var/run/docker.sock:/var/run/docker.sock -e GIT_STATE=fork -e BUILD_HOST=$(hostname) -e GO_VERSION=$(go version | awk '{print $3}') -e BUILD_USER=$(whoami) -e CGO_ENABLED=0 -e IS_PR_BUILD=true goreleaser/goreleaser release --skip=announce,validate,archive --clean
+    # -- Image tag
+    tag: "v0.2.2-osc-r0"
+    # -- Image pull policy
+    pullPolicy: IfNotPresent
+  # -- Image pull secrets for metadata-service
+  # @default -- Site specific
+  imagePullSecrets:
+    - name: '{{ .Values.global.imagePullSecret.name }}'
+  # -- Container port
+  containerPort: 8080
+  # -- Host/IP address to bind to
+  host: "0.0.0.0"
+  # -- HTTP request read timeout (seconds)
+  readTimeout: 15
+  # -- HTTP request write timeout (seconds)
+  writeTimeout: 15
+  # -- HTTP connection idle timeout (seconds)
+  idleTimeout: 60
+  # -- Enable metrics
+  # @default -- Site specific
+  enableMetrics: true
+  # -- Metrics port
+  metricsPort: 9090
+  # -- Data directory
+  dataDir: "/data"
+  # -- Enable SMD sync
+  smdSyncEnabled: true
+  # -- SMD sync interval (seconds)
+  smdSyncInterval: 60
+  # -- WireGuard server address (CIDR format, e.g., 100.97.0.1/16)
+  wireguardServer: ""
+  # -- WireGuard state file path
+  wireguardStateFile: "/data/wireguard/state.yaml"
+  # -- Restrict access to WireGuard network only
+  wireguardOnly: false
+  resources:
+    limits:
+      # -- metadata-service cpu limit
+      cpu: 2
+      # -- metadata-service memory limit
+      memory: 1Gi
+    requests:
+      # -- metadata-service cpu request
+      cpu: 500m
+      # -- metadata-service memory request
+      memory: 256Mi
+  # -- Pod security context for metadata-service
+  # @default -- Non-root setup
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    fsGroup: 65534
+  # -- Security context for metadata-service container
+  # @default -- Non-root setup
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault
+    privileged: false
+  # -- Startup probe configuration
+  # @default -- Site specific
+  startupProbe:
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 30
+  # -- Liveness probe configuration
+  livenessProbe:
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  # -- Readiness probe configuration
+  readinessProbe:
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 3
+  # -- Tokensmith bootstrap init container configuration
+  initContainer:
+    resources:
+      limits:
+        cpu: 1
+        memory: 256Mi
+      requests:
+        cpu: 100m
+        memory: 64Mi
+  # -- Node selector for pod assignment
+  # @default -- Site specific values
+  nodeSelector:
+    '{{ include "osc.common.nodeSelectorRoleKey" . }}': ''
+  # -- Affinity rules for pod scheduling
+  affinity: {}
+  # -- Tolerations for pod scheduling
+  tolerations: {}
+
+  service:
+    # -- Service type
+    type: ClusterIP
+    # -- Service port
+    port: 8080
+    # -- Service annotations
+    # @default -- site specific
+    annotations:
+      prometheus.io/probe_module: http
+      prometheus.io/probe_scheme: http
+      prometheus.io/probe_path: /health
+  networkPolicy:
+    # -- Enable the metadata-service network policy
+    enable: true
+
+  # Persistence configuration
+  persistence:
+    # -- Enable persistence
+    enable: true
+    # -- Storage class
+    # @default -- Site specific
+    storageClass: '{{ .Values.global.storageClass }}'
+    # -- Access mode
+    accessMode: ReadWriteMany
+    # -- Storage size
+    size: 1Gi
+
 # @ignored
 initPodWait:
   image:

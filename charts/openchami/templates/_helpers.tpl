@@ -91,3 +91,13 @@ Create the boot-service image name
 {{- printf "%s/%s:%s" $registry $image $tag -}}
 {{- end -}}
 
+{{/*
+Create the metadata-service image name
+*/}}
+{{- define "openchami.metadataService.image" -}}
+{{- $registry := .Values.global.imageRegistry | default .Values.metadataService.image.registry -}}
+{{- $image := .Values.metadataService.image.repository | default "openchami/metadata-service" -}}
+{{- $tag := .Values.metadataService.image.tag -}}
+{{- printf "%s/%s:%s" $registry $image $tag -}}
+{{- end -}}
+

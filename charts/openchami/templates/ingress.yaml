@@ -43,3 +43,10 @@ spec:
             name: boot-service
             port:
               number: {{ .Values.bootService.service.port }}
+      - path: /metadata-service(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: metadata-service
+            port:
+              number: {{ .Values.metadataService.service.port }}
