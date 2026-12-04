@@ -356,6 +356,10 @@ osc-open-webui:
       #   value: 'True'
       # - name: GLOBAL_LOG_LEVEL
       #   value: DEBUG
+      - name: MLFLOW_USE_DEFAULT_TRACER_PROVIDER
+        value: "True"
+      - name: MLFLOW_ENABLE_OTLP_EXPORTER
+        value: "False"
     sso:
       # -- Enables role access controls in Open WebUI
       enableRoleManagement: true
