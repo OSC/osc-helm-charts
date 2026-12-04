@@ -90,6 +90,7 @@ global:
 | smd.service.type | string | `"ClusterIP"` | Service type |
 | smd.service.port | int | `27779` | Service port |
 | smd.service.annotations | object | site specific | Service annotations |
+| smd.ingress | object | site specific | smd ingress annotations |
 | smd.networkPolicy.enable | bool | `true` | Enable the smd network policy |
 | ingress.className | string | `"nginx"` | Ingress class name |
 | ingress.host | string | Site specific | Ingress host |

@@ -1,0 +1,29 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "openchami.fullname" . }}-smd
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+  annotations:
+    {{- tpl (toYaml .Values.smd.ingress.annotations) $ | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- with .Values.ingress.tls }}
+  tls:
+    {{- tpl (toYaml .) $ | nindent 4 }}
+  {{- end }}
+  rules:
+  - host: {{ required "Ingress host is required" (tpl .Values.ingress.host $) | quote }}
+    http:
+      paths:
+      - path: /hsm/v2
+        pathType: Prefix
+        backend:
+          service:
+            name: smd
+            port:
+              number: {{ .Values.smd.service.port }}
