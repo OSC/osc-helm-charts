@@ -560,6 +560,13 @@ bootService:
       # @default -- site specific
       annotations:
         prometheus.io/probe_skip: 'true'
+    serviceMonitor:
+      # -- Enable the boot-service ServiceMonitor
+      enable: true
+      # -- ServiceMonitor relabelings
+      relabelings: []
+      # -- ServiceMonitor metricRelabelings
+      metricRelabelings: []
   networkPolicy:
     # -- Enable the boot-service network policy
     enable: true
@@ -713,6 +720,13 @@ metadataService:
       # @default -- site specific
       annotations:
         prometheus.io/probe_skip: 'true'
+    serviceMonitor:
+      # -- Enable the metadata-service ServiceMonitor
+      enable: true
+      # -- ServiceMonitor relabelings
+      relabelings: []
+      # -- ServiceMonitor metricRelabelings
+      metricRelabelings: []
   networkPolicy:
     # -- Enable the metadata-service network policy
     enable: true

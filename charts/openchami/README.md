@@ -177,6 +177,9 @@ global:
 | bootService.service.annotations | object | site specific | Service annotations |
 | bootService.metrics.service.type | string | `"ClusterIP"` | metrics Service type |
 | bootService.metrics.service.annotations | object | site specific | metric service annotations |
+| bootService.metrics.serviceMonitor.enable | bool | `true` | Enable the boot-service ServiceMonitor |
+| bootService.metrics.serviceMonitor.relabelings | list | `[]` | ServiceMonitor relabelings |
+| bootService.metrics.serviceMonitor.metricRelabelings | list | `[]` | ServiceMonitor metricRelabelings |
 | bootService.networkPolicy.enable | bool | `true` | Enable the boot-service network policy |
 | bootService.persistence.enable | bool | `true` | Enable persistence |
 | bootService.persistence.storageClass | string | Site specific | Storage class |
@@ -219,6 +222,9 @@ global:
 | metadataService.service.annotations | object | site specific | Service annotations |
 | metadataService.metrics.service.type | string | `"ClusterIP"` | metrics Service type |
 | metadataService.metrics.service.annotations | object | site specific | metric service annotations |
+| metadataService.metrics.serviceMonitor.enable | bool | `true` | Enable the metadata-service ServiceMonitor |
+| metadataService.metrics.serviceMonitor.relabelings | list | `[]` | ServiceMonitor relabelings |
+| metadataService.metrics.serviceMonitor.metricRelabelings | list | `[]` | ServiceMonitor metricRelabelings |
 | metadataService.networkPolicy.enable | bool | `true` | Enable the metadata-service network policy |
 | metadataService.persistence.enable | bool | `true` | Enable persistence |
 | metadataService.persistence.storageClass | string | Site specific | Storage class |
