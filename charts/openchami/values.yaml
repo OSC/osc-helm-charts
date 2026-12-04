@@ -569,14 +569,15 @@ metadataService:
     repository: kubernetes/openchami/metadata-service
     # Use custom image until released:
     # https://github.com/OpenCHAMI/metadata-service/pull/81
-    # git tag v0.2.2-osc-r0
+    # https://github.com/OpenCHAMI/metadata-service/pull/83
+    # git tag v0.2.2-osc-r1
     # GOOS=linux GOARCH=amd64 make build
     # mv bin/metadata-service-server bin/metadata-server ; mv bin/metadata-service-client bin/metadata-client
-    # docker build --pull --push --platform linux/amd64 --build-arg TARGETPLATFORM="" -t docker-registry.osc.edu/kubernetes/openchami/metadata-service:v0.2.2-osc-r0 -f Dockerfile bin/
+    # docker build --pull --push --platform linux/amd64 --build-arg TARGETPLATFORM="" -t docker-registry.osc.edu/kubernetes/openchami/metadata-service:v0.2.2-osc-r1 -f Dockerfile bin/
     # OR - broken, skip
     # docker run --platform linux/amd64 --rm -v $(pwd):/work -w /work -v /var/run/docker.sock:/var/run/docker.sock -e GIT_STATE=fork -e BUILD_HOST=$(hostname) -e GO_VERSION=$(go version | awk '{print $3}') -e BUILD_USER=$(whoami) -e CGO_ENABLED=0 -e IS_PR_BUILD=true goreleaser/goreleaser release --skip=announce,validate,archive --clean
     # -- Image tag
-    tag: "v0.2.2-osc-r0"
+    tag: "v0.2.2-osc-r1"
     # -- Image pull policy
     pullPolicy: IfNotPresent
   # -- Image pull secrets for metadata-service
