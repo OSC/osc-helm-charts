@@ -1048,7 +1048,7 @@ coredhcp:
       # @section -- coredhcp
       memory: 256Mi
   # -- Pod security context for coredhcp
-  # @default -- Non-root setup with NET_ADMIN capability
+  # @default -- Non-root setup
   # @section -- coredhcp
   podSecurityContext:
     runAsNonRoot: true
@@ -1056,14 +1056,16 @@ coredhcp:
     runAsGroup: 65534
     fsGroup: 65534
   # -- Security context for coredhcp container
-  # @default -- Non-root setup with NET_ADMIN and NET_RAW capabilities
+  # @default -- Non-root setup with NET_BIND_SERVICE capabilities
   # @section -- coredhcp
   securityContext:
     allowPrivilegeEscalation: false
     capabilities:
       add:
-        - NET_ADMIN
-        - NET_RAW
+        # OSC uses routers to forward DHCP broadcasts to specific hosts as unicast
+        # - NET_ADMIN
+        # - NET_RAW
+        - NET_BIND_SERVICE
       drop:
         - ALL
     seccompProfile:

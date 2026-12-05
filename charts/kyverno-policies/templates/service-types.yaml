@@ -21,6 +21,7 @@ spec:
       - resources:
           namespaces:
           - ingress-nginx
+          - openchami
     validate:
       message: "Service of type LoadBalancer is not allowed."
       pattern:
