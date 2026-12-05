@@ -117,8 +117,8 @@ global:
 | tokensmith.affinity | object | `{}` | Affinity rules for pod scheduling |
 | tokensmith.tolerations | object | `{}` | Tolerations for pod scheduling |
 | tokensmith.issuer | string | The tokensmith service | TokenSmith issuer URL |
-| tokensmith.clusterId | string | `"demo-cluster"` | TokenSmith cluster ID |
-| tokensmith.openchamiId | string | `"demo-openchami"` | TokenSmith OpenCHAMI ID |
+| tokensmith.clusterId | string | Site specific | TokenSmith cluster ID |
+| tokensmith.openchamiId | string | Site specific | TokenSmith OpenCHAMI ID |
 | tokensmith.configDir | string | `"/etc/tokensmith"` | TokenSmith config directory |
 | tokensmith.config | string | /etc/tokensmith/config.json | TokenSmith config file path |
 | tokensmith.dataDir | string | `"/tokensmith/data"` | TokenSmith data directory |
