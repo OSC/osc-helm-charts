@@ -110,7 +110,9 @@ spec:
               {{- end }}
             {{- toYaml .Values.smd.readinessProbe | nindent 12 }}
           {{- if .Values.mtls.enable }}
+          # TODO: Support settig TLS via env vars
           args:
+            - /smd
             - -tls-cert=$(SMD_TLS_CERT)
             - -tls-key=$(SMD_TLS_KEY)
           {{- end }}
