@@ -744,6 +744,118 @@ metadataService:
     # -- Storage size
     size: 1Gi
 
+# coredhcp configuration
+coredhcp:
+  # -- Enable coredhcp
+  enable: false
+  # -- Number of replicas
+  replicaCount: 1
+  image:
+    # -- Image registry
+    registry: ghcr.io
+    # -- Image repository (relative to registry)
+    repository: openchami/coresmd
+    # -- Image tag
+    tag: "v0.7.2"
+    # -- Image pull policy
+    pullPolicy: IfNotPresent
+  # -- Image pull secrets for coredhcp
+  # @default -- Site specific
+  imagePullSecrets:
+    - name: '{{ .Values.global.imagePullSecret.name }}'
+  # DHCPv4 configuration
+  # -- DHCP server ID
+  serverId: 172.16.0.253
+  # -- DNS servers
+  dns:
+    - 1.1.1.1
+    - 8.8.8.8
+  # -- Router/gateway IP
+  router: 172.16.0.254
+  # -- Network mask
+  netmask: 255.255.255.0
+  # -- SMD base URI
+  svcBaseUri: https://foobar.openchami.cluster
+  # -- iPXE boot script URI (IPv4)
+  ipxeUri: http://172.16.0.253:8081/bootscript
+  # -- iPXE boot script URI (IPv6)
+  ipxeUriV6: http://[fd00:100::254]:8081/bootscript
+  # -- Single port mode for TFTP
+  singlePort: false
+  # -- Domain suffix for hostnames
+  domain: ""
+  # -- Hostname rules
+  hostnameRules:
+    - type:Node,hostname:nid{04d}
+    - type:NodeBMC,hostname:bmc{04d}
+    - type:HSNSwitch,hostname:{id}
+  # -- Enable DHCPv6
+  dhcpv6Enable: true
+  # -- DHCPv6 server ID (DUID)
+  dhcpv6ServerId: LL 00:de:ad:be:ef:00
+  # -- DHCPv6 DNS servers
+  dhcpv6Dns:
+    - fd00:100::254
+    - 2001:4860:4860::8888
+  # -- IPv4 pool start address
+  ipv4Start: 172.16.0.156
+  # -- IPv4 pool end address
+  ipv4End: 172.16.0.200
+  resources:
+    limits:
+      # -- coredhcp cpu limit
+      cpu: 2
+      # -- coredhcp memory limit
+      memory: 1Gi
+    requests:
+      # -- coredhcp cpu request
+      cpu: 500m
+      # -- coredhcp memory request
+      memory: 256Mi
+  # -- Pod security context for coredhcp
+  # @default -- Non-root setup with NET_ADMIN capability
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    fsGroup: 65534
+  # -- Security context for coredhcp container
+  # @default -- Non-root setup with NET_ADMIN and NET_RAW capabilities
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      add:
+        - NET_ADMIN
+        - NET_RAW
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault
+    privileged: false
+  # -- Node selector for pod assignment
+  # @default -- Site specific values
+  nodeSelector:
+    '{{ include "osc.common.nodeSelectorRoleKey" . }}': ''
+  # -- Affinity rules for pod assignment
+  affinity: {}
+  # -- Tolerations for pod assignment
+  tolerations: {}
+  service:
+    # -- Service type
+    type: LoadBalancer
+    # -- MetalLB load balancer class
+    loadBalancerClass: metallb.universe.tf/metallb
+    # -- Optional: pin an IP from MetalLB's L2 pool
+    loadBalancerIP: 192.168.1.245
+    # -- External traffic policy
+    externalTrafficPolicy: Local
+    # -- Service annotations
+    # @default -- site specific
+    annotations: {}
+  networkPolicy:
+    # -- Enable the coredhcp network policy
+    enable: true
+
 # @ignored
 initPodWait:
   image:
