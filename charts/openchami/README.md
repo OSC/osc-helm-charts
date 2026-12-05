@@ -134,6 +134,7 @@ mtls:
 | ingress.host | string | Site specific | Ingress host |
 | ingress.tls | list | Site specific | Ingress TLS |
 | ingress.annotations | object | Site specific | Ingress annotations |
+| ingress.commonAnnotations | object | Site specific | Ingress annotations for all Ingress resources |
 
 ### tokensmith
 
