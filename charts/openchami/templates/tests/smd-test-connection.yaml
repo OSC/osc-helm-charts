@@ -26,10 +26,19 @@ spec:
       args:
         - -O-
         - -S
-        - 'http://smd:{{ .Values.smd.service.port }}/hsm/v2/service/ready'
+        - '{{ if .Values.mtls.enable }}https{{ else }}http{{ end }}://smd:{{ .Values.smd.service.port }}/hsm/v2/service/ready'
       {{- with .Values.smd.securityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if .Values.mtls.enable }}
+      env:
+        - name: SSL_CERT_DIR
+          value: /etc/openchami-tls
+      volumeMounts:
+        - name: openchami-ca
+          mountPath: /etc/openchami-tls
+          readOnly: true
       {{- end }}
       resources:
         limits:
@@ -38,4 +47,13 @@ spec:
         requests:
           cpu: 100m
           memory: 32Mi
+  {{- if .Values.mtls.enable }}
+  volumes:
+    - name: openchami-ca
+      secret:
+        secretName: {{ include "openchami.fullname" . }}-ca-secret
+        items:
+          - key: tls.crt
+            path: ca.crt
+  {{- end }}
   restartPolicy: Never

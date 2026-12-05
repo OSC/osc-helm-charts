@@ -22,13 +22,6 @@ spec:
   - host: {{ required "Ingress host is required" (tpl .Values.ingress.host $) | quote }}
     http:
       paths:
-      - path: /tokensmith(/|$)(.*)
-        pathType: ImplementationSpecific
-        backend:
-          service:
-            name: tokensmith
-            port:
-              number: {{ .Values.tokensmith.service.port }}
       - path: /boot-service(/|$)(.*)
         pathType: ImplementationSpecific
         backend:

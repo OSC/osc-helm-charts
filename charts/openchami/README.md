@@ -19,11 +19,13 @@ A Helm chart for OpenCHAMI
 
 ## Usage
 
-Install
+### Install
 
 ```
 helm upgrade openchami oci://ghcr.io/osc/charts/openchami --install -n openchami -f <values>
 ```
+
+### Required values
 
 Define necessary values:
 
@@ -39,6 +41,22 @@ global:
     auth:
       postgresPassword: secret
       password: secret
+```
+
+### Enable mTLS and HTTPS
+
+The following is changed
+
+* SMD listens in HTTPS
+* Tokensmith listens on HTTPS and supports service mTLS
+* metadata-service uses mTLS to communicate with tokensmith
+* All services use https:// to access SMD and Tokensmith
+
+**Requires cert-manager**
+
+```
+mtls:
+  enable: true
 ```
 
 ## Values
@@ -105,7 +123,7 @@ global:
 | smd.service.type | string | `"ClusterIP"` | Service type |
 | smd.service.port | int | `27779` | Service port |
 | smd.service.annotations | object | site specific | Service annotations |
-| smd.ingress | object | site specific | smd ingress annotations |
+| smd.ingress.annotations | object | site specific | smd ingress annotations |
 | smd.networkPolicy.enable | bool | `true` | Enable the smd network policy |
 
 ### ingress
@@ -164,6 +182,7 @@ global:
 | tokensmith.service.type | string | `"ClusterIP"` | Service type |
 | tokensmith.service.port | int | `8080` | Service port |
 | tokensmith.service.annotations | object | site specific | Service annotations |
+| tokensmith.ingress.annotations | object | site specific | tokensmith ingress annotations |
 | tokensmith.networkPolicy.enable | bool | `true` | Enable the tokensmith network policy |
 
 ### boot-service
@@ -266,6 +285,18 @@ global:
 | metadataService.persistence.accessMode | string | `"ReadWriteMany"` | Access mode |
 | metadataService.persistence.size | string | `"1Gi"` | Storage size |
 
+### mTLS
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| mtls.enable | bool | `false` | Enable mTLS for services |
+| mtls.caDuration | string | `"87600h"` | CA certificate duration |
+| mtls.caRenewBefore | string | `"8760h"` | CA renew before duration |
+| mtls.caPrivateKeyAlgorithm | string | `"ECDSA"` | CA private key algorithm |
+| mtls.caPrivateKeySize | int | `256` | CA private key size |
+| mtls.certDuration | string | `"2160h"` | Workload certificate duration |
+| mtls.certRenewBefore | string | `"360h"` | Workload cert renew before duration |
+
 ### coredhcp
 
 | Key | Type | Default | Description |
@@ -281,8 +312,6 @@ global:
 | coredhcp.dns | list | `["1.1.1.1","8.8.8.8"]` | DNS servers |
 | coredhcp.router | string | `"172.16.0.254"` | Router/gateway IP |
 | coredhcp.netmask | string | `"255.255.255.0"` | Network mask |
-| coredhcp.svcBaseUri | string | `"https://foobar.openchami.cluster"` | SMD base URI |
-| coredhcp.ipxeUri | string | `"http://172.16.0.253:8081/bootscript"` | iPXE boot script URI (IPv4) |
 | coredhcp.ipxeUriV6 | string | `"http://[fd00:100::254]:8081/bootscript"` | iPXE boot script URI (IPv6) |
 | coredhcp.singlePort | bool | `false` | Single port mode for TFTP |
 | coredhcp.domain | string | `""` | Domain suffix for hostnames |

@@ -57,11 +57,13 @@ data:
 
         - coresmd: |
             /* SMD base URI */
-            svc_base_uri={{ .Values.coredhcp.svcBaseUri }}
+            svc_base_uri={{ if .Values.mtls.enable }}https{{ else }}http{{ end }}://smd:{{ .Values.smd.service.port }}
             /* Boot script URI */
-            ipxe_uri={{ .Values.coredhcp.ipxeUri }}
+            ipxe_uri=http://boot-service:{{ .Values.bootService.service.port }}/bootscript
+            {{- if .Values.mtls.enable }}
             /* OPTIONAL: path to CA trust certificate bundle */
-            # ca_cert=/root_ca/root_ca.crt
+            ca_cert=/etc/openchami-tls/ca.crt
+            {{- end }}
             /* OPTIONAL: duration that component/interface cache is valid (default 30s) */
             cache_valid=30s
             /* OPTIONAL: duration that served leases are valid (default 1h) */
