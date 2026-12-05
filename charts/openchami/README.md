@@ -326,8 +326,8 @@ mtls:
 | coredhcp.resources.limits.memory | string | `"1Gi"` | coredhcp memory limit |
 | coredhcp.resources.requests.cpu | string | `"500m"` | coredhcp cpu request |
 | coredhcp.resources.requests.memory | string | `"256Mi"` | coredhcp memory request |
-| coredhcp.podSecurityContext | object | Non-root setup with NET_ADMIN capability | Pod security context for coredhcp |
-| coredhcp.securityContext | object | Non-root setup with NET_ADMIN and NET_RAW capabilities | Security context for coredhcp container |
+| coredhcp.podSecurityContext | object | Non-root setup | Pod security context for coredhcp |
+| coredhcp.securityContext | object | Non-root setup with NET_BIND_SERVICE capabilities | Security context for coredhcp container |
 | coredhcp.nodeSelector | object | Site specific values | Node selector for pod assignment |
 | coredhcp.affinity | object | `{}` | Affinity rules for pod assignment |
 | coredhcp.tolerations | object | `{}` | Tolerations for pod assignment |
