@@ -305,7 +305,7 @@ mtls:
 | coredhcp.enable | bool | `false` | Enable coredhcp |
 | coredhcp.replicaCount | int | `1` | Number of replicas |
 | coredhcp.image.registry | string | `"ghcr.io"` | Image registry |
-| coredhcp.image.repository | string | `"openchami/coresmd"` | Image repository (relative to registry) |
+| coredhcp.image.repository | string | Site specific | Image repository (relative to registry) |
 | coredhcp.image.tag | string | `"v0.7.2"` | Image tag |
 | coredhcp.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | coredhcp.imagePullSecrets | list | Site specific | Image pull secrets for coredhcp |
