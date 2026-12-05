@@ -1,0 +1,39 @@
+{{- if .Values.coredhcp.enable }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: coredhcp-relay
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: coredhcp
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+  {{- with .Values.coredhcp.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.coredhcp.service.type }}
+  {{- if eq .Values.coredhcp.service.type "LoadBalancer" }}
+  loadBalancerClass: {{ .Values.coredhcp.service.loadBalancerClass }}
+  {{- if .Values.coredhcp.service.loadBalancerIP }}
+  loadBalancerIP: {{ .Values.coredhcp.service.loadBalancerIP }}
+  {{- end }}
+  externalTrafficPolicy: {{ .Values.coredhcp.service.externalTrafficPolicy }}
+  {{- end }}
+  selector:
+    app: coredhcp
+    {{- include "openchami.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: dhcp
+      protocol: UDP
+      port: 67
+      targetPort: 67
+    - name: tftp
+      protocol: UDP
+      port: 69
+      targetPort: 69
+{{- end }}

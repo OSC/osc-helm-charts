@@ -1,0 +1,156 @@
+{{- if .Values.coredhcp.enable }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "openchami.fullname" . }}-coredhcp-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: coredhcp
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+data:
+  coredhcp.yaml: |
+    # SPDX-FileCopyrightText: © 2024-2025 Triad National Security, LLC.
+    # SPDX-FileCopyrightText: © 2026 OpenCHAMI a Series of LF Projects, LLC
+    #
+    # SPDX-License-Identifier: MIT
+
+    ---
+    ###############################################################################
+    #
+    # DHCPv4 CONFIGURATION
+    #
+    ###############################################################################
+
+    server4:
+      plugins:
+        ############################################################################
+        #
+        # NORMAL COREDHCP PLUGIN CONFIGURATION
+        #
+        ############################################################################
+
+        # REQUIRED: server_id configures the identity/IP of the DHCP server. This
+        # is necessary to distinguish it from possible other DHCP servers on the
+        # network.
+        - server_id: {{ .Values.coredhcp.serverId }}
+
+        # OPTIONAL: dns provides a list of DNS servers to use for names.
+        - dns: {{ .Values.coredhcp.dns | join " " }}
+
+        # REQUIRED: router specifies the IP of the gateway of the network. This can
+        # be the same as server_id if the router is at the same IP.
+        - router: {{ .Values.coredhcp.router }}
+
+        # REQUIRED: netmask specifies the network mask to be used with IP addresses
+        # served by DHCP.
+        - netmask: {{ .Values.coredhcp.netmask }}
+
+        ############################################################################
+        #
+        # CORESMD CONFIGURATION
+        #
+        ############################################################################
+
+        - coresmd: |
+            /* SMD base URI */
+            svc_base_uri={{ .Values.coredhcp.svcBaseUri }}
+            /* Boot script URI */
+            ipxe_uri={{ .Values.coredhcp.ipxeUri }}
+            /* OPTIONAL: path to CA trust certificate bundle */
+            # ca_cert=/root_ca/root_ca.crt
+            /* OPTIONAL: duration that component/interface cache is valid (default 30s) */
+            cache_valid=30s
+            /* OPTIONAL: duration that served leases are valid (default 1h) */
+            lease_time=1h
+            /* OPTIONAL: toggle TFTP single-port mode (default false) */
+            single_port={{ .Values.coredhcp.singlePort }}
+            /* OPTIONAL: TFTP server root directory (default /tftpboot) */
+            tftp_dir=/tftpboot
+            /* OPTIONAL: TFTP server listen port (default 69) */
+            tftp_port=69
+            {{- if .Values.coredhcp.domain }}
+            /* OPTIONAL: domain to append to hostnames */
+            domain={{ .Values.coredhcp.domain }}
+            {{- end }}
+            /* OPTIONAL: hostname rules (see examples/coredhcp/hostnames.md) */
+            rule_log=info
+            {{- range .Values.coredhcp.hostnameRules }}
+            rule={{ . }}
+            {{- end }}
+            /* OPTIONAL: override built-in fallback (default is unknown-{04d}) */
+            rule=hostname:unknown-{04d}
+
+        # OPTIONAL: If the administrator cares about which IP addresses are
+        # assigned to which MAC addresses (e.g. the hosts file matches names to BMC
+        # IPs), CoreDHCP provides the file plugin for this purpose.
+        - lease_time: 10m
+        - file: /etc/coredhcp/hostsfile
+
+        # OPTIONAL: bootloop plugin for catch-all unknown devices
+        - bootloop: |
+            /* file to store DHCP leases in */
+            lease_file=/tmp/coredhcp.db
+            /* OPTIONAL: path to custom iPXE script to serve for DHCP requests (default is default script) */
+            script_path=default
+            /* OPTIONAL: lease duration (default 5m)
+            lease_time=5m
+            /* IPv4 address starting the range, inclusive */
+            ipv4_start={{ .Values.coredhcp.ipv4Start }}
+            /* IPv4 address ending the range, inclusive */
+            ipv4_end={{ .Values.coredhcp.ipv4End }}
+
+    {{- if .Values.coredhcp.dhcpv6Enable }}
+    ###############################################################################
+    #
+    # DHCPv6 CONFIGURATION
+    #
+    ###############################################################################
+
+    server6:
+      # Listen on all IPv6-capable interfaces. Alternatively, specify a particular
+      # IPv6 address or interface name.
+      listen:
+        - "[::]"
+
+      plugins:
+        ############################################################################
+        #
+        # NORMAL COREDHCP DHCPv6 PLUGIN CONFIGURATION
+        #
+        ############################################################################
+
+        # REQUIRED: server_id configures the identity of the DHCPv6 server using
+        # a DUID (DHCP Unique Identifier).
+        - server_id: {{ .Values.coredhcp.dhcpv6ServerId }}
+
+        # OPTIONAL: dns provides a list of IPv6 DNS servers to use for name
+        # resolution.
+        - dns: {{ .Values.coredhcp.dhcpv6Dns | join " " }}
+
+        ############################################################################
+        #
+        # CORESMD DHCPv6 CONFIGURATION
+        #
+        ############################################################################
+
+        - coresmd: |
+            svc_base_uri={{ .Values.coredhcp.svcBaseUri }}
+            ipxe_uri={{ .Values.coredhcp.ipxeUriV6 }}
+            ca_cert=/root_ca/root_ca.crt
+            cache_valid=30s
+            lease_time=1h
+            single_port={{ .Values.coredhcp.singlePort }}
+            tftp_dir=/tftpboot
+            tftp_port=69
+            domain={{ .Values.coredhcp.domain }}
+            rule_log=info
+            {{- range .Values.coredhcp.hostnameRules }}
+            rule={{ . }}
+            {{- end }}
+            rule=hostname:unknown-{04d}
+    {{- end }}
+{{- end }}

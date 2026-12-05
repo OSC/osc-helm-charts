@@ -101,3 +101,13 @@ Create the metadata-service image name
 {{- printf "%s/%s:%s" $registry $image $tag -}}
 {{- end -}}
 
+{{/*
+Create the coresmd-coredhcp image name
+*/}}
+{{- define "openchami.coredhcp.image" -}}
+{{- $registry := .Values.global.imageRegistry | default .Values.coredhcp.image.registry -}}
+{{- $image := .Values.coredhcp.image.repository | default "openchami/coresmd" -}}
+{{- $tag := .Values.coredhcp.image.tag -}}
+{{- printf "%s/%s:%s" $registry $image $tag -}}
+{{- end -}}
+
