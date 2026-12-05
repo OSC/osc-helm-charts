@@ -15,11 +15,13 @@
 
 ## Usage
 
-Install
+### Install
 
 ```
 helm upgrade openchami oci://ghcr.io/osc/charts/openchami --install -n openchami -f <values>
 ```
+
+### Required values
 
 Define necessary values:
 
@@ -35,6 +37,22 @@ global:
     auth:
       postgresPassword: secret
       password: secret
+```
+
+### Enable mTLS and HTTPS
+
+The following is changed
+
+* SMD listens in HTTPS
+* Tokensmith listens on HTTPS and supports service mTLS
+* metadata-service uses mTLS to communicate with tokensmith
+* All services use https:// to access SMD and Tokensmith
+
+**Requires cert-manager**
+
+```
+mtls:
+  enable: true
 ```
 
 {{ template "chart.valuesSection" . }}

@@ -90,6 +90,11 @@ spec:
             - name: data
               mountPath: {{ tpl .Values.tokensmith.dataDir $ }}
             {{- end }}
+            {{- if .Values.mtls.enable }}
+            - name: openchami-tls
+              mountPath: /etc/openchami-tls
+              readOnly: true
+            {{- end }}
           resources:
             {{- toYaml .Values.tokensmith.resources | nindent 12 }}
       volumes:
@@ -111,6 +116,11 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: {{ include "openchami.fullname" . }}-tokensmith
+        {{- end }}
+        {{- if .Values.mtls.enable }}
+        - name: openchami-tls
+          secret:
+            secretName: tokensmith-mtls-tls
         {{- end }}
       {{- with .Values.tokensmith.nodeSelector }}
       nodeSelector:

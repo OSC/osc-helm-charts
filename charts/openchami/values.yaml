@@ -260,10 +260,10 @@ smd:
       prometheus.io/probe_module: http
       prometheus.io/probe_scheme: http
       prometheus.io/probe_path: /hsm/v2/service/ready
-  # -- smd ingress annotations
-  # @section -- smd
-  # @default -- site specific
   ingress:
+    # -- smd ingress annotations
+    # @section -- smd
+    # @default -- site specific
     annotations:
       prometheus.io/probe_scheme: 'https'
       prometheus.io/probe_module: https-healthz
@@ -300,7 +300,7 @@ ingress:
     prometheus.io/probe_module: https-healthz
     nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
     nginx.ingress.kubernetes.io/server-alias: '{{ tpl .Values.global.ingress.hostAlias $ }}'
-    prometheus.io/probe_path: /tokensmith/health
+    prometheus.io/probe_path: /boot-service/health
 
 # Tokensmith configuration
 tokensmith:
@@ -410,7 +410,7 @@ tokensmith:
   # -- TokenSmith issuer URL
   # @section -- tokensmith
   # @default -- The tokensmith service
-  issuer: http://tokensmith:{{ .Values.tokensmith.service.port }}
+  issuer: '{{ if .Values.mtls.enable }}https{{ else }}http{{ end }}://tokensmith:{{ .Values.tokensmith.service.port }}'
   # -- TokenSmith cluster ID
   # @section -- tokensmith
   # @default -- Site specific
@@ -515,6 +515,16 @@ tokensmith:
       prometheus.io/probe_module: http
       prometheus.io/probe_scheme: http
       prometheus.io/probe_path: /health
+  ingress:
+    # -- tokensmith ingress annotations
+    # @section -- tokensmith
+    # @default -- site specific
+    annotations:
+      prometheus.io/probe_scheme: 'https'
+      prometheus.io/probe_module: https-healthz
+      nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
+      nginx.ingress.kubernetes.io/server-alias: '{{ tpl .Values.global.ingress.hostAlias $ }}'
+      prometheus.io/probe_path: /tokensmith/health
   networkPolicy:
     # -- Enable the tokensmith network policy
     # @section -- tokensmith
@@ -927,6 +937,31 @@ metadataService:
     # @section -- metadata-service
     size: 1Gi
 
+# mTLS configuration
+# @section -- mTLS
+mtls:
+  # -- Enable mTLS for services
+  # @section -- mTLS
+  enable: false
+  # -- CA certificate duration
+  # @section -- mTLS
+  caDuration: 87600h
+  # -- CA renew before duration
+  # @section -- mTLS
+  caRenewBefore: 8760h
+  # -- CA private key algorithm
+  # @section -- mTLS
+  caPrivateKeyAlgorithm: ECDSA
+  # -- CA private key size
+  # @section -- mTLS
+  caPrivateKeySize: 256
+  # -- Workload certificate duration
+  # @section -- mTLS
+  certDuration: 2160h
+  # -- Workload cert renew before duration
+  # @section -- mTLS
+  certRenewBefore: 360h
+
 # coredhcp configuration
 coredhcp:
   # -- Enable coredhcp
@@ -968,12 +1003,6 @@ coredhcp:
   # -- Network mask
   # @section -- coredhcp
   netmask: 255.255.255.0
-  # -- SMD base URI
-  # @section -- coredhcp
-  svcBaseUri: https://foobar.openchami.cluster
-  # -- iPXE boot script URI (IPv4)
-  # @section -- coredhcp
-  ipxeUri: http://172.16.0.253:8081/bootscript
   # -- iPXE boot script URI (IPv6)
   # @section -- coredhcp
   ipxeUriV6: http://[fd00:100::254]:8081/bootscript

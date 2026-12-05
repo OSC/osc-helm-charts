@@ -56,6 +56,7 @@ spec:
           {{- end }}
           resources:
             {{- toYaml .Values.initPodWait.resources | nindent 12 }}
+        {{- if not .Values.mtls.enable }}
         - name: tokensmith-bootstrap
           image: {{ include "openchami.tokensmith.image" . }}
           imagePullPolicy: {{ .Values.metadataService.image.pullPolicy }}
@@ -85,16 +86,19 @@ spec:
             - name: tokensmith-data
               mountPath: {{ tpl .Values.tokensmith.dataDir $ }}
             {{- end }}
+        {{- end }}
       containers:
         - name: metadata-service
           image: {{ include "openchami.metadataService.image" . }}
           imagePullPolicy: {{ .Values.metadataService.image.pullPolicy }}
+          {{- if not .Values.mtls.enable }}
           command:
             - /bin/sh
             - -c
             - |
               source /bootstrap-token/env.sh
               /usr/local/bin/metadata-server serve
+          {{- end }}
           {{- with .Values.metadataService.securityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
@@ -131,9 +135,16 @@ spec:
             - name: data
               mountPath: {{ tpl .Values.metadataService.dataDir $ }}
             {{- end }}
+            {{- if not .Values.mtls.enable }}
             - name: bootstrap-token
               mountPath: /bootstrap-token
               readOnly: true
+            {{- end }}
+            {{- if .Values.mtls.enable }}
+            - name: openchami-tls
+              mountPath: /etc/openchami-tls
+              readOnly: true
+            {{- end }}
           resources:
             {{- toYaml .Values.metadataService.resources | nindent 12 }}
       volumes:
@@ -151,9 +162,16 @@ spec:
           persistentVolumeClaim:
             claimName: {{ include "openchami.fullname" . }}-tokensmith
         {{- end }}
+        {{- if not .Values.mtls.enable }}
         - name: bootstrap-token
           emptyDir:
             medium: Memory
+        {{- end }}
+        {{- if .Values.mtls.enable }}
+        - name: openchami-tls
+          secret:
+            secretName: metadata-service-mtls-tls
+        {{- end }}
       {{- with .Values.metadataService.nodeSelector }}
       nodeSelector:
         {{- tpl (toYaml .) $ | nindent 8 }}

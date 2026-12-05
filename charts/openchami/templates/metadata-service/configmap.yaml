@@ -24,3 +24,7 @@ data:
   METADATA_SERVICE_WIREGUARD_SERVER: {{ tpl .Values.metadataService.wireguardServer $ | quote }}
   METADATA_SERVICE_WIREGUARD_ONLY: {{ tpl (.Values.metadataService.wireguardOnly | toString) $ | quote }}
   METADATA_SERVICE_WIREGUARD_STATE_FILE: {{ tpl .Values.metadataService.wireguardStateFile $ | quote }}
+  {{- if .Values.mtls.enable }}
+  TOKENSMITH_SERVICE_IDENTITY_CERT: "/etc/openchami-tls/tls.crt"
+  TOKENSMITH_SERVICE_IDENTITY_KEY: "/etc/openchami-tls/tls.key"
+  {{- end }}

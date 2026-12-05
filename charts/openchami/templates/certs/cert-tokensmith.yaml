@@ -1,0 +1,29 @@
+{{- if .Values.mtls.enable }}
+---
+# 4. Tokensmith Workload Certificate (signed by the CA Issuer, used for mTLS server identity)
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: tokensmith-cert
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: tokensmith
+    {{- include "openchami.labels" . | nindent 4 }}
+spec:
+  secretName: tokensmith-mtls-tls
+  duration: {{ .Values.mtls.certDuration }}
+  renewBefore: {{ .Values.mtls.certRenewBefore }}
+  commonName: tokensmith.{{ .Release.Namespace }}.svc.cluster.local
+  dnsNames:
+    - tokensmith
+    - tokensmith.{{ .Release.Namespace }}
+    - tokensmith.{{ .Release.Namespace }}.svc
+    - tokensmith.{{ .Release.Namespace }}.svc.cluster.local
+  usages:
+    - server auth
+    - client auth
+  issuerRef:
+    name: {{ include "openchami.fullname" . }}-ca-issuer
+    kind: Issuer
+    group: cert-manager.io
+{{- end }}

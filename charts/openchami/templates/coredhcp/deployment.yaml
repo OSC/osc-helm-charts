@@ -76,12 +76,25 @@ spec:
               mountPath: /etc/coredhcp/config.yaml
               subPath: coredhcp.yaml
               readOnly: true
+            {{- if .Values.mtls.enable }}
+            - name: openchami-ca
+              mountPath: /etc/openchami-tls
+              readOnly: true
+            {{- end }}
           resources:
             {{- toYaml .Values.coredhcp.resources | nindent 12 }}
       volumes:
         - name: config
           configMap:
             name: {{ include "openchami.fullname" . }}-coredhcp-config
+        {{- if .Values.mtls.enable }}
+        - name: openchami-ca
+          secret:
+            secretName: {{ include "openchami.fullname" . }}-ca-secret
+            items:
+              - key: tls.crt
+                path: ca.crt
+        {{- end }}
       {{- with .Values.coredhcp.nodeSelector }}
       nodeSelector:
         {{- tpl (toYaml .) $ | nindent 8 }}
