@@ -342,9 +342,11 @@ tokensmith:
   # @default -- The tokensmith service
   issuer: http://tokensmith:{{ .Values.tokensmith.service.port }}
   # -- TokenSmith cluster ID
-  clusterId: "demo-cluster"
+  # @default -- Site specific
+  clusterId: osc
   # -- TokenSmith OpenCHAMI ID
-  openchamiId: "demo-openchami"
+  # @default -- Site specific
+  openchamiId: "openchami"
   # -- TokenSmith config directory
   configDir: /etc/tokensmith
   # -- TokenSmith config file path
