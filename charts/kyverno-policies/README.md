@@ -1,6 +1,6 @@
 # kyverno-policies
 
-![Version: 0.46.8](https://img.shields.io/badge/Version-0.46.8-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.16.4](https://img.shields.io/badge/AppVersion-v1.16.4-informational?style=flat-square)
+![Version: 0.46.9](https://img.shields.io/badge/Version-0.46.9-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.16.4](https://img.shields.io/badge/AppVersion-v1.16.4-informational?style=flat-square)
 
 OSC Kyverno policies deployment
 
@@ -369,6 +369,7 @@ OSC Kyverno policies deployment
 |-----|-------------|---------|
 | global |  | `{}` |
 | allowImageVolumes.appNames | Pods where `app.kubernetes.io/name` is allowed to have volumes in the image | `["prometheus","postgresql","minio","silo"]` |
+| allowLoadBalancer.namespaces | Namespaces allowed to use LoadBalancer services | `["ingress-nginx","openchami"]` |
 | users.allowHostPaths | Allowed host paths for user namespaces | `["/var/lib/sss/pipes","/etc/sssd","/etc/nsswitch.conf","/etc/pam.d","/etc/slurm","/var/run/munge/munge.socket.2","/users/?*","/fs/?*","/apps/?*","/nfsroot/?*"]` |
 | users.authorizedRegistries | Authorized registries for user namespaces | `["docker-registry.osc.edu","docker-registry-test.osc.edu"]` |
 | webservices.allowHostPaths | Allowed host paths for webservices | `["/var/lib/sss/pipes","/etc/sssd","/etc/nsswitch.conf","/etc/slurm","/var/run/munge/munge.socket.2","/users/?*","/fs/?*"]` |

@@ -15,6 +15,11 @@ allowImageVolumes:
     - postgresql
     - minio
     - silo
+allowLoadBalancer:
+  # -- Namespaces allowed to use LoadBalancer services
+  namespaces:
+    - ingress-nginx
+    - openchami
 users:
   # -- Allowed host paths for user namespaces
   allowHostPaths:

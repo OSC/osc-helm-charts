@@ -20,7 +20,7 @@ spec:
       any:
       - resources:
           namespaces:
-          - ingress-nginx
+          {{- toYaml .Values.allowLoadBalancer.namespaces | nindent 10 }}
     validate:
       message: "Service of type LoadBalancer is not allowed."
       pattern:
