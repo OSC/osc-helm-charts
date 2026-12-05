@@ -48,13 +48,11 @@ global:
 | global.imagePullSecret.password | string | **required** | The image pull secret password for database images |
 | global.ingress.host | string | **required** | Ingress host |
 | global.ingress.hostAlias | string | **required** | Ingress host alias |
-| global.auth | object | `{}` |  |
-| global.storageClass | string | `"nfs-webservice"` | Storage class for persistence |
-| global.imageRegistry | string | `"docker-registry.osc.edu"` | Global image registry |
+| global.storageClass | string | Site specific | Storage class for persistence |
+| global.imageRegistry | string | Site specific | Global image registry |
 | global.postgresql.auth.postgresPassword | string | `nil` | postgres password |
-| global.postgresql.auth.password | string | `nil` | openwebui user password |
+| global.postgresql.auth.password | string | `nil` | smd user password |
 | commonLabels | object | Site specific labels | Common labels to apply to all openchami resources |
-| database | object | `{}` |  |
 | smd.dbHost | string | Site specific | Database host (defaults to postgresql service) |
 | smd.dbPort | string | `"5432"` | Database port |
 | smd.dbName | string | Site specific | Database name |
@@ -62,7 +60,6 @@ global:
 | smd.dbUser | string | Site specific | Database user |
 | smd.dbPassword | string | **required** | Database password (required) |
 | smd.authBackend | string | `"tokensmith"` | auth backend |
-| smd.authIssuer | string | tokensmith service | auth issuer |
 | smd.authAudiences | string | `"smd"` | auth audiences |
 | smd.replicaCount | int | `1` | Number of replicas |
 | smd.image.registry | string | `"ghcr.io"` | Image registry |

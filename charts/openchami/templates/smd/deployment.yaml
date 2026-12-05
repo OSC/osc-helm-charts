@@ -107,6 +107,12 @@ spec:
                 configMapKeyRef:
                   name: {{ include "openchami.fullname" . }}-env
                   key: TOKENSMITH_JWKS_URL
+            # TODO: Update upstream to accept this central env var
+            - name: SMD_AUTH_ISSUER
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "openchami.fullname" . }}-env
+                  key: TOKENSMITH_URL
           envFrom:
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-env

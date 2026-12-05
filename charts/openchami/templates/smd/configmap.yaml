@@ -16,5 +16,4 @@ data:
   SMD_DBNAME: {{ tpl (.Values.smd.dbName | default "hmsds") $ | quote }}
   SMD_DBOPTS: {{ tpl (.Values.smd.dbOpts | default "sslmode=disable") $ | quote }}
   SMD_AUTH_BACKEND: {{ tpl .Values.smd.authBackend $ | quote }}
-  SMD_AUTH_ISSUER: {{ tpl .Values.smd.authIssuer $ | quote }}
   SMD_AUTH_AUDIENCES: {{ tpl .Values.smd.authAudiences $ | quote }}

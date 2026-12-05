@@ -30,18 +30,18 @@ global:
     # -- Ingress host alias
     # @default -- **required**
     hostAlias: ""
+  # @ignored
   auth:
-    # @ignored
     enable: false
-    # @ignored
     keycloakClient:
       forceCreate: true
-    # @ignored
     extraDefaultClientScropes:
       - offline_access
   # -- Storage class for persistence
+  # @default -- Site specific
   storageClass: nfs-webservice
   # -- Global image registry
+  # @default -- Site specific
   imageRegistry: docker-registry.osc.edu
   postgresql:
     auth:
@@ -49,7 +49,7 @@ global:
       postgresPassword:
       # @ignored
       username: smd
-      # -- openwebui user password
+      # -- smd user password
       password:
       # @ignored
       database: smd
@@ -63,13 +63,11 @@ clusterDomain: cluster.local
 commonLabels:
   '{{ include "osc.common.serviceAccountKey" . }}': '{{ include "osc.common.serviceAccountValue" . }}'
 
+# @ignored
 database:
-  # @ignored
   oscCommon:
     enable: false
-  # @ignored
   postgresql:
-    # @ignored
     enable: true
 
 # @ignored
@@ -110,9 +108,6 @@ smd:
 
   # -- auth backend
   authBackend: tokensmith
-  # -- auth issuer
-  # @default -- tokensmith service
-  authIssuer: '{{ tpl .Values.tokensmith.issuer $ }}'
   # -- auth audiences
   authAudiences: smd
 
