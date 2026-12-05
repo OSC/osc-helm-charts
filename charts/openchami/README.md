@@ -19,6 +19,12 @@ A Helm chart for OpenCHAMI
 
 ## Usage
 
+Install
+
+```
+helm upgrade openchami oci://ghcr.io/osc/charts/openchami --install -n openchami -f <values>
+```
+
 Define necessary values:
 
 ```yaml
@@ -37,6 +43,8 @@ global:
 
 ## Values
 
+### OSC Global
+
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | global.oscServiceAccount | string | `"openchami"` | The service account used by OSC deployments. |
@@ -48,11 +56,21 @@ global:
 | global.imagePullSecret.password | string | **required** | The image pull secret password for database images |
 | global.ingress.host | string | **required** | Ingress host |
 | global.ingress.hostAlias | string | **required** | Ingress host alias |
-| global.storageClass | string | Site specific | Storage class for persistence |
-| global.imageRegistry | string | Site specific | Global image registry |
 | global.postgresql.auth.postgresPassword | string | `nil` | postgres password |
 | global.postgresql.auth.password | string | `nil` | smd user password |
+
+### Common/Global
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| global.storageClass | string | Site specific | Storage class for persistence |
+| global.imageRegistry | string | Site specific | Global image registry |
 | commonLabels | object | Site specific labels | Common labels to apply to all openchami resources |
+
+### smd
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
 | smd.dbHost | string | Site specific | Database host (defaults to postgresql service) |
 | smd.dbPort | string | `"5432"` | Database port |
 | smd.dbName | string | Site specific | Database name |
@@ -89,10 +107,20 @@ global:
 | smd.service.annotations | object | site specific | Service annotations |
 | smd.ingress | object | site specific | smd ingress annotations |
 | smd.networkPolicy.enable | bool | `true` | Enable the smd network policy |
+
+### ingress
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
 | ingress.className | string | `"nginx"` | Ingress class name |
 | ingress.host | string | Site specific | Ingress host |
 | ingress.tls | list | Site specific | Ingress TLS |
 | ingress.annotations | object | Site specific | Ingress annotations |
+
+### tokensmith
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
 | tokensmith.replicaCount | int | `1` | Number of replicas |
 | tokensmith.image.registry | string | `"ghcr.io"` | Image registry |
 | tokensmith.image.repository | string | Site specific | Image repository (relative to registry) |
@@ -137,6 +165,11 @@ global:
 | tokensmith.service.port | int | `8080` | Service port |
 | tokensmith.service.annotations | object | site specific | Service annotations |
 | tokensmith.networkPolicy.enable | bool | `true` | Enable the tokensmith network policy |
+
+### boot-service
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
 | bootService.replicaCount | int | `1` | Number of replicas |
 | bootService.image.registry | string | `"ghcr.io"` | Image registry |
 | bootService.image.repository | string | Site specific | Image repository (relative to registry) |
@@ -182,6 +215,11 @@ global:
 | bootService.persistence.storageClass | string | Site specific | Storage class |
 | bootService.persistence.accessMode | string | `"ReadWriteMany"` | Access mode |
 | bootService.persistence.size | string | `"1Gi"` | Storage size |
+
+### metadata-service
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
 | metadataService.replicaCount | int | `1` | Number of replicas |
 | metadataService.image.registry | string | `"ghcr.io"` | Image registry |
 | metadataService.image.repository | string | Site specific | Image repository (relative to registry) |
@@ -227,6 +265,11 @@ global:
 | metadataService.persistence.storageClass | string | Site specific | Storage class |
 | metadataService.persistence.accessMode | string | `"ReadWriteMany"` | Access mode |
 | metadataService.persistence.size | string | `"1Gi"` | Storage size |
+
+### coredhcp
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
 | coredhcp.enable | bool | `false` | Enable coredhcp |
 | coredhcp.replicaCount | int | `1` | Number of replicas |
 | coredhcp.image.registry | string | `"ghcr.io"` | Image registry |

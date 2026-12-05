@@ -1,18 +1,25 @@
 global:
   # -- The service account used by OSC deployments.
+  # @section -- OSC Global
   oscServiceAccount: openchami
   # -- The deployment's OSC environment
+  # @section -- OSC Global
   environment: production
   # -- The nodeSelector role
+  # @section -- OSC Global
   nodeSelectorRole: webservices
   imagePullSecret:
     # -- Create the image pull secret
+    # @section -- OSC Global
     create: true
     # -- image pull secret name
+    # @section -- OSC Global
     name: osc-registry
     # -- OSC registry address
+    # @section -- OSC Global
     registry: docker-registry.osc.edu
     # -- The image pull secret password for database images
+    # @section -- OSC Global
     # @default -- **required**
     password:
   # @ignored
@@ -25,9 +32,11 @@ global:
     create: false
   ingress:
     # -- Ingress host
+    # @section -- OSC Global
     # @default -- **required**
     host: ""
     # -- Ingress host alias
+    # @section -- OSC Global
     # @default -- **required**
     hostAlias: ""
   # @ignored
@@ -38,18 +47,22 @@ global:
     extraDefaultClientScropes:
       - offline_access
   # -- Storage class for persistence
+  # @section -- Common/Global
   # @default -- Site specific
   storageClass: nfs-webservice
   # -- Global image registry
+  # @section -- Common/Global
   # @default -- Site specific
   imageRegistry: docker-registry.osc.edu
   postgresql:
     auth:
       # -- postgres password
+      # @section -- OSC Global
       postgresPassword:
       # @ignored
       username: smd
       # -- smd user password
+      # @section -- OSC Global
       password:
       # @ignored
       database: smd
@@ -59,6 +72,7 @@ global:
 # @ignored
 clusterDomain: cluster.local
 # -- Common labels to apply to all openchami resources
+# @section -- Common/Global
 # @default -- Site specific labels
 commonLabels:
   '{{ include "osc.common.serviceAccountKey" . }}': '{{ include "osc.common.serviceAccountValue" . }}'
@@ -90,74 +104,98 @@ osc-common:
 # SMD (Service Management Daemon) configuration
 smd:
   # -- Database host (defaults to postgresql service)
+  # @section -- smd
   # @default -- Site specific
   dbHost: '{{ printf "%s.%s.svc.%s" .Values.global.postgresql.fullnameOverride .Release.Namespace .Values.clusterDomain }}'
   # -- Database port
+  # @section -- smd
   dbPort: "5432"
   # -- Database name
+  # @section -- smd
   # @default -- Site specific
   dbName: '{{ .Values.global.postgresql.auth.database }}'
   # -- Database options (SSL mode)
+  # @section -- smd
   dbOpts: sslmode=disable
   # -- Database user
+  # @section -- smd
   # @default -- Site specific
   dbUser: '{{ .Values.global.postgresql.auth.username }}'
   # -- Database password (required)
   # @default -- **required**
+  # @section -- smd
   dbPassword: '{{ .Values.global.postgresql.auth.password }}'
 
   # -- auth backend
+  # @section -- smd
   authBackend: tokensmith
   # -- auth audiences
+  # @section -- smd
   authAudiences: smd
 
   # -- Number of replicas
+  # @section -- smd
   replicaCount: 1
   image:
     # -- Image registry
+    # @section -- smd
     registry: ghcr.io
     # -- Image repository (relative to registry)
     # @default -- Site specific
+    # @section -- smd
     repository: kubernetes/openchami/smd
     # Use custom image until merged and released
     # https://github.com/OpenCHAMI/smd/pull/145
     #   make binaries
     #   docker build --push --platform linux/amd64 --build-arg TARGETPLATFORM="" -t docker-registry.osc.edu/kubernetes/openchami/smd:v2.20.5-osc-r0 .
     # -- Image tag
+    # @section -- smd
     tag: "v2.20.5-osc-r0"
     # -- Image pull policy
+    # @section -- smd
     pullPolicy: IfNotPresent
   # -- Image pull secrets for SMD
   # @default -- Site specific
+  # @section -- smd
   imagePullSecrets:
     - name: '{{ .Values.global.imagePullSecret.name }}'
   # -- Container port
+  # @section -- smd
   containerPort: 27779
   resources:
     limits:
       # -- smd cpu limit
+      # @section -- smd
       cpu: 4
       # -- smd memory limit
+      # @section -- smd
       memory: 2Gi
     requests:
       # -- smd cpu request
+      # @section -- smd
       cpu: 1
       # -- smd memory request
+      # @section -- smd
       memory: 512Mi
   initContainer:
     resources:
       limits:
         # -- smd init cpu limit
+        # @section -- smd
         cpu: 1
         # -- smd init memory limit
+        # @section -- smd
         memory: 512Mi
       requests:
         # -- smd init cpu request
+        # @section -- smd
         cpu: 500m
         # -- smd init memory request
+        # @section -- smd
         memory: 256Mi
   # -- Pod security context for SMD
   # @default -- Non-root setup
+  # @section -- smd
   podSecurityContext:
     runAsNonRoot: true
     runAsUser: 65534
@@ -165,6 +203,7 @@ smd:
     fsGroup: 65534
   # -- Security context for SMD container
   # @default -- Non-root setup
+  # @section -- smd
   securityContext:
     allowPrivilegeEscalation: false
     capabilities:
@@ -174,6 +213,7 @@ smd:
       type: RuntimeDefault
     privileged: false
   # -- Startup probe configuration
+  # @section -- smd
   # @default -- Site specific
   startupProbe:
     initialDelaySeconds: 10
@@ -181,38 +221,47 @@ smd:
     timeoutSeconds: 5
     failureThreshold: 6
   # -- Liveness probe configuration
+  # @section -- smd
   # @default -- Site specific
   livenessProbe:
     periodSeconds: 5
     timeoutSeconds: 5
     failureThreshold: 6
   # -- Readiness probe configuration
+  # @section -- smd
   # @default -- Site specific
   readinessProbe:
     periodSeconds: 5
     timeoutSeconds: 5
     failureThreshold: 6
   # -- Node selector for pod assignment
+  # @section -- smd
   # @default -- Site specific values
   nodeSelector:
     '{{ include "osc.common.nodeSelectorRoleKey" . }}': ''
   # -- Affinity rules for pod scheduling
+  # @section -- smd
   affinity: {}
   # -- Tolerations for pod scheduling
+  # @section -- smd
   tolerations: {}
 
   service:
     # -- Service type
+    # @section -- smd
     type: ClusterIP
     # -- Service port
+    # @section -- smd
     port: 27779
     # -- Service annotations
+    # @section -- smd
     # @default -- site specific
     annotations:
       prometheus.io/probe_module: http
       prometheus.io/probe_scheme: http
       prometheus.io/probe_path: /hsm/v2/service/ready
   # -- smd ingress annotations
+  # @section -- smd
   # @default -- site specific
   ingress:
     annotations:
@@ -224,16 +273,20 @@ smd:
       prometheus.io/probe_path: /hsm/v2/service/ready
   networkPolicy:
     # -- Enable the smd network policy
+    # @section -- smd
     enable: true
 
 ingress:
   # -- Ingress class name
+  # @section -- ingress
   className: nginx
   # -- Ingress host
   # @default -- Site specific
+  # @section -- ingress
   host: "{{ .Values.global.ingress.host }}"
   # -- Ingress TLS
   # @default -- Site specific
+  # @section -- ingress
   tls:
     - hosts:
         - '{{ .Values.global.ingress.host }}'
@@ -241,6 +294,7 @@ ingress:
       secretName: '{{ include "openchami.fullname" $ }}-ingress-cert'
   # -- Ingress annotations
   # @default -- Site specific
+  # @section -- ingress
   annotations:
     prometheus.io/probe_scheme: 'https'
     prometheus.io/probe_module: https-healthz
@@ -251,11 +305,14 @@ ingress:
 # Tokensmith configuration
 tokensmith:
   # -- Number of replicas
+  # @section -- tokensmith
   replicaCount: 1
   image:
     # -- Image registry
+    # @section -- tokensmith
     registry: ghcr.io
     # -- Image repository (relative to registry)
+    # @section -- tokensmith
     # @default -- Site specific
     repository: kubernetes/openchami/tokensmith
     # Use forked image until merged and released:
@@ -263,32 +320,42 @@ tokensmith:
     # GOOS=linux GOARCH=amd64 make build
     # docker build --pull --push --platform linux/amd64 -t docker-registry.osc.edu/kubernetes/openchami/tokensmith:v0.4.2-osc-r0 -f Dockerfile bin/
     # -- Image tag
+    # @section -- tokensmith
     tag: "v0.4.2-osc-r0"
     # -- Image pull policy
+    # @section -- tokensmith
     pullPolicy: IfNotPresent
   # -- Image pull secrets for tokensmith
+  # @section -- tokensmith
   # @default -- Site specific
   imagePullSecrets:
     - name: '{{ .Values.global.imagePullSecret.name }}'
   # -- Tokensmith deployment labels
+  # @section -- tokensmith
   # @default -- Site specific
   deploymentLabels:
     keycloak.osc.edu/keycloakclient: '{{ index .Values "osc-common" "nameOverride" }}'
   # -- Container port
+  # @section -- tokensmith
   containerPort: 8080
   resources:
     limits:
       # -- tokensmith cpu limit
+      # @section -- tokensmith
       cpu: 4
       # -- tokensmith memory limit
+      # @section -- tokensmith
       memory: 2Gi
     requests:
       # -- tokensmith cpu request
+      # @section -- tokensmith
       cpu: 1
       # -- tokensmith memory request
+      # @section -- tokensmith
       memory: 512Mi
   # -- Pod security context for tokensmith
   # @default -- Non-root setup
+  # @section -- tokensmith
   podSecurityContext:
     runAsNonRoot: true
     runAsUser: 65534
@@ -296,6 +363,7 @@ tokensmith:
     fsGroup: 65534
   # -- Security context for tokensmith container
   # @default -- Non-root setup
+  # @section -- tokensmith
   securityContext:
     allowPrivilegeEscalation: false
     capabilities:
@@ -305,6 +373,7 @@ tokensmith:
       type: RuntimeDefault
     privileged: false
   # -- Startup probe configuration
+  # @section -- tokensmith
   # @default -- Site specific
   startupProbe:
     initialDelaySeconds: 10
@@ -312,68 +381,88 @@ tokensmith:
     timeoutSeconds: 5
     failureThreshold: 6
   # -- Liveness probe configuration
+  # @section -- tokensmith
   # @default -- Site specific
   livenessProbe:
     periodSeconds: 5
     timeoutSeconds: 5
     failureThreshold: 6
   # -- Readiness probe configuration
+  # @section -- tokensmith
   # @default -- Site specific
   readinessProbe:
     periodSeconds: 5
     timeoutSeconds: 5
     failureThreshold: 6
   # -- Node selector for pod assignment
+  # @section -- tokensmith
   # @default -- Site specific values
   nodeSelector:
     '{{ include "osc.common.nodeSelectorRoleKey" . }}': ''
   # -- Affinity rules for pod scheduling
+  # @section -- tokensmith
   affinity: {}
   # -- Tolerations for pod scheduling
+  # @section -- tokensmith
   tolerations: {}
 
   # Tokensmith environment variables
   # -- TokenSmith issuer URL
+  # @section -- tokensmith
   # @default -- The tokensmith service
   issuer: http://tokensmith:{{ .Values.tokensmith.service.port }}
   # -- TokenSmith cluster ID
+  # @section -- tokensmith
   # @default -- Site specific
   clusterId: osc
   # -- TokenSmith OpenCHAMI ID
+  # @section -- tokensmith
   # @default -- Site specific
   openchamiId: "openchami"
   # -- TokenSmith config directory
+  # @section -- tokensmith
   configDir: /etc/tokensmith
   # -- TokenSmith config file path
+  # @section -- tokensmith
   # @default -- /etc/tokensmith/config.json
   config: "{{ .Values.tokensmith.configDir }}/config.json"
   # -- TokenSmith data directory
+  # @section -- tokensmith
   dataDir: "/tokensmith/data"
   # -- TokenSmith OIDC provider URL
+  # @section -- tokensmith
   oidcProvider: ""
   # -- TokenSmith OIDC claim policy
+  # @section -- tokensmith
   # @default -- Site specific
   oidcClaimPolicy: csm-keycloak
   # -- Tokensmith max exchange session lifetime
+  # @section -- tokensmith
   # @default -- Site specific
   maxExchangeSessionLifetime: 168h
   # -- TokenSmith refresh skew (seconds)
+  # @section -- tokensmith
   refreshSkewSec: 120
 
   # -- OIDC Client ID
+  # @section -- tokensmith
   oidcClientId: ""
   # -- OIDC Client Secret
+  # @section -- tokensmith
   oidcClientSecret: ""
 
   # -- TokenSmith policy rules
+  # @section -- tokensmith
   policyRules: []
 
   # -- TokenSmith grouping rules
+  # @section -- tokensmith
   # @default -- Site specific
   groupingRules:
     - 'g, sysstf, role:admin'
 
   # -- Additional envFrom data
+  # @section -- tokensmith
   # @default -- Site specific
   extraEnvFrom:
     - configMapRef:
@@ -382,6 +471,7 @@ tokensmith:
         name: '{{ index .Values "osc-common" "keycloakClient" "secret" "name" }}'
 
   # -- Group scopes configuration for tokensmith.json
+  # @section -- tokensmith
   groupScopes:
     admin:
       - "admin"
@@ -398,21 +488,28 @@ tokensmith:
   # Persistence configuration
   persistence:
     # -- Enable persistence
+    # @section -- tokensmith
     enable: true
     # -- Storage class
+    # @section -- tokensmith
     # @default -- Site specific
     storageClass: '{{ .Values.global.storageClass }}'
     # -- Access mode
+    # @section -- tokensmith
     accessMode: ReadWriteMany
     # -- Storage size
+    # @section -- tokensmith
     size: 1Gi
 
   service:
     # -- Service type
+    # @section -- tokensmith
     type: ClusterIP
     # -- Service port
+    # @section -- tokensmith
     port: 8080
     # -- Service annotations
+    # @section -- tokensmith
     # @default -- site specific
     annotations:
       prometheus.io/probe_module: http
@@ -420,16 +517,20 @@ tokensmith:
       prometheus.io/probe_path: /health
   networkPolicy:
     # -- Enable the tokensmith network policy
+    # @section -- tokensmith
     enable: true
 
 # Boot-Service configuration
 bootService:
   # -- Number of replicas
+  # @section -- boot-service
   replicaCount: 1
   image:
     # -- Image registry
+    # @section -- boot-service
     registry: ghcr.io
     # -- Image repository (relative to registry)
+    # @section -- boot-service
     # @default -- Site specific
     repository: kubernetes/openchami/boot-service
     # Use custom image until released:
@@ -440,54 +541,75 @@ bootService:
     # docker tag ghcr.io/openchami/boot-service:v0.3.3-osc-r1-amd64 docker-registry.osc.edu/kubernetes/openchami/boot-service:v0.3.3-osc-r1
     # docker push --platform linux/amd64 docker-registry.osc.edu/kubernetes/openchami/boot-service:v0.3.3-osc-r1
     # -- Image tag
+    # @section -- boot-service
     tag: "v0.3.3-osc-r1"
     # -- Image pull policy
+    # @section -- boot-service
     pullPolicy: IfNotPresent
   # -- Image pull secrets for boot-service
+  # @section -- boot-service
   # @default -- Site specific
   imagePullSecrets:
     - name: '{{ .Values.global.imagePullSecret.name }}'
   # -- Container port
+  # @section -- boot-service
   containerPort: 8080
   # -- Host/IP address to bind to
+  # @section -- boot-service
   host: "0.0.0.0"
   # -- HTTP request read timeout (seconds)
+  # @section -- boot-service
   readTimeout: 30
   # -- HTTP request write timeout (seconds)
+  # @section -- boot-service
   writeTimeout: 30
   # -- HTTP connection idle timeout (seconds)
+  # @section -- boot-service
   idleTimeout: 120
   # -- Enable authentication
+  # @section -- boot-service
   # @default -- Site specific
   enableAuth: true
   # -- Enable metrics
+  # @section -- boot-service
   # @default -- Site specific
   enableMetrics: true
   # -- Enable legacy BSS-compatible boot API
+  # @section -- boot-service
   enableLegacyApi: false
   # -- Metrics port
+  # @section -- boot-service
   metricsPort: 9090
   # -- Data directory
+  # @section -- boot-service
   dataDir: "/app/data"
   # -- Storage type (file or database)
+  # @section -- boot-service
   storageType: "file"
   # -- Enable HSM sync
+  # @section -- boot-service
   hsmSyncEnabled: true
   # -- HSM sync interval (minutes)
+  # @section -- boot-service
   hsmSyncInterval: 5
   resources:
     limits:
       # -- boot-service cpu limit
+      # @section -- boot-service
       cpu: 2
       # -- boot-service memory limit
+      # @section -- boot-service
       memory: 1Gi
     requests:
       # -- boot-service cpu request
+      # @section -- boot-service
       cpu: 500m
       # -- boot-service memory request
+      # @section -- boot-service
       memory: 256Mi
   # -- Pod security context for boot-service
   # @default -- Non-root setup
+  # @section -- boot-service
   podSecurityContext:
     runAsNonRoot: true
     runAsUser: 65534
@@ -495,6 +617,7 @@ bootService:
     fsGroup: 65534
   # -- Security context for boot-service container
   # @default -- Non-root setup
+  # @section -- boot-service
   securityContext:
     allowPrivilegeEscalation: false
     capabilities:
@@ -504,22 +627,26 @@ bootService:
       type: RuntimeDefault
     privileged: false
   # -- Startup probe configuration
+  # @section -- boot-service
   startupProbe:
     initialDelaySeconds: 5
     periodSeconds: 5
     timeoutSeconds: 5
     failureThreshold: 30
   # -- Liveness probe configuration
+  # @section -- boot-service
   livenessProbe:
     periodSeconds: 10
     timeoutSeconds: 5
     failureThreshold: 3
   # -- Readiness probe configuration
+  # @section -- boot-service
   readinessProbe:
     periodSeconds: 5
     timeoutSeconds: 5
     failureThreshold: 3
   # -- Tokensmith bootstrap init container configuration
+  # @section -- boot-service
   initContainer:
     resources:
       limits:
@@ -529,20 +656,26 @@ bootService:
         cpu: 100m
         memory: 64Mi
   # -- Node selector for pod assignment
+  # @section -- boot-service
   # @default -- Site specific values
   nodeSelector:
     '{{ include "osc.common.nodeSelectorRoleKey" . }}': ''
   # -- Affinity rules for pod scheduling
+  # @section -- boot-service
   affinity: {}
   # -- Tolerations for pod scheduling
+  # @section -- boot-service
   tolerations: {}
 
   service:
     # -- Service type
+    # @section -- boot-service
     type: ClusterIP
     # -- Service port
+    # @section -- boot-service
     port: 8080
     # -- Service annotations
+    # @section -- boot-service
     # @default -- site specific
     annotations:
       prometheus.io/probe_module: http
@@ -551,42 +684,55 @@ bootService:
   metrics:
     service:
       # -- metrics Service type
+      # @section -- boot-service
       type: ClusterIP
       # -- metric service annotations
+      # @section -- boot-service
       # @default -- site specific
       annotations:
         prometheus.io/probe_skip: 'true'
     serviceMonitor:
       # -- Enable the boot-service ServiceMonitor
+      # @section -- boot-service
       enable: true
       # -- ServiceMonitor relabelings
+      # @section -- boot-service
       relabelings: []
       # -- ServiceMonitor metricRelabelings
+      # @section -- boot-service
       metricRelabelings: []
   networkPolicy:
     # -- Enable the boot-service network policy
+    # @section -- boot-service
     enable: true
 
   # Persistence configuration
   persistence:
     # -- Enable persistence
+    # @section -- boot-service
     enable: true
     # -- Storage class
+    # @section -- boot-service
     # @default -- Site specific
     storageClass: '{{ .Values.global.storageClass }}'
     # -- Access mode
+    # @section -- boot-service
     accessMode: ReadWriteMany
     # -- Storage size
+    # @section -- boot-service
     size: 1Gi
 
 # Metadata-Service configuration
 metadataService:
   # -- Number of replicas
+  # @section -- metadata-service
   replicaCount: 1
   image:
     # -- Image registry
+    # @section -- metadata-service
     registry: ghcr.io
     # -- Image repository (relative to registry)
+    # @section -- metadata-service
     # @default -- Site specific
     repository: kubernetes/openchami/metadata-service
     # Use custom image until released:
@@ -600,53 +746,74 @@ metadataService:
     # OR - broken, skip
     # docker run --platform linux/amd64 --rm -v $(pwd):/work -w /work -v /var/run/docker.sock:/var/run/docker.sock -e GIT_STATE=fork -e BUILD_HOST=$(hostname) -e GO_VERSION=$(go version | awk '{print $3}') -e BUILD_USER=$(whoami) -e CGO_ENABLED=0 -e IS_PR_BUILD=true goreleaser/goreleaser release --skip=announce,validate,archive --clean
     # -- Image tag
+    # @section -- metadata-service
     tag: "v0.2.2-osc-r2"
     # -- Image pull policy
+    # @section -- metadata-service
     pullPolicy: IfNotPresent
   # -- Image pull secrets for metadata-service
+  # @section -- metadata-service
   # @default -- Site specific
   imagePullSecrets:
     - name: '{{ .Values.global.imagePullSecret.name }}'
   # -- Container port
+  # @section -- metadata-service
   containerPort: 8080
   # -- Host/IP address to bind to
+  # @section -- metadata-service
   host: "0.0.0.0"
   # -- HTTP request read timeout (seconds)
+  # @section -- metadata-service
   readTimeout: 15
   # -- HTTP request write timeout (seconds)
+  # @section -- metadata-service
   writeTimeout: 15
   # -- HTTP connection idle timeout (seconds)
+  # @section -- metadata-service
   idleTimeout: 60
   # -- Enable metrics
+  # @section -- metadata-service
   # @default -- Site specific
   enableMetrics: true
   # -- Metrics port
+  # @section -- metadata-service
   metricsPort: 9090
   # -- Data directory
+  # @section -- metadata-service
   dataDir: "/data"
   # -- Enable SMD sync
+  # @section -- metadata-service
   smdSyncEnabled: true
   # -- SMD sync interval (seconds)
+  # @section -- metadata-service
   smdSyncInterval: 60
   # -- WireGuard server address (CIDR format, e.g., 100.97.0.1/16)
+  # @section -- metadata-service
   wireguardServer: ""
   # -- WireGuard state file path
+  # @section -- metadata-service
   wireguardStateFile: "/data/wireguard/state.yaml"
   # -- Restrict access to WireGuard network only
+  # @section -- metadata-service
   wireguardOnly: false
   resources:
     limits:
       # -- metadata-service cpu limit
+      # @section -- metadata-service
       cpu: 2
       # -- metadata-service memory limit
+      # @section -- metadata-service
       memory: 1Gi
     requests:
       # -- metadata-service cpu request
+      # @section -- metadata-service
       cpu: 500m
       # -- metadata-service memory request
+      # @section -- metadata-service
       memory: 256Mi
   # -- Pod security context for metadata-service
   # @default -- Non-root setup
+  # @section -- metadata-service
   podSecurityContext:
     runAsNonRoot: true
     runAsUser: 65534
@@ -654,6 +821,7 @@ metadataService:
     fsGroup: 65534
   # -- Security context for metadata-service container
   # @default -- Non-root setup
+  # @section -- metadata-service
   securityContext:
     allowPrivilegeEscalation: false
     capabilities:
@@ -664,22 +832,26 @@ metadataService:
     privileged: false
   # -- Startup probe configuration
   # @default -- Site specific
+  # @section -- metadata-service
   startupProbe:
     initialDelaySeconds: 5
     periodSeconds: 5
     timeoutSeconds: 5
     failureThreshold: 30
   # -- Liveness probe configuration
+  # @section -- metadata-service
   livenessProbe:
     periodSeconds: 10
     timeoutSeconds: 5
     failureThreshold: 3
   # -- Readiness probe configuration
+  # @section -- metadata-service
   readinessProbe:
     periodSeconds: 5
     timeoutSeconds: 5
     failureThreshold: 3
   # -- Tokensmith bootstrap init container configuration
+  # @section -- metadata-service
   initContainer:
     resources:
       limits:
@@ -689,20 +861,26 @@ metadataService:
         cpu: 100m
         memory: 64Mi
   # -- Node selector for pod assignment
+  # @section -- metadata-service
   # @default -- Site specific values
   nodeSelector:
     '{{ include "osc.common.nodeSelectorRoleKey" . }}': ''
   # -- Affinity rules for pod scheduling
+  # @section -- metadata-service
   affinity: {}
   # -- Tolerations for pod scheduling
+  # @section -- metadata-service
   tolerations: {}
 
   service:
     # -- Service type
+    # @section -- metadata-service
     type: ClusterIP
     # -- Service port
+    # @section -- metadata-service
     port: 8080
     # -- Service annotations
+    # @section -- metadata-service
     # @default -- site specific
     annotations:
       prometheus.io/probe_module: http
@@ -711,104 +889,141 @@ metadataService:
   metrics:
     service:
       # -- metrics Service type
+      # @section -- metadata-service
       type: ClusterIP
       # -- metric service annotations
+      # @section -- metadata-service
       # @default -- site specific
       annotations:
         prometheus.io/probe_skip: 'true'
     serviceMonitor:
       # -- Enable the metadata-service ServiceMonitor
+      # @section -- metadata-service
       enable: true
       # -- ServiceMonitor relabelings
+      # @section -- metadata-service
       relabelings: []
       # -- ServiceMonitor metricRelabelings
+      # @section -- metadata-service
       metricRelabelings: []
   networkPolicy:
     # -- Enable the metadata-service network policy
+    # @section -- metadata-service
     enable: true
 
   # Persistence configuration
   persistence:
     # -- Enable persistence
+    # @section -- metadata-service
     enable: true
     # -- Storage class
+    # @section -- metadata-service
     # @default -- Site specific
     storageClass: '{{ .Values.global.storageClass }}'
     # -- Access mode
+    # @section -- metadata-service
     accessMode: ReadWriteMany
     # -- Storage size
+    # @section -- metadata-service
     size: 1Gi
 
 # coredhcp configuration
 coredhcp:
   # -- Enable coredhcp
+  # @section -- coredhcp
   enable: false
   # -- Number of replicas
+  # @section -- coredhcp
   replicaCount: 1
   image:
     # -- Image registry
+    # @section -- coredhcp
     registry: ghcr.io
     # -- Image repository (relative to registry)
+    # @section -- coredhcp
     repository: openchami/coresmd
     # -- Image tag
+    # @section -- coredhcp
     tag: "v0.7.2"
     # -- Image pull policy
+    # @section -- coredhcp
     pullPolicy: IfNotPresent
   # -- Image pull secrets for coredhcp
+  # @section -- coredhcp
   # @default -- Site specific
   imagePullSecrets:
     - name: '{{ .Values.global.imagePullSecret.name }}'
   # DHCPv4 configuration
   # -- DHCP server ID
+  # @section -- coredhcp
   serverId: 172.16.0.253
   # -- DNS servers
+  # @section -- coredhcp
   dns:
     - 1.1.1.1
     - 8.8.8.8
   # -- Router/gateway IP
+  # @section -- coredhcp
   router: 172.16.0.254
   # -- Network mask
+  # @section -- coredhcp
   netmask: 255.255.255.0
   # -- SMD base URI
+  # @section -- coredhcp
   svcBaseUri: https://foobar.openchami.cluster
   # -- iPXE boot script URI (IPv4)
+  # @section -- coredhcp
   ipxeUri: http://172.16.0.253:8081/bootscript
   # -- iPXE boot script URI (IPv6)
+  # @section -- coredhcp
   ipxeUriV6: http://[fd00:100::254]:8081/bootscript
   # -- Single port mode for TFTP
+  # @section -- coredhcp
   singlePort: false
   # -- Domain suffix for hostnames
+  # @section -- coredhcp
   domain: ""
   # -- Hostname rules
+  # @section -- coredhcp
   hostnameRules:
     - type:Node,hostname:nid{04d}
     - type:NodeBMC,hostname:bmc{04d}
     - type:HSNSwitch,hostname:{id}
   # -- Enable DHCPv6
+  # @section -- coredhcp
   dhcpv6Enable: true
   # -- DHCPv6 server ID (DUID)
+  # @section -- coredhcp
   dhcpv6ServerId: LL 00:de:ad:be:ef:00
   # -- DHCPv6 DNS servers
+  # @section -- coredhcp
   dhcpv6Dns:
     - fd00:100::254
     - 2001:4860:4860::8888
   # -- IPv4 pool start address
+  # @section -- coredhcp
   ipv4Start: 172.16.0.156
   # -- IPv4 pool end address
+  # @section -- coredhcp
   ipv4End: 172.16.0.200
   resources:
     limits:
       # -- coredhcp cpu limit
+      # @section -- coredhcp
       cpu: 2
       # -- coredhcp memory limit
+      # @section -- coredhcp
       memory: 1Gi
     requests:
       # -- coredhcp cpu request
+      # @section -- coredhcp
       cpu: 500m
       # -- coredhcp memory request
+      # @section -- coredhcp
       memory: 256Mi
   # -- Pod security context for coredhcp
   # @default -- Non-root setup with NET_ADMIN capability
+  # @section -- coredhcp
   podSecurityContext:
     runAsNonRoot: true
     runAsUser: 65534
@@ -816,6 +1031,7 @@ coredhcp:
     fsGroup: 65534
   # -- Security context for coredhcp container
   # @default -- Non-root setup with NET_ADMIN and NET_RAW capabilities
+  # @section -- coredhcp
   securityContext:
     allowPrivilegeEscalation: false
     capabilities:
@@ -828,27 +1044,36 @@ coredhcp:
       type: RuntimeDefault
     privileged: false
   # -- Node selector for pod assignment
+  # @section -- coredhcp
   # @default -- Site specific values
   nodeSelector:
     '{{ include "osc.common.nodeSelectorRoleKey" . }}': ''
   # -- Affinity rules for pod assignment
+  # @section -- coredhcp
   affinity: {}
   # -- Tolerations for pod assignment
+  # @section -- coredhcp
   tolerations: {}
   service:
     # -- Service type
+    # @section -- coredhcp
     type: LoadBalancer
     # -- MetalLB load balancer class
+    # @section -- coredhcp
     loadBalancerClass: metallb.universe.tf/metallb
     # -- Optional: pin an IP from MetalLB's L2 pool
+    # @section -- coredhcp
     loadBalancerIP: 192.168.1.245
     # -- External traffic policy
+    # @section -- coredhcp
     externalTrafficPolicy: Local
     # -- Service annotations
+    # @section -- coredhcp
     # @default -- site specific
     annotations: {}
   networkPolicy:
     # -- Enable the coredhcp network policy
+    # @section -- coredhcp
     enable: true
 
 # @ignored
