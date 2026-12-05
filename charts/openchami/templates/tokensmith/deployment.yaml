@@ -59,16 +59,25 @@ spec:
             httpGet:
               path: /health
               port: {{ .Values.tokensmith.containerPort }}
+              {{- if .Values.mtls.enable }}
+              scheme: HTTPS
+              {{- end }}
             {{- toYaml .Values.tokensmith.startupProbe | nindent 12 }}
           livenessProbe:
             httpGet:
               path: /health
               port: {{ .Values.tokensmith.containerPort }}
+              {{- if .Values.mtls.enable }}
+              scheme: HTTPS
+              {{- end }}
             {{- toYaml .Values.tokensmith.livenessProbe | nindent 12 }}
           readinessProbe:
             httpGet:
               path: /health
               port: {{ .Values.tokensmith.containerPort }}
+              {{- if .Values.mtls.enable }}
+              scheme: HTTPS
+              {{- end }}
             {{- toYaml .Values.tokensmith.readinessProbe | nindent 12 }}
           envFrom:
             - configMapRef:

@@ -89,16 +89,25 @@ spec:
             httpGet:
               path: /hsm/v2/service/ready
               port: {{ .Values.smd.containerPort }}
+              {{- if .Values.mtls.enable }}
+              scheme: HTTPS
+              {{- end }}
             {{- toYaml .Values.smd.startupProbe | nindent 12 }}
           livenessProbe:
             httpGet:
               path: /hsm/v2/service/ready
               port: {{ .Values.smd.containerPort }}
+              {{- if .Values.mtls.enable }}
+              scheme: HTTPS
+              {{- end }}
             {{- toYaml .Values.smd.livenessProbe | nindent 12 }}
           readinessProbe:
             httpGet:
               path: /hsm/v2/service/ready
               port: {{ .Values.smd.containerPort }}
+              {{- if .Values.mtls.enable }}
+              scheme: HTTPS
+              {{- end }}
             {{- toYaml .Values.smd.readinessProbe | nindent 12 }}
           {{- if .Values.mtls.enable }}
           args:
