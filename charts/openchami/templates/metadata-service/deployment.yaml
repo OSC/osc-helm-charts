@@ -1,0 +1,186 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metadata-service
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: metadata-service
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+spec:
+  replicas: {{ .Values.metadataService.replicaCount }}
+  selector:
+    matchLabels:
+      app: metadata-service
+      {{- include "openchami.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: metadata-service
+        {{- include "openchami.selectorLabels" . | nindent 8 }}
+        {{- with .Values.commonLabels }}
+        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- end }}
+      annotations:
+        checksum/configmap-env: {{ pick (include (print $.Template.BasePath "/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/configmap: {{ pick (include (print $.Template.BasePath "/metadata-service/configmap.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/scripts: {{ pick (include (print $.Template.BasePath "/scripts.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+    spec:
+      serviceAccountName: {{ printf "%s-metadata-service" (include "openchami.fullname" .) | quote }}
+      {{- with .Values.metadataService.imagePullSecrets }}
+      imagePullSecrets:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
+      {{- with .Values.metadataService.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: pod-wait
+          image: {{ tpl .Values.initPodWait.image.repository $ }}:{{ .Values.initPodWait.image.tag }}
+          imagePullPolicy: {{ .Values.initPodWait.image.pullPolicy }}
+          command:
+            - /bin/bash
+            - -c
+            - |
+              echo "Wait for tokensmith"
+              kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app=tokensmith --timeout=300s
+              echo "Wait for smd"
+              kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app=smd --timeout=300s
+          {{- with .Values.initPodWait.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.initPodWait.resources | nindent 12 }}
+        {{- if not .Values.mtls.enable }}
+        - name: tokensmith-bootstrap
+          image: {{ include "openchami.tokensmith.image" . }}
+          imagePullPolicy: {{ .Values.metadataService.image.pullPolicy }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              /scripts/bootstrap-token.sh metadata-service
+          envFrom:
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-env
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-metadata-service-config
+          {{- with .Values.metadataService.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.metadataService.initContainer.resources | nindent 12 }}
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: bootstrap-token
+              mountPath: /bootstrap-token
+            {{- if .Values.tokensmith.persistence.enable }}
+            - name: tokensmith-data
+              mountPath: {{ tpl .Values.tokensmith.dataDir $ }}
+            {{- end }}
+        {{- end }}
+      containers:
+        - name: metadata-service
+          image: {{ include "openchami.metadataService.image" . }}
+          imagePullPolicy: {{ .Values.metadataService.image.pullPolicy }}
+          {{- if not .Values.mtls.enable }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              source /bootstrap-token/env.sh
+              /usr/local/bin/metadata-server serve
+          {{- end }}
+          {{- with .Values.metadataService.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: metadata
+              containerPort: {{ .Values.metadataService.containerPort }}
+              protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.metadataService.metricsPort }}
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.metadataService.containerPort }}
+            {{- toYaml .Values.metadataService.startupProbe | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.metadataService.containerPort }}
+            {{- toYaml .Values.metadataService.livenessProbe | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.metadataService.containerPort }}
+            {{- toYaml .Values.metadataService.readinessProbe | nindent 12 }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-env
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-metadata-service-config
+          volumeMounts:
+            {{- if .Values.metadataService.persistence.enable }}
+            - name: data
+              mountPath: {{ tpl .Values.metadataService.dataDir $ }}
+            {{- end }}
+            {{- if not .Values.mtls.enable }}
+            - name: bootstrap-token
+              mountPath: /bootstrap-token
+              readOnly: true
+            {{- end }}
+            {{- if .Values.mtls.enable }}
+            - name: openchami-tls
+              mountPath: /etc/openchami-tls
+              readOnly: true
+            {{- end }}
+          resources:
+            {{- toYaml .Values.metadataService.resources | nindent 12 }}
+      volumes:
+        - name: scripts
+          configMap:
+            name: {{ include "openchami.fullname" . }}-scripts
+            defaultMode: 0555
+        {{- if .Values.metadataService.persistence.enable }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "openchami.fullname" . }}-metadata-service
+        {{- end }}
+        {{- if .Values.tokensmith.persistence.enable }}
+        - name: tokensmith-data
+          persistentVolumeClaim:
+            claimName: {{ include "openchami.fullname" . }}-tokensmith
+        {{- end }}
+        {{- if not .Values.mtls.enable }}
+        - name: bootstrap-token
+          emptyDir:
+            medium: Memory
+        {{- end }}
+        {{- if .Values.mtls.enable }}
+        - name: openchami-tls
+          secret:
+            secretName: metadata-service-mtls-tls
+        {{- end }}
+      {{- with .Values.metadataService.nodeSelector }}
+      nodeSelector:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
+      {{- with .Values.metadataService.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.metadataService.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

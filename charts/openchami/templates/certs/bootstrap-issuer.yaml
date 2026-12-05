@@ -1,0 +1,14 @@
+{{- if .Values.mtls.enable }}
+---
+# 1. Bootstrap Issuer (used only to sign the root CA certificate)
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ include "openchami.fullname" . }}-bootstrap-issuer
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: metadata-service
+    {{- include "openchami.labels" . | nindent 4 }}
+spec:
+  selfSigned: {}
+{{- end }}

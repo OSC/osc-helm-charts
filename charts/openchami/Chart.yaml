@@ -1,0 +1,18 @@
+apiVersion: v2
+name: openchami
+description: A Helm chart for OpenCHAMI
+type: application
+version: 0.1.0
+appVersion: "v0.2.1"
+maintainers:
+  - name: treydock
+dependencies:
+  - name: osc-common
+    version: 0.20.0
+    repository: oci://ghcr.io/osc/charts
+    # repository: file://../osc-common
+    condition: oscCommon.enable
+  - name: database
+    version: 0.21.3
+    repository: oci://ghcr.io/osc/charts
+    # repository: file://../database

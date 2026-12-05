@@ -1,0 +1,23 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "openchami.fullname" . }}-env
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+data:
+  SMD_URL: {{ if .Values.mtls.enable }}https{{ else }}http{{ end }}://smd:{{ .Values.smd.service.port }}
+  HSM_URL: {{ if .Values.mtls.enable }}https{{ else }}http{{ end }}://smd:{{ .Values.smd.service.port }}
+  TOKENSMITH_JWKS_URL: {{ tpl .Values.tokensmith.issuer $ }}/.well-known/jwks.json
+  TOKENSMITH_URL: {{ tpl .Values.tokensmith.issuer $ | quote }}
+  TOKENSMITH_RFC8693_BOOTSTRAP_STORE: {{ printf "%s/bootstrap" ( tpl .Values.tokensmith.dataDir $) | quote }}
+  TOKENSMITH_TARGET_SERVICE: {{ tpl .Values.smd.authAudiences $ | quote }}
+  TOKENSMITH_REFRESH_SKEW_SEC: {{ tpl (.Values.tokensmith.refreshSkewSec | toString) $ | quote }}
+  {{- if .Values.mtls.enable }}
+  TOKENSMITH_SERVICE_IDENTITY_CA: "/etc/openchami-tls/ca.crt"
+  SSL_CERT_DIR: /etc/ssl/certs:/etc/openchami-tls
+  {{- end }}

@@ -1,0 +1,145 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tokensmith
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: tokensmith
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.tokensmith.deploymentLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+spec:
+  replicas: {{ .Values.tokensmith.replicaCount }}
+  selector:
+    matchLabels:
+      app: tokensmith
+      {{- include "openchami.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: tokensmith
+        {{- include "openchami.selectorLabels" . | nindent 8 }}
+        {{- with .Values.commonLabels }}
+        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- end }}
+      annotations:
+        checksum/configmap-env: {{ pick (include (print $.Template.BasePath "/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/tokensmith-configmap-env: {{ pick (include (print $.Template.BasePath "/tokensmith/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/configmap: {{ pick (include (print $.Template.BasePath "/tokensmith/configmap.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        {{- if or .Values.tokensmith.oidcClientId .Values.tokensmith.oidcClientSecret }}
+        checksum/secret: {{ pick (include (print $.Template.BasePath "/tokensmith/secret.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        {{- end }}
+    spec:
+      {{- with .Values.tokensmith.imagePullSecrets }}
+      imagePullSecrets:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tokensmith.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: tokensmith
+          image: {{ include "openchami.tokensmith.image" . }}
+          imagePullPolicy: {{ .Values.tokensmith.image.pullPolicy }}
+          {{- with .Values.tokensmith.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: tokensmith
+              containerPort: {{ .Values.tokensmith.containerPort }}
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.tokensmith.containerPort }}
+              {{- if .Values.mtls.enable }}
+              scheme: HTTPS
+              {{- end }}
+            {{- toYaml .Values.tokensmith.startupProbe | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.tokensmith.containerPort }}
+              {{- if .Values.mtls.enable }}
+              scheme: HTTPS
+              {{- end }}
+            {{- toYaml .Values.tokensmith.livenessProbe | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.tokensmith.containerPort }}
+              {{- if .Values.mtls.enable }}
+              scheme: HTTPS
+              {{- end }}
+            {{- toYaml .Values.tokensmith.readinessProbe | nindent 12 }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-env
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-tokensmith-env
+            {{- if or .Values.tokensmith.oidcClientId .Values.tokensmith.oidcClientSecret }}
+            - secretRef:
+                name: {{ include "openchami.fullname" . }}-tokensmith-secrets
+            {{- end }}
+          {{- with .Values.tokensmith.extraEnvFrom }}
+            {{- tpl (toYaml .) $ | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: config
+              mountPath: {{ tpl .Values.tokensmith.configDir $ }}
+              readOnly: true
+            {{- if .Values.tokensmith.persistence.enable }}
+            - name: data
+              mountPath: {{ tpl .Values.tokensmith.dataDir $ }}
+            {{- end }}
+            {{- if .Values.mtls.enable }}
+            - name: openchami-tls
+              mountPath: /etc/openchami-tls
+              readOnly: true
+            {{- end }}
+          resources:
+            {{- toYaml .Values.tokensmith.resources | nindent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "openchami.fullname" . }}-tokensmith-config
+            items:
+              - key: config.json
+                path: config.json
+              {{- if .Values.tokensmith.policyRules }}
+              - key: 10-policy.csv
+                path: authz/10-policy.csv
+              {{- end }}
+              {{- if .Values.tokensmith.groupingRules }}
+              - key: 20-grouping.csv
+                path: authz/20-grouping.csv
+              {{- end }}
+        {{- if .Values.tokensmith.persistence.enable }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "openchami.fullname" . }}-tokensmith
+        {{- end }}
+        {{- if .Values.mtls.enable }}
+        - name: openchami-tls
+          secret:
+            secretName: tokensmith-mtls-tls
+        {{- end }}
+      {{- with .Values.tokensmith.nodeSelector }}
+      nodeSelector:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tokensmith.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tokensmith.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

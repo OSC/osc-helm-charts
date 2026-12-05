@@ -1,0 +1,24 @@
+{{- if .Values.tokensmith.networkPolicy.enable }}
+---
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: tokensmith
+  labels:
+    app: tokensmith
+    {{- include "openchami.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app: tokensmith
+      {{- include "openchami.selectorLabels" . | nindent 6 }}
+  ingress:
+  - from:
+    - podSelector: {}
+    - namespaceSelector:
+        matchLabels:
+          app.kubernetes.io/name: {{ .Values.global.networkPolicy.ingressNamespace }}
+    ports:
+      - protocol: TCP
+        port: {{ .Values.tokensmith.containerPort }}
+{{- end }}

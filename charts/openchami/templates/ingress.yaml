@@ -1,0 +1,43 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "openchami.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    {{- with .Values.ingress.commonAnnotations }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+    {{- with .Values.ingress.annotations }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- with .Values.ingress.tls }}
+  tls:
+    {{- tpl (toYaml .) $ | nindent 4 }}
+  {{- end }}
+  rules:
+  - host: {{ required "Ingress host is required" (tpl .Values.ingress.host $) | quote }}
+    http:
+      paths:
+      - path: /boot-service(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: boot-service
+            port:
+              number: {{ .Values.bootService.service.port }}
+      - path: /metadata-service(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: metadata-service
+            port:
+              number: {{ .Values.metadataService.service.port }}
