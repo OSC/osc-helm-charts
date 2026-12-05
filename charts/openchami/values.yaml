@@ -265,11 +265,7 @@ smd:
     # @section -- smd
     # @default -- site specific
     annotations:
-      prometheus.io/probe_scheme: 'https'
-      prometheus.io/probe_module: https-healthz
       cert-manager.io/cluster-issuer: letsencrypt
-      nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
-      nginx.ingress.kubernetes.io/server-alias: '{{ tpl .Values.global.ingress.hostAlias $ }}'
       prometheus.io/probe_path: /hsm/v2/service/ready
   networkPolicy:
     # -- Enable the smd network policy
@@ -281,26 +277,31 @@ ingress:
   # @section -- ingress
   className: nginx
   # -- Ingress host
-  # @default -- Site specific
   # @section -- ingress
+  # @default -- Site specific
   host: "{{ .Values.global.ingress.host }}"
   # -- Ingress TLS
-  # @default -- Site specific
   # @section -- ingress
+  # @default -- Site specific
   tls:
     - hosts:
         - '{{ .Values.global.ingress.host }}'
         - '{{ .Values.global.ingress.hostAlias | default .Values.global.ingress.host }}'
       secretName: '{{ include "openchami.fullname" $ }}-ingress-cert'
   # -- Ingress annotations
-  # @default -- Site specific
   # @section -- ingress
+  # @default -- Site specific
   annotations:
+    prometheus.io/probe_path: /boot-service/health
+  # -- Ingress annotations for all Ingress resources
+  # @section -- ingress
+  # @default -- Site specific
+  commonAnnotations:
     prometheus.io/probe_scheme: 'https'
     prometheus.io/probe_module: https-healthz
     nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
     nginx.ingress.kubernetes.io/server-alias: '{{ tpl .Values.global.ingress.hostAlias $ }}'
-    prometheus.io/probe_path: /boot-service/health
+
 
 # Tokensmith configuration
 tokensmith:
@@ -520,10 +521,6 @@ tokensmith:
     # @section -- tokensmith
     # @default -- site specific
     annotations:
-      prometheus.io/probe_scheme: 'https'
-      prometheus.io/probe_module: https-healthz
-      nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
-      nginx.ingress.kubernetes.io/server-alias: '{{ tpl .Values.global.ingress.hostAlias $ }}'
       prometheus.io/probe_path: /tokensmith/health
   networkPolicy:
     # -- Enable the tokensmith network policy
