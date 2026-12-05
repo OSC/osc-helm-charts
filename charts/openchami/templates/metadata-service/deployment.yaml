@@ -56,7 +56,8 @@ spec:
           {{- end }}
           resources:
             {{- toYaml .Values.initPodWait.resources | nindent 12 }}
-        {{- if not .Values.mtls.enable }}
+        # TODO: bootstrap token still needed with mTLS
+        # Docs likely need update to clarify they are not mutually exclusive
         - name: tokensmith-bootstrap
           image: {{ include "openchami.tokensmith.image" . }}
           imagePullPolicy: {{ .Values.metadataService.image.pullPolicy }}
@@ -86,7 +87,6 @@ spec:
             - name: tokensmith-data
               mountPath: {{ tpl .Values.tokensmith.dataDir $ }}
             {{- end }}
-        {{- end }}
       containers:
         - name: metadata-service
           image: {{ include "openchami.metadataService.image" . }}
@@ -162,11 +162,9 @@ spec:
           persistentVolumeClaim:
             claimName: {{ include "openchami.fullname" . }}-tokensmith
         {{- end }}
-        {{- if not .Values.mtls.enable }}
         - name: bootstrap-token
           emptyDir:
             medium: Memory
-        {{- end }}
         {{- if .Values.mtls.enable }}
         - name: openchami-tls
           secret:
