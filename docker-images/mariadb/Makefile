@@ -1,6 +1,6 @@
 ROOT_DIR = $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 VERSION = 11.8.3-debian-12-r0
-TAG = docker-registry.osc.edu/webservices/mariadb:$(VERSION)
+TAG = docker-registry.osc.edu/kubernetes/bitnami/mariadb:$(VERSION)-osc
 
 build:
 	docker build -t $(TAG) $(ROOT_DIR)

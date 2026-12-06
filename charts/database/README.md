@@ -1,6 +1,6 @@
 # database
 
-![Version: 0.21.3](https://img.shields.io/badge/Version-0.21.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
+![Version: 0.22.0](https://img.shields.io/badge/Version-0.22.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
 
 OSC database service Helm Chart
 
@@ -109,7 +109,7 @@ redis:
 | global.networkPolicy.ingressAllowedPods | Labels of pods allowed to Ingress from the same namespace | `[]` |
 | global.storageClass | The persistent storage class | `"webservices-nfs-client"` |
 | global.fileset | The fileset for local-ess or local-scratch storage | `""` |
-| global.imageRegistry | Global value to pass down to database charts to set registry to pull images from | `"docker-registry.osc.edu"` |
+| global.imageRegistry | Global value to pass down to database charts to set registry to pull images from | `"docker-registry.osc.edu/kubernetes"` |
 | global.imagePullSecrets | The OSC image pull secret name to use to pull images | `["osc-registry"]` |
 | global.debugGroups | Groups that debug pods | `[]` |
 | global.maintenanceGroups | Groups that can perform maintenance operations | `[]` |
@@ -124,27 +124,27 @@ redis:
 | global.mongodb.auth.rootPassword | The MongoDB root password | `nil` |
 | imagePullSecret.enable | Manage the image pull secret from osc-common. Disable if this chart is used as a subchart. | `true` |
 | mariadb.enable | Enable MariaDB subchart by setting to `true` | `false` |
-| mariadb.image.repository | The OSC registry path to mariadb replicated image. This value should not need to be changed. | `"webservices/mariadb"` |
-| mariadb.image.tag | The version of MariaDB image. **This version of must built by this repo** | `"11.8.3-debian-12-r0"` |
+| mariadb.image.repository | The OSC registry path to mariadb replicated image. This value should not need to be changed. | `"bitnami/mariadb"` |
+| mariadb.image.tag | The version of MariaDB image. **This version of must built by this repo** | `"11.8.3-debian-12-r0-osc"` |
 | mariadb.primary.resources | Set limits for primary MariaDB pod | `{"limits":{"cpu":4,"memory":"4Gi"},"requests":{"cpu":1,"memory":"256Mi"}}` |
-| mariadb.volumePermissions.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"kubernetes/bitnami/os-shell"` |
+| mariadb.volumePermissions.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"bitnami/os-shell"` |
 | mariadb.volumePermissions.image.tag | The version of replicated image. **This version of must replicated to OSC registry** | `"12-debian-12-r51"` |
-| mariadb.metrics.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"kubernetes/bitnami/mysqld-exporter"` |
+| mariadb.metrics.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"bitnami/mysqld-exporter"` |
 | mariadb.metrics.image.tag | The version of replicated image. **This version of must replicated to OSC registry** | `"0.17.2-debian-12-r16"` |
 | mongodb.enable | Enable MongoDB subchart by setting to `true` | `false` |
 | mongodb.auth.usernames | The MongoDB usernames | `[]` |
 | mongodb.auth.passwords | The MongoDB passwords | `[]` |
 | mongodb.auth.databases | The MongoDB databases | `[]` |
-| mongodb.image.repository | The OSC registry path to mongodb replicated image. This value should not need to be changed. | `"kubernetes/bitnami/mongodb"` |
+| mongodb.image.repository | The OSC registry path to mongodb replicated image. This value should not need to be changed. | `"bitnami/mongodb"` |
 | mongodb.image.tag | The version of MongoDB image. This tag should be replicated into the OSC registry | `"8.0.13-debian-12-r0"` |
 | mongodb.resources | Set limits for the MongoDB pod | `{"limits":{"cpu":4,"memory":"4Gi"},"requests":{"cpu":1,"memory":"256Mi"}}` |
 | mongodb.backup.cronjob.schedule | MongoDB cron backup schedule | `"@daily"` |
-| mongodb.metrics.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"kubernetes/bitnami/mongodb-exporter"` |
+| mongodb.metrics.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"bitnami/mongodb-exporter"` |
 | mongodb.metrics.image.tag | The version of replicated image. **This version of must replicated to OSC registry** | `"0.47.0-debian-12-r1"` |
 | mongodb.metrics.password | MongoDB metrics password | `nil` |
 | postgresql.enable | Enable PostgreSQL subchart by setting to `true` | `false` |
-| postgresql.image.repository | The OSC registry path to postgresql replicated image. This value should not need to be changed. | `"webservices/postgresql"` |
-| postgresql.image.tag | The version of MariaDB image. **This version of must built by this repo** | `"17.6.0-debian-12-r4"` |
+| postgresql.image.repository | The OSC registry path to postgresql replicated image. This value should not need to be changed. | `"bitnami/postgresql"` |
+| postgresql.image.tag | The version of MariaDB image. **This version of must built by this repo** | `"17.6.0-debian-12-r4-osc"` |
 | postgresql.auth.postgresPassword | The postgres user admin password | **required** |
 | postgresql.auth.database | The database name | **required** |
 | postgresql.auth.username | The database username | **required** |
@@ -152,18 +152,18 @@ redis:
 | postgresql.primary.resources | Set limits for primary PostgreSQL pod | `{"limits":{"cpu":"4","memory":"4Gi"},"requests":{"cpu":"1","memory":"256Mi"}}` |
 | postgresql.backup.cronjob.schedule | PostgreSQL cron backup schedule | `"@daily"` |
 | postgresql.backup.cronjob.storage |  | `{}` |
-| postgresql.volumePermissions.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"kubernetes/bitnami/os-shell"` |
+| postgresql.volumePermissions.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"bitnami/os-shell"` |
 | postgresql.volumePermissions.image.tag | The version of replicated image. **This version of must replicated to OSC registry** | `"12-debian-12-r51"` |
 | postgresql.metrics.enabled |  | `true` |
-| postgresql.metrics.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"kubernetes/bitnami/postgres-exporter"` |
+| postgresql.metrics.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"bitnami/postgres-exporter"` |
 | postgresql.metrics.image.tag | The version of replicated image. **This version of must replicated to OSC registry** | `"0.17.1-debian-12-r16"` |
 | redis.enable | Enable Redis subchart by setting to `true` | `false` |
-| redis.image.repository | The OSC registry path to redis replicated image. This value should not need to be changed. | `"kubernetes/bitnami/redis"` |
+| redis.image.repository | The OSC registry path to redis replicated image. This value should not need to be changed. | `"bitnami/redis"` |
 | redis.image.tag | The version of Redis image. **This version of must built by this repo** | `"8.2.1-debian-12-r0"` |
 | redis.auth.password | The Redis password | **required** |
 | redis.architecture |  | `"standalone"` |
 | redis.master.resources | Set limits for master Redis pod | `{"limits":{"cpu":"4","memory":"4Gi"},"requests":{"cpu":"1","memory":"256Mi"}}` |
 | redis.metrics.enabled |  | `true` |
-| redis.metrics.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"kubernetes/bitnami/redis-exporter"` |
+| redis.metrics.image.repository | The OSC registry path to replicated image. This value should not need to be changed. | `"bitnami/redis-exporter"` |
 | redis.metrics.image.tag | The version of replicated image. **This version of must replicated to OSC registry** | `"1.76.0-debian-12-r0"` |
 | oscCommon.enable | Enable the osc-common dependency | `true` |
