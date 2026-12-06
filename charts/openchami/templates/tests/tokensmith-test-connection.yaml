@@ -3,7 +3,6 @@ kind: Pod
 metadata:
   name: "{{ include "openchami.fullname" . }}-tokensmith-test-connection"
   labels:
-    app: tokensmith
     {{- include "openchami.labels" . | nindent 4 }}
     {{- with .Values.commonLabels }}
     {{- tpl (toYaml .) $ | nindent 4 }}

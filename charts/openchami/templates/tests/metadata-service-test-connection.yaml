@@ -3,7 +3,6 @@ kind: Pod
 metadata:
   name: "{{ include "openchami.fullname" . }}-metadata-service-test-connection"
   labels:
-    app: metadata-service
     {{- include "openchami.labels" . | nindent 4 }}
     {{- with .Values.commonLabels }}
     {{- tpl (toYaml .) $ | nindent 4 }}
