@@ -165,7 +165,6 @@ mtls:
 | tokensmith.openchamiId | string | Site specific | TokenSmith OpenCHAMI ID |
 | tokensmith.configDir | string | `"/etc/tokensmith"` | TokenSmith config directory |
 | tokensmith.config | string | /etc/tokensmith/config.json | TokenSmith config file path |
-| tokensmith.dataDir | string | `"/tokensmith/data"` | TokenSmith data directory |
 | tokensmith.oidcProvider | string | `""` | TokenSmith OIDC provider URL |
 | tokensmith.oidcClaimPolicy | string | Site specific | TokenSmith OIDC claim policy |
 | tokensmith.maxExchangeSessionLifetime | string | Site specific | Tokensmith max exchange session lifetime |
@@ -205,7 +204,6 @@ mtls:
 | bootService.enableMetrics | bool | Site specific | Enable metrics |
 | bootService.enableLegacyApi | bool | `false` | Enable legacy BSS-compatible boot API |
 | bootService.metricsPort | int | `9090` | Metrics port |
-| bootService.dataDir | string | `"/app/data"` | Data directory |
 | bootService.storageType | string | `"file"` | Storage type (file or database) |
 | bootService.hsmSyncEnabled | bool | `true` | Enable HSM sync |
 | bootService.hsmSyncInterval | int | `5` | HSM sync interval (minutes) |
@@ -253,11 +251,10 @@ mtls:
 | metadataService.idleTimeout | int | `60` | HTTP connection idle timeout (seconds) |
 | metadataService.enableMetrics | bool | Site specific | Enable metrics |
 | metadataService.metricsPort | int | `9090` | Metrics port |
-| metadataService.dataDir | string | `"/data"` | Data directory |
 | metadataService.smdSyncEnabled | bool | `true` | Enable SMD sync |
 | metadataService.smdSyncInterval | int | `60` | SMD sync interval (seconds) |
 | metadataService.wireguardServer | string | `""` | WireGuard server address (CIDR format, e.g., 100.97.0.1/16) |
-| metadataService.wireguardStateFile | string | `"/data/wireguard/state.yaml"` | WireGuard state file path |
+| metadataService.wireguardStateFile | string | `"/app/data/wireguard/state.yaml"` | WireGuard state file path |
 | metadataService.wireguardOnly | bool | `false` | Restrict access to WireGuard network only |
 | metadataService.resources.limits.cpu | int | `2` | metadata-service cpu limit |
 | metadataService.resources.limits.memory | string | `"1Gi"` | metadata-service memory limit |
