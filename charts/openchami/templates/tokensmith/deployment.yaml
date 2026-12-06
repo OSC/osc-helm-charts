@@ -13,6 +13,10 @@ metadata:
     {{- with .Values.commonLabels }}
     {{- tpl (toYaml .) $ | nindent 4 }}
     {{- end }}
+  {{- with .Values.tokensmith.deploymentAnnotations }}
+  annotations:
+    {{- tpl (toYaml .) $ | nindent 4 }}
+  {{- end }}
 spec:
   replicas: {{ .Values.tokensmith.replicaCount }}
   selector:

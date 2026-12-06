@@ -59,6 +59,17 @@ mtls:
   enable: true
 ```
 
+If using Stakater Reloader, set the following:
+
+```
+smd:
+  deploymentAnnotations:
+    secret.reloader.stakater.com/reload: smd-mtls-tls
+tokensmith:
+  deploymentAnnotations:
+    secret.reloader.stakater.com/reload: tokensmith-mtls-tls
+```
+
 ## Values
 
 ### OSC Global
@@ -103,6 +114,7 @@ mtls:
 | smd.image.tag | string | `"v2.20.5-osc-r0"` | Image tag |
 | smd.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | smd.imagePullSecrets | list | Site specific | Image pull secrets for SMD |
+| smd.deploymentAnnotations | object | `{}` | smd deployment annotations |
 | smd.containerPort | int | `27779` | Container port |
 | smd.resources.limits.cpu | int | `4` | smd cpu limit |
 | smd.resources.limits.memory | string | `"2Gi"` | smd memory limit |
@@ -147,6 +159,7 @@ mtls:
 | tokensmith.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | tokensmith.imagePullSecrets | list | Site specific | Image pull secrets for tokensmith |
 | tokensmith.deploymentLabels | object | Site specific | Tokensmith deployment labels |
+| tokensmith.deploymentAnnotations | object | `{}` | Tokensmith deployment annotations |
 | tokensmith.containerPort | int | `8080` | Container port |
 | tokensmith.resources.limits.cpu | int | `4` | tokensmith cpu limit |
 | tokensmith.resources.limits.memory | string | `"2Gi"` | tokensmith memory limit |
