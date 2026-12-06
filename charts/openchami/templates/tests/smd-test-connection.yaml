@@ -25,7 +25,7 @@ spec:
       args:
         - -O-
         - -S
-        - '{{ if .Values.mtls.enable }}https{{ else }}http{{ end }}://smd:{{ .Values.smd.service.port }}/hsm/v2/service/ready'
+        - '{{ include "openchami.smd.url" . }}/hsm/v2/service/ready'
       {{- with .Values.smd.securityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}

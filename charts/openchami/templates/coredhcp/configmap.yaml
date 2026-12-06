@@ -57,7 +57,7 @@ data:
 
         - coresmd: |
             /* SMD base URI */
-            svc_base_uri={{ if .Values.mtls.enable }}https{{ else }}http{{ end }}://smd:{{ .Values.smd.service.port }}
+            svc_base_uri={{ include "openchami.smd.url" . }}
             /* Boot script URI */
             ipxe_uri=http://boot-service:{{ .Values.bootService.service.port }}/bootscript
             {{- if .Values.mtls.enable }}
@@ -140,7 +140,7 @@ data:
         ############################################################################
 
         - coresmd: |
-            svc_base_uri={{ if .Values.mtls.enable }}https{{ else }}http{{ end }}://smd:{{ .Values.smd.service.port }}
+            svc_base_uri={{ include "openchami.smd.url" . }}
             ipxe_uri={{ .Values.coredhcp.ipxeUriV6 }}
             {{- if .Values.mtls.enable }}
             /* OPTIONAL: path to CA trust certificate bundle */

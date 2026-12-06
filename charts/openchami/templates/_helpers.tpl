@@ -61,6 +61,10 @@ Create the name of the service account to use
 {{- end }}
 {{- end }}
 
+{{- define "openchami.smd.url" -}}
+{{ if .Values.mtls.enable }}https{{ else }}http{{ end }}://smd:{{ .Values.smd.service.port }}
+{{- end }}
+
 {{/*
 Create the SMD image name
 */}}
