@@ -159,6 +159,9 @@ smd:
   # @section -- smd
   imagePullSecrets:
     - name: '{{ .Values.global.imagePullSecret.name }}'
+  # -- smd deployment annotations
+  # @section -- smd
+  deploymentAnnotations: {}
   # -- Container port
   # @section -- smd
   containerPort: 27779
@@ -336,6 +339,9 @@ tokensmith:
   # @default -- Site specific
   deploymentLabels:
     keycloak.osc.edu/keycloakclient: '{{ index .Values "osc-common" "nameOverride" }}'
+  # -- Tokensmith deployment annotations
+  # @section -- tokensmith
+  deploymentAnnotations: {}
   # -- Container port
   # @section -- tokensmith
   containerPort: 8080

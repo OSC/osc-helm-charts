@@ -55,6 +55,17 @@ mtls:
   enable: true
 ```
 
+If using Stakater Reloader, set the following:
+
+```
+smd:
+  deploymentAnnotations:
+    secret.reloader.stakater.com/reload: smd-mtls-tls
+tokensmith:
+  deploymentAnnotations:
+    secret.reloader.stakater.com/reload: tokensmith-mtls-tls
+```
+
 {{ template "chart.valuesSection" . }}
 
 {{ template "helm-docs.versionFooter" . }}
