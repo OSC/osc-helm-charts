@@ -317,7 +317,7 @@ mtls:
 | coredhcp.singlePort | bool | `false` | Single port mode for TFTP |
 | coredhcp.domain | string | `""` | Domain suffix for hostnames |
 | coredhcp.hostnameRules | list | `["type:Node,hostname:nid{04d}","type:NodeBMC,hostname:bmc{04d}","type:HSNSwitch,hostname:{id}"]` | Hostname rules |
-| coredhcp.dhcpv6Enable | bool | `true` | Enable DHCPv6 |
+| coredhcp.dhcpv6Enable | bool | `false` | Enable DHCPv6 |
 | coredhcp.dhcpv6ServerId | string | `"LL 00:de:ad:be:ef:00"` | DHCPv6 server ID (DUID) |
 | coredhcp.dhcpv6Dns | list | `["fd00:100::254","2001:4860:4860::8888"]` | DHCPv6 DNS servers |
 | coredhcp.ipv4Start | string | `"172.16.0.156"` | IPv4 pool start address |

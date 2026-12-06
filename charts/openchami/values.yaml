@@ -1018,7 +1018,7 @@ coredhcp:
     - type:HSNSwitch,hostname:{id}
   # -- Enable DHCPv6
   # @section -- coredhcp
-  dhcpv6Enable: true
+  dhcpv6Enable: false
   # -- DHCPv6 server ID (DUID)
   # @section -- coredhcp
   dhcpv6ServerId: LL 00:de:ad:be:ef:00
