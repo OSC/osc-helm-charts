@@ -1,0 +1,27 @@
+{{- if and .Values.coredhcp.enable .Values.coredhcp.networkPolicy.enable }}
+---
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: coredhcp
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: coredhcp
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+spec:
+  podSelector:
+    matchLabels:
+      app: coredhcp
+      {{- include "openchami.selectorLabels" . | nindent 6 }}
+  ingress:
+  - from:
+    - podSelector: {}
+    ports:
+      - protocol: UDP
+        port: 67
+      - protocol: UDP
+        port: 69
+{{- end }}

@@ -1,0 +1,28 @@
+{{- if .Values.metadataService.networkPolicy.enable }}
+---
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: metadata-service
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: metadata-service
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+spec:
+  podSelector:
+    matchLabels:
+      app: metadata-service
+      {{- include "openchami.selectorLabels" . | nindent 6 }}
+  ingress:
+  - from:
+    - podSelector: {}
+    - namespaceSelector:
+        matchLabels:
+          app.kubernetes.io/name: {{ .Values.global.networkPolicy.ingressNamespace }}
+    ports:
+      - protocol: TCP
+        port: {{ .Values.metadataService.containerPort }}
+{{- end }}

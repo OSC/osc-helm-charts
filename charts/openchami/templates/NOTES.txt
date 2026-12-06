@@ -1,0 +1,32 @@
+OpenCHAMI has been deployed successfully!
+
+ACCESS INFORMATION
+==================
+
+Base URL: https://{{ tpl .Values.ingress.host $ }}
+
+Component Endpoints:
+  - SMD API:          https://{{ tpl .Values.ingress.host $ }}/hsm/v2
+  - Tokensmith:       https://{{ tpl .Values.ingress.host $ }}/tokensmith
+  - Boot Service:     https://{{ tpl .Values.ingress.host $ }}/boot-service
+  - Metadata Service: https://{{ tpl .Values.ingress.host $ }}/metadata-service
+{{- if .Values.coredhcp.enable }}
+  - coredhcp:         {{ .Values.coredhcp.service.loadBalancerIP }}:{{ .Values.coredhcp.service.port | default 67 }} 
+{{- end }}
+
+Note: SMD has a dedicated ingress at https://{{ tpl .Values.ingress.host $ }}/hsm/v2
+
+VERIFICATION
+============
+
+Test SMD readiness:
+  curl -k https://{{ tpl .Values.ingress.host $ }}/hsm/v2/service/ready
+
+Test Tokensmith health:
+  curl -k https://{{ tpl .Values.ingress.host $ }}/tokensmith/health
+
+Test Boot-Service health:
+  curl -k https://{{ tpl .Values.ingress.host $ }}/boot-service/health
+
+Test Metadata-Service health:
+  curl -k https://{{ tpl .Values.ingress.host $ }}/metadata-service/health

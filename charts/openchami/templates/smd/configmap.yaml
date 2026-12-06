@@ -1,0 +1,23 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "openchami.fullname" . }}-smd-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: smd
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+data:
+  SMD_DBHOST: {{ tpl (.Values.smd.dbHost | default (printf "%s.%s.svc.cluster.local" (include "openchami.fullname" .) .Release.Namespace)) $ | quote }}
+  SMD_DBPORT: {{ tpl (.Values.smd.dbPort | default "5432") $ | quote }}
+  SMD_DBNAME: {{ tpl (.Values.smd.dbName | default "hmsds") $ | quote }}
+  SMD_DBOPTS: {{ tpl (.Values.smd.dbOpts | default "sslmode=disable") $ | quote }}
+  SMD_AUTH_BACKEND: {{ tpl .Values.smd.authBackend $ | quote }}
+  SMD_AUTH_AUDIENCES: {{ tpl .Values.smd.authAudiences $ | quote }}
+  {{- if .Values.mtls.enable }}
+  SMD_TLS_CERT: "/etc/openchami-tls/tls.crt"
+  SMD_TLS_KEY: "/etc/openchami-tls/tls.key"
+  {{- end }}

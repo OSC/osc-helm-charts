@@ -1,0 +1,96 @@
+global:
+  oscServiceAccount: nobody
+  imagePullSecret:
+    password: IMAGE-PULL-PASSWORD
+  nodeSelectorRole: test
+  storageClass: standard
+  ingress:
+    host: test.example.com
+    hostAlias: example.com
+  postgresql:
+    auth:
+      postgresPassword: changeme
+      password: changeme
+
+database:
+  postgresql:
+    primary:
+      persistence:
+        size: 50Mi
+      resources:
+        limits:
+          cpu: 500m
+          memory: 512Mi
+        requests:
+          cpu: 200m
+          memory: 256Mi
+    backup:
+      cronjob:
+        schedule: '*/5 * * * *'
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        storage:
+          accessModes:
+          - ReadWriteOnce
+    metrics:
+      resources:
+        limits:
+          cpu: 500m
+          memory: 128Mi
+        requests:
+          cpu: 100m
+          memory: 64Mi
+
+smd:
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 128Mi
+  initContainer:
+    resources:
+      limits:
+        cpu: 1
+        memory: 128Mi
+      requests:
+        cpu: 250m
+        memory: 64Mi
+tokensmith:
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 128Mi
+  persistence:
+    accessMode: ReadWriteOnce
+
+bootService:
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 128Mi
+  persistence:
+    accessMode: ReadWriteOnce
+
+metadataService:
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 128Mi
+  persistence:
+    accessMode: ReadWriteOnce
