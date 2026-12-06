@@ -13,7 +13,7 @@ spec:
   secretName: metadata-service-mtls-tls
   duration: {{ .Values.mtls.certDuration }}
   renewBefore: {{ .Values.mtls.certRenewBefore }}
-  commonName: metadata-service.{{ .Release.Namespace }}.svc.cluster.local
+  commonName: metadata-service
   dnsNames:
     - metadata-service
     - metadata-service.{{ .Release.Namespace }}
