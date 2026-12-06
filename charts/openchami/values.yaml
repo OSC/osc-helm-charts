@@ -427,8 +427,7 @@ tokensmith:
   # @section -- tokensmith
   # @default -- /etc/tokensmith/config.json
   config: "{{ .Values.tokensmith.configDir }}/config.json"
-  # -- TokenSmith data directory
-  # @section -- tokensmith
+  # @ignored
   dataDir: "/tokensmith/data"
   # -- TokenSmith OIDC provider URL
   # @section -- tokensmith
@@ -587,8 +586,7 @@ bootService:
   # -- Metrics port
   # @section -- boot-service
   metricsPort: 9090
-  # -- Data directory
-  # @section -- boot-service
+  # @ignored
   dataDir: "/app/data"
   # -- Storage type (file or database)
   # @section -- boot-service
@@ -785,9 +783,8 @@ metadataService:
   # -- Metrics port
   # @section -- metadata-service
   metricsPort: 9090
-  # -- Data directory
-  # @section -- metadata-service
-  dataDir: "/data"
+  # @ignored
+  dataDir: "/app/data"
   # -- Enable SMD sync
   # @section -- metadata-service
   smdSyncEnabled: true
@@ -799,7 +796,7 @@ metadataService:
   wireguardServer: ""
   # -- WireGuard state file path
   # @section -- metadata-service
-  wireguardStateFile: "/data/wireguard/state.yaml"
+  wireguardStateFile: "/app/data/wireguard/state.yaml"
   # -- Restrict access to WireGuard network only
   # @section -- metadata-service
   wireguardOnly: false
