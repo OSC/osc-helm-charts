@@ -10,8 +10,8 @@ metadata:
     {{- tpl (toYaml .) $ | nindent 4 }}
     {{- end }}
 data:
-  SMD_URL: {{ if .Values.mtls.enable }}https{{ else }}http{{ end }}://smd:{{ .Values.smd.service.port }}
-  HSM_URL: {{ if .Values.mtls.enable }}https{{ else }}http{{ end }}://smd:{{ .Values.smd.service.port }}
+  SMD_URL: {{ include "openchami.smd.url" . }}
+  HSM_URL: {{ include "openchami.smd.url" . }}
   TOKENSMITH_JWKS_URL: {{ tpl .Values.tokensmith.issuer $ }}/.well-known/jwks.json
   TOKENSMITH_URL: {{ tpl .Values.tokensmith.issuer $ | quote }}
   TOKENSMITH_RFC8693_BOOTSTRAP_STORE: {{ printf "%s/bootstrap" ( tpl .Values.tokensmith.dataDir $) | quote }}
