@@ -89,8 +89,8 @@ data:
         # OPTIONAL: If the administrator cares about which IP addresses are
         # assigned to which MAC addresses (e.g. the hosts file matches names to BMC
         # IPs), CoreDHCP provides the file plugin for this purpose.
-        - lease_time: 10m
-        - file: /etc/coredhcp/hostsfile
+        # - lease_time: 10m
+        # - file: /etc/coredhcp/hostsfile
 
         # OPTIONAL: bootloop plugin for catch-all unknown devices
         - bootloop: |
