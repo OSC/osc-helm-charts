@@ -33,7 +33,7 @@ database:
             memory: 512Mi
           requests:
             cpu: 100m
-            memory: 128Mi
+            memory: 64Mi
         storage:
           accessModes:
           - ReadWriteOnce
@@ -52,15 +52,15 @@ smd:
       cpu: 1
       memory: 512Mi
     requests:
-      cpu: 250m
-      memory: 128Mi
+      cpu: 100m
+      memory: 64Mi
   initContainer:
     resources:
       limits:
         cpu: 1
-        memory: 128Mi
+        memory: 512Mi
       requests:
-        cpu: 250m
+        cpu: 100m
         memory: 64Mi
 tokensmith:
   resources:
@@ -68,8 +68,8 @@ tokensmith:
       cpu: 1
       memory: 512Mi
     requests:
-      cpu: 250m
-      memory: 128Mi
+      cpu: 100m
+      memory: 64Mi
   persistence:
     accessMode: ReadWriteOnce
 
@@ -79,8 +79,8 @@ bootService:
       cpu: 1
       memory: 512Mi
     requests:
-      cpu: 250m
-      memory: 128Mi
+      cpu: 100m
+      memory: 64Mi
   persistence:
     accessMode: ReadWriteOnce
 
@@ -90,7 +90,19 @@ metadataService:
       cpu: 1
       memory: 512Mi
     requests:
-      cpu: 250m
-      memory: 128Mi
+      cpu: 100m
+      memory: 64Mi
   persistence:
     accessMode: ReadWriteOnce
+
+backup:
+  schedule: "*/5 * * * *"
+  persistence:
+    accessMode: ReadWriteOnce
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 64Mi

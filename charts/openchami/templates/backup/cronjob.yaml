@@ -1,0 +1,142 @@
+---
+{{- if .Values.backup.enable }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "openchami.fullname" . }}-backup
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: backup
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+spec:
+  schedule: "{{ .Values.backup.schedule }}"
+  concurrencyPolicy: {{ .Values.backup.concurrencyPolicy }}
+  successfulJobsHistoryLimit: {{ .Values.backup.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.backup.failedJobsHistoryLimit }}
+  jobTemplate:
+    metadata:
+      labels:
+        app: backup
+        {{- include "openchami.selectorLabels" . | nindent 8 }}
+        {{- with .Values.commonLabels }}
+        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- end }}
+    spec:
+      template:
+        metadata:
+          labels:
+            app: backup
+            {{- include "openchami.selectorLabels" . | nindent 12 }}
+            {{- with .Values.commonLabels }}
+            {{- tpl (toYaml .) $ | nindent 12 }}
+            {{- end }}
+        spec:
+          restartPolicy: OnFailure
+          {{- with .Values.backup.imagePullSecrets }}
+          imagePullSecrets:
+            {{- tpl (toYaml .) $ | nindent 12 }}
+          {{- end }}
+          {{- with .Values.backup.podSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          containers:
+          - name: backup
+            image: {{ tpl .Values.backup.image.repository $ }}:{{ .Values.backup.image.tag }}
+            imagePullPolicy: {{ .Values.backup.image.pullPolicy }}
+            command:
+            - /bin/sh
+            - -c
+            - |
+              set -e
+              TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+              BACKUP_DIR="/backup/data"
+              mkdir -p "${BACKUP_DIR}"
+              
+              {{- if .Values.bootService.persistence.enable }}
+              echo "Backing up boot-service data..."
+              BACKUP_FILE="${BACKUP_DIR}/backup-boot-service-${TIMESTAMP}.tar.gz"
+              tar -czf "${BACKUP_FILE}" -C /source-boot-service .
+              tar -tzf "${BACKUP_FILE}" > /dev/null
+              echo "Created and verified ${BACKUP_FILE}"
+              {{- end }}
+              
+              {{- if .Values.metadataService.persistence.enable }}
+              echo "Backing up metadata-service data..."
+              BACKUP_FILE="${BACKUP_DIR}/backup-metadata-service-${TIMESTAMP}.tar.gz"
+              tar -czf "${BACKUP_FILE}" -C /source-metadata-service .
+              tar -tzf "${BACKUP_FILE}" > /dev/null
+              echo "Created and verified ${BACKUP_FILE}"
+              {{- end }}
+              
+              {{- if .Values.tokensmith.persistence.enable }}
+              echo "Backing up tokensmith data..."
+              BACKUP_FILE="${BACKUP_DIR}/backup-tokensmith-${TIMESTAMP}.tar.gz"
+              tar -czf "${BACKUP_FILE}" -C /source-tokensmith .
+              tar -tzf "${BACKUP_FILE}" > /dev/null
+              echo "Created and verified ${BACKUP_FILE}"
+              {{- end }}
+              
+              echo "Pruning backups older than {{ .Values.backup.retentionDays }} days..."
+              find /backup/data -name "backup-*.tar.gz" -type f -mtime +{{ .Values.backup.retentionDays }} -delete
+              
+              echo "Backup complete."
+            volumeMounts:
+            {{- if .Values.bootService.persistence.enable }}
+            - name: source-boot-service
+              mountPath: /source-boot-service
+              readOnly: true
+            {{- end }}
+            {{- if .Values.metadataService.persistence.enable }}
+            - name: source-metadata-service
+              mountPath: /source-metadata-service
+              readOnly: true
+            {{- end }}
+            {{- if .Values.tokensmith.persistence.enable }}
+            - name: source-tokensmith
+              mountPath: /source-tokensmith
+              readOnly: true
+            {{- end }}
+            - name: backup-storage
+              mountPath: /backup
+            resources:
+              {{- toYaml .Values.backup.resources | nindent 14 }}
+            {{- with .Values.backup.securityContext }}
+            securityContext:
+              {{- toYaml . | nindent 14 }}
+            {{- end }}
+          volumes:
+          {{- if .Values.bootService.persistence.enable }}
+          - name: source-boot-service
+            persistentVolumeClaim:
+              claimName: {{ include "openchami.fullname" . }}-boot-service
+          {{- end }}
+          {{- if .Values.metadataService.persistence.enable }}
+          - name: source-metadata-service
+            persistentVolumeClaim:
+              claimName: {{ include "openchami.fullname" . }}-metadata-service
+          {{- end }}
+          {{- if .Values.tokensmith.persistence.enable }}
+          - name: source-tokensmith
+            persistentVolumeClaim:
+              claimName: {{ include "openchami.fullname" . }}-tokensmith
+          {{- end }}
+          - name: backup-storage
+            persistentVolumeClaim:
+              claimName: {{ include "openchami.fullname" . }}-backup
+          {{- with .Values.backup.nodeSelector }}
+          nodeSelector:
+            {{- tpl (toYaml .) $ | nindent 12 }}
+          {{- end }}
+          {{- with .Values.backup.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.backup.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+{{- end }}

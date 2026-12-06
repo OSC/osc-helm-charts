@@ -937,31 +937,6 @@ metadataService:
     # @section -- metadata-service
     size: 1Gi
 
-# mTLS configuration
-# @section -- mTLS
-mtls:
-  # -- Enable mTLS for services
-  # @section -- mTLS
-  enable: false
-  # -- CA certificate duration
-  # @section -- mTLS
-  caDuration: 87600h
-  # -- CA renew before duration
-  # @section -- mTLS
-  caRenewBefore: 8760h
-  # -- CA private key algorithm
-  # @section -- mTLS
-  caPrivateKeyAlgorithm: ECDSA
-  # -- CA private key size
-  # @section -- mTLS
-  caPrivateKeySize: 256
-  # -- Workload certificate duration
-  # @section -- mTLS
-  certDuration: 2160h
-  # -- Workload cert renew before duration
-  # @section -- mTLS
-  certRenewBefore: 360h
-
 # coredhcp configuration
 coredhcp:
   # -- Enable coredhcp
@@ -1107,6 +1082,128 @@ coredhcp:
     # -- Enable the coredhcp network policy
     # @section -- coredhcp
     enable: true
+
+# mTLS configuration
+# @section -- mTLS
+mtls:
+  # -- Enable mTLS for services
+  # @section -- mTLS
+  enable: false
+  # -- CA certificate duration
+  # @section -- mTLS
+  caDuration: 87600h
+  # -- CA renew before duration
+  # @section -- mTLS
+  caRenewBefore: 8760h
+  # -- CA private key algorithm
+  # @section -- mTLS
+  caPrivateKeyAlgorithm: ECDSA
+  # -- CA private key size
+  # @section -- mTLS
+  caPrivateKeySize: 256
+  # -- Workload certificate duration
+  # @section -- mTLS
+  certDuration: 2160h
+  # -- Workload cert renew before duration
+  # @section -- mTLS
+  certRenewBefore: 360h
+
+# Backup configuration
+backup:
+  # -- Enable backup CronJob
+  # @section -- backup
+  enable: true
+  # -- Backup schedule (cron format)
+  # @section -- backup
+  # @default -- Every 6 hours
+  schedule: "0 */6 * * *"
+  # -- Concurrency policy for backup jobs
+  # @section -- backup
+  concurrencyPolicy: Forbid
+  # -- Limit for successful backup job history
+  # @section -- backup
+  successfulJobsHistoryLimit: 3
+  # -- Limit for failed backup job history
+  # @section -- backup
+  failedJobsHistoryLimit: 1
+  # -- Backup image
+  # @section -- backup
+  # @default -- busybox:1.38.0
+  image:
+    # -- Backup image
+    # @section -- backup
+    # @default -- Site specific
+    repository: '{{ .Values.global.imageRegistry }}/kubernetes/busybox'
+    # -- Backup image tag
+    # @section -- backup
+    tag: "1.38.0"
+    # -- Backup image pull policy
+    # @section -- backup
+    pullPolicy: IfNotPresent
+  # -- Image pull secrets for backup image
+  # @default -- Site specific
+  # @section -- backup
+  imagePullSecrets:
+    - name: '{{ .Values.global.imagePullSecret.name }}'
+  # -- Retention period for backups (number of copies to keep)
+  # @section -- backup
+  # @default -- 14 copies
+  retentionDays: 14
+  # -- Backup persistence configuration
+  # @section -- backup
+  persistence:
+    # -- Enable backup persistence
+    # @section -- backup
+    enable: true
+    # -- Storage class for backup PVC
+    # @section -- backup
+    # @default -- Site specific
+    storageClass: '{{ .Values.global.storageClass }}'
+    # -- Access mode for backup PVC
+    # @section -- backup
+    accessMode: ReadWriteMany
+    # -- Storage size for backup PVC
+    # @section -- backup
+    size: 10Gi
+  # -- Resource requirements for the backup container
+  # @section -- backup
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 64Mi
+  # -- Pod security context for backups
+  # @default -- Non-root setup
+  # @section -- backup
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    fsGroup: 65534
+  # -- Security context for backup container
+  # @default -- Non-root setup
+  # @section -- backup
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault
+    privileged: false
+  # -- Node selector for backup pod assignment
+  # @section -- backup
+  # @default -- Site specific values
+  nodeSelector:
+    '{{ include "osc.common.nodeSelectorRoleKey" . }}': ''
+  # -- Affinity rules for backup pod scheduling
+  # @section -- backup
+  affinity: {}
+  # -- Tolerations for backup pod scheduling
+  # @section -- backup
+  tolerations: {}
 
 # @ignored
 initPodWait:
