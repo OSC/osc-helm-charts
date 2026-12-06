@@ -53,7 +53,7 @@ global:
   # -- Global image registry
   # @section -- Common/Global
   # @default -- Site specific
-  imageRegistry: docker-registry.osc.edu
+  imageRegistry: docker-registry.osc.edu/kubernetes
   # -- Global image pull secret names
   # @section -- Common/Global
   # @default -- Site specific
@@ -146,9 +146,8 @@ smd:
     # @section -- smd
     registry: ghcr.io
     # -- Image repository (relative to registry)
-    # @default -- Site specific
     # @section -- smd
-    repository: kubernetes/openchami/smd
+    repository: openchami/smd
     # Use custom image until merged and released
     # https://github.com/OpenCHAMI/smd/pull/145
     #   make binaries
@@ -320,8 +319,7 @@ tokensmith:
     registry: ghcr.io
     # -- Image repository (relative to registry)
     # @section -- tokensmith
-    # @default -- Site specific
-    repository: kubernetes/openchami/tokensmith
+    repository: openchami/tokensmith
     # Use forked image until merged and released:
     # https://github.com/OpenCHAMI/tokensmith/pull/95
     # GOOS=linux GOARCH=amd64 make build
@@ -544,8 +542,7 @@ bootService:
     registry: ghcr.io
     # -- Image repository (relative to registry)
     # @section -- boot-service
-    # @default -- Site specific
-    repository: kubernetes/openchami/boot-service
+    repository: openchami/boot-service
     # Use custom image until released:
     # https://github.com/OpenCHAMI/boot-service/pull/97
     # https://github.com/OpenCHAMI/boot-service/pull/98
@@ -743,8 +740,7 @@ metadataService:
     registry: ghcr.io
     # -- Image repository (relative to registry)
     # @section -- metadata-service
-    # @default -- Site specific
-    repository: kubernetes/openchami/metadata-service
+    repository: openchami/metadata-service
     # Use custom image until released:
     # https://github.com/OpenCHAMI/metadata-service/pull/81
     # https://github.com/OpenCHAMI/metadata-service/pull/83
@@ -948,8 +944,7 @@ coredhcp:
     registry: ghcr.io
     # -- Image repository (relative to registry)
     # @section -- coredhcp
-    # @default -- Site specific
-    repository: kubernetes/openchami/coresmd
+    repository: openchami/coresmd
     # -- Image tag
     # @section -- coredhcp
     tag: "v0.7.2"
@@ -1125,10 +1120,12 @@ backup:
   # @section -- backup
   # @default -- busybox:1.38.0
   image:
-    # -- Backup image
+    # -- backup image registry
     # @section -- backup
-    # @default -- Site specific
-    repository: '{{ .Values.global.imageRegistry }}/kubernetes/busybox'
+    registry: docker.io
+    # -- backup image repository
+    # @section -- backup
+    repository: 'busybox'
     # -- Backup image tag
     # @section -- backup
     tag: "1.38.0"
@@ -1200,11 +1197,13 @@ backup:
 
 initPodWait:
   image:
-    # -- Init image
+    # -- init image registry
     # @section -- init
-    # @default -- Site specific
-    repository: '{{ .Values.global.imagePullSecret.registry }}/kubernetes/portainer/kubectl-shell'
-    # -- Init image tag
+    registry: docker.io
+    # -- init image repository
+    # @section -- init
+    repository: 'portainer/kubectl-shell'
+    # -- unit image tag
     # @section -- init
     tag: "2.39.0"
     # -- Init image pull policy

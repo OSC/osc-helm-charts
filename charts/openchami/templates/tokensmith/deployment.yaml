@@ -50,7 +50,7 @@ spec:
       {{- end }}
       containers:
         - name: tokensmith
-          image: {{ include "openchami.tokensmith.image" . }}
+          image: {{ include "openchami.image" (dict "image" .Values.tokensmith.image "context" $) }}
           imagePullPolicy: {{ .Values.tokensmith.image.pullPolicy }}
           {{- with .Values.tokensmith.securityContext }}
           securityContext:

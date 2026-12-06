@@ -46,7 +46,7 @@ spec:
           {{- end }}
           containers:
           - name: backup
-            image: {{ tpl .Values.backup.image.repository $ }}:{{ .Values.backup.image.tag }}
+            image: {{ include "openchami.image" (dict "image" .Values.backup.image "context" $) }}
             imagePullPolicy: {{ .Values.backup.image.pullPolicy }}
             command:
             - /bin/sh

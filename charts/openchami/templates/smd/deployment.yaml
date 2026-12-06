@@ -45,7 +45,7 @@ spec:
       {{- end }}
       initContainers:
         - name: pod-wait
-          image: {{ tpl .Values.initPodWait.image.repository $ }}:{{ .Values.initPodWait.image.tag }}
+          image: {{ include "openchami.image" (dict "image" .Values.initPodWait.image "context" $) }}
           imagePullPolicy: {{ .Values.initPodWait.image.pullPolicy }}
           command:
             - /bin/bash
@@ -62,7 +62,7 @@ spec:
           resources:
             {{- toYaml .Values.initPodWait.resources | nindent 12 }}
         - name: smd-init
-          image: {{ include "openchami.smd.image" . }}
+          image: {{ include "openchami.image" (dict "image" .Values.smd.image "context" $) }}
           imagePullPolicy: {{ .Values.smd.image.pullPolicy }}
           command: ["/smd-init"]
           envFrom:
@@ -80,7 +80,7 @@ spec:
             {{- toYaml .Values.smd.initContainer.resources | nindent 12 }}
       containers:
         - name: smd
-          image: {{ include "openchami.smd.image" . }}
+          image: {{ include "openchami.image" (dict "image" .Values.smd.image "context" $) }}
           imagePullPolicy: {{ .Values.smd.image.pullPolicy }}
           {{- with .Values.smd.securityContext }}
           securityContext:

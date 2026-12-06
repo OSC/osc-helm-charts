@@ -40,7 +40,7 @@ spec:
       {{- end }}
       initContainers:
         - name: pod-wait
-          image: {{ tpl .Values.initPodWait.image.repository $ }}:{{ .Values.initPodWait.image.tag }}
+          image: {{ include "openchami.image" (dict "image" .Values.initPodWait.image "context" $) }}
           imagePullPolicy: {{ .Values.initPodWait.image.pullPolicy }}
           command:
             - /bin/bash
@@ -58,7 +58,7 @@ spec:
             {{- toYaml .Values.initPodWait.resources | nindent 12 }}
       containers:
         - name: coredhcp
-          image: {{ include "openchami.coredhcp.image" . }}
+          image: {{ include "openchami.image" (dict "image" .Values.coredhcp.image "context" $) }}
           imagePullPolicy: {{ .Values.coredhcp.image.pullPolicy }}
           {{- with .Values.coredhcp.securityContext }}
           securityContext:

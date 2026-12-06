@@ -41,7 +41,7 @@ spec:
       {{- end }}
       initContainers:
         - name: pod-wait
-          image: {{ tpl .Values.initPodWait.image.repository $ }}:{{ .Values.initPodWait.image.tag }}
+          image: {{ include "openchami.image" (dict "image" .Values.initPodWait.image "context" $) }}
           imagePullPolicy: {{ .Values.initPodWait.image.pullPolicy }}
           command:
             - /bin/bash
@@ -58,7 +58,7 @@ spec:
           resources:
             {{- toYaml .Values.initPodWait.resources | nindent 12 }}
         - name: tokensmith-bootstrap
-          image: {{ include "openchami.tokensmith.image" . }}
+          image: {{ include "openchami.image" (dict "image" .Values.tokensmith.image "context" $) }}
           imagePullPolicy: {{ .Values.bootService.image.pullPolicy }}
           command:
             - /bin/sh
@@ -88,7 +88,7 @@ spec:
             {{- end }}
       containers:
         - name: boot-service
-          image: {{ include "openchami.bootService.image" . }}
+          image: {{ include "openchami.image" (dict "image" .Values.bootService.image "context" $) }}
           imagePullPolicy: {{ .Values.bootService.image.pullPolicy }}
           command:
             - /bin/sh

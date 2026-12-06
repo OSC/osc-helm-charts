@@ -14,7 +14,7 @@ A Helm chart for OpenCHAMI
 
 | Repository | Name | Version |
 |------------|------|---------|
-| oci://ghcr.io/osc/charts | database | 0.21.3 |
+| oci://ghcr.io/osc/charts | database | 0.22.0 |
 | oci://ghcr.io/osc/charts | osc-common | 0.20.0 |
 
 ## Usage
@@ -123,7 +123,7 @@ Each service also supports a service-specific image pull secret at `<service>.im
 | smd.authAudiences | string | `"smd"` | auth audiences |
 | smd.replicaCount | int | `1` | Number of replicas |
 | smd.image.registry | string | `"ghcr.io"` | Image registry |
-| smd.image.repository | string | Site specific | Image repository (relative to registry) |
+| smd.image.repository | string | `"openchami/smd"` | Image repository (relative to registry) |
 | smd.image.tag | string | `"v2.20.5-osc-r0"` | Image tag |
 | smd.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | smd.imagePullSecrets | list | `[]` | Image pull secrets for SMD, can also set in global.imagePullSecrets |
@@ -167,7 +167,7 @@ Each service also supports a service-specific image pull secret at `<service>.im
 |-----|------|---------|-------------|
 | tokensmith.replicaCount | int | `1` | Number of replicas |
 | tokensmith.image.registry | string | `"ghcr.io"` | Image registry |
-| tokensmith.image.repository | string | Site specific | Image repository (relative to registry) |
+| tokensmith.image.repository | string | `"openchami/tokensmith"` | Image repository (relative to registry) |
 | tokensmith.image.tag | string | `"v0.4.2-osc-r1"` | Image tag |
 | tokensmith.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | tokensmith.imagePullSecrets | list | `[]` | Image pull secrets for tokensmith, can also set in global.imagePullSecrets |
@@ -217,7 +217,7 @@ Each service also supports a service-specific image pull secret at `<service>.im
 |-----|------|---------|-------------|
 | bootService.replicaCount | int | `1` | Number of replicas |
 | bootService.image.registry | string | `"ghcr.io"` | Image registry |
-| bootService.image.repository | string | Site specific | Image repository (relative to registry) |
+| bootService.image.repository | string | `"openchami/boot-service"` | Image repository (relative to registry) |
 | bootService.image.tag | string | `"v0.3.3-osc-r1"` | Image tag |
 | bootService.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | bootService.imagePullSecrets | list | `[]` | Image pull secrets for boot-service, can also set in global.imagePullSecrets |
@@ -266,7 +266,7 @@ Each service also supports a service-specific image pull secret at `<service>.im
 |-----|------|---------|-------------|
 | metadataService.replicaCount | int | `1` | Number of replicas |
 | metadataService.image.registry | string | `"ghcr.io"` | Image registry |
-| metadataService.image.repository | string | Site specific | Image repository (relative to registry) |
+| metadataService.image.repository | string | `"openchami/metadata-service"` | Image repository (relative to registry) |
 | metadataService.image.tag | string | `"v0.2.2-osc-r2"` | Image tag |
 | metadataService.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | metadataService.imagePullSecrets | list | `[]` | Image pull secrets for metadata-service, can also set in global.imagePullSecrets |
@@ -316,7 +316,7 @@ Each service also supports a service-specific image pull secret at `<service>.im
 | coredhcp.enable | bool | `false` | Enable coredhcp |
 | coredhcp.replicaCount | int | `1` | Number of replicas |
 | coredhcp.image.registry | string | `"ghcr.io"` | Image registry |
-| coredhcp.image.repository | string | Site specific | Image repository (relative to registry) |
+| coredhcp.image.repository | string | `"openchami/coresmd"` | Image repository (relative to registry) |
 | coredhcp.image.tag | string | `"v0.7.2"` | Image tag |
 | coredhcp.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | coredhcp.imagePullSecrets | list | `[]` | Image pull secrets for coredhcp, can also set in global.imagePullSecrets |
@@ -371,7 +371,8 @@ Each service also supports a service-specific image pull secret at `<service>.im
 | backup.successfulJobsHistoryLimit | int | `3` | Limit for successful backup job history |
 | backup.failedJobsHistoryLimit | int | `1` | Limit for failed backup job history |
 | backup.image | object | busybox:1.38.0 | Backup image |
-| backup.image.repository | string | Site specific | Backup image |
+| backup.image.registry | string | `"docker.io"` | backup image registry |
+| backup.image.repository | string | `"busybox"` | backup image repository |
 | backup.image.tag | string | `"1.38.0"` | Backup image tag |
 | backup.image.pullPolicy | string | `"IfNotPresent"` | Backup image pull policy |
 | backup.imagePullSecrets | list | `[]` | Image pull secrets for backup image, can also set in global.imagePullSecrets |
@@ -392,8 +393,9 @@ Each service also supports a service-specific image pull secret at `<service>.im
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| initPodWait.image.repository | string | Site specific | Init image |
-| initPodWait.image.tag | string | `"2.39.0"` | Init image tag |
+| initPodWait.image.registry | string | `"docker.io"` | init image registry |
+| initPodWait.image.repository | string | `"portainer/kubectl-shell"` | init image repository |
+| initPodWait.image.tag | string | `"2.39.0"` | unit image tag |
 | initPodWait.image.pullPolicy | string | `"IfNotPresent"` | Init image pull policy |
 | initPodWait.imagePullSecrets | list | `[]` | Image pull secrets for init images, can also set in global.imagePullSecrets |
 

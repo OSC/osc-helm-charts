@@ -86,52 +86,17 @@ Expects imagePullSecrets to be an array of strings (secret names).
 {{- end -}}
 
 {{/*
-Create the SMD image name
+Create the image name from image configuration.
+Usage: {{ include "openchami.image" (dict "image" .Values.smd.image "context" $) }}
+Expects: .image.registry, .image.repository, .image.tag
+Uses context.Values.global.imageRegistry first, then falls back to image.registry.
 */}}
-{{- define "openchami.smd.image" -}}
-{{- $registry := .Values.global.imageRegistry | default .Values.smd.image.registry -}}
-{{- $image := .Values.smd.image.repository | default "openchami/smd" -}}
-{{- $tag := .Values.smd.image.tag -}}
-{{- printf "%s/%s:%s" $registry $image $tag -}}
-{{- end -}}
-
-{{/*
-Create the tokensmith image name
-*/}}
-{{- define "openchami.tokensmith.image" -}}
-{{- $registry := .Values.global.imageRegistry | default .Values.tokensmith.image.registry -}}
-{{- $image := .Values.tokensmith.image.repository | default "openchami/tokensmith" -}}
-{{- $tag := .Values.tokensmith.image.tag -}}
-{{- printf "%s/%s:%s" $registry $image $tag -}}
-{{- end -}}
-
-{{/*
-Create the boot-service image name
-*/}}
-{{- define "openchami.bootService.image" -}}
-{{- $registry := .Values.global.imageRegistry | default .Values.bootService.image.registry -}}
-{{- $image := .Values.bootService.image.repository | default "openchami/boot-service" -}}
-{{- $tag := .Values.bootService.image.tag -}}
-{{- printf "%s/%s:%s" $registry $image $tag -}}
-{{- end -}}
-
-{{/*
-Create the metadata-service image name
-*/}}
-{{- define "openchami.metadataService.image" -}}
-{{- $registry := .Values.global.imageRegistry | default .Values.metadataService.image.registry -}}
-{{- $image := .Values.metadataService.image.repository | default "openchami/metadata-service" -}}
-{{- $tag := .Values.metadataService.image.tag -}}
-{{- printf "%s/%s:%s" $registry $image $tag -}}
-{{- end -}}
-
-{{/*
-Create the coresmd-coredhcp image name
-*/}}
-{{- define "openchami.coredhcp.image" -}}
-{{- $registry := .Values.global.imageRegistry | default .Values.coredhcp.image.registry -}}
-{{- $image := .Values.coredhcp.image.repository | default "openchami/coresmd" -}}
-{{- $tag := .Values.coredhcp.image.tag -}}
-{{- printf "%s/%s:%s" $registry $image $tag -}}
+{{- define "openchami.image" -}}
+{{- $image := .image -}}
+{{- $context := .context -}}
+{{- $registry := $context.Values.global.imageRegistry | default $image.registry -}}
+{{- $repository := $image.repository -}}
+{{- $tag := $image.tag -}}
+{{- printf "%s/%s:%s" $registry $repository $tag -}}
 {{- end -}}
 

@@ -41,7 +41,7 @@ spec:
       {{- end }}
       initContainers:
         - name: pod-wait
-          image: {{ tpl .Values.initPodWait.image.repository $ }}:{{ .Values.initPodWait.image.tag }}
+          image: {{ include "openchami.image" (dict "image" .Values.initPodWait.image "context" $) }}
           imagePullPolicy: {{ .Values.initPodWait.image.pullPolicy }}
           command:
             - /bin/bash
@@ -60,7 +60,7 @@ spec:
         # TODO: bootstrap token still needed with mTLS
         # Docs likely need update to clarify they are not mutually exclusive
         - name: tokensmith-bootstrap
-          image: {{ include "openchami.tokensmith.image" . }}
+          image: {{ include "openchami.image" (dict "image" .Values.tokensmith.image "context" $) }}
           imagePullPolicy: {{ .Values.metadataService.image.pullPolicy }}
           command:
             - /bin/sh
@@ -90,7 +90,7 @@ spec:
             {{- end }}
       containers:
         - name: metadata-service
-          image: {{ include "openchami.metadataService.image" . }}
+          image: {{ include "openchami.image" (dict "image" .Values.metadataService.image "context" $) }}
           imagePullPolicy: {{ .Values.metadataService.image.pullPolicy }}
           {{- if not .Values.mtls.enable }}
           command:
