@@ -13,7 +13,7 @@ spec:
   secretName: smd-mtls-tls
   duration: {{ .Values.mtls.certDuration }}
   renewBefore: {{ .Values.mtls.certRenewBefore }}
-  commonName: smd.{{ .Release.Namespace }}.svc.cluster.local
+  commonName: smd
   dnsNames:
     - smd
     - smd.{{ .Release.Namespace }}

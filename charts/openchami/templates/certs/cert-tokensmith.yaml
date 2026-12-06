@@ -13,7 +13,7 @@ spec:
   secretName: tokensmith-mtls-tls
   duration: {{ .Values.mtls.certDuration }}
   renewBefore: {{ .Values.mtls.certRenewBefore }}
-  commonName: tokensmith.{{ .Release.Namespace }}.svc.cluster.local
+  commonName: tokensmith
   dnsNames:
     - tokensmith
     - tokensmith.{{ .Release.Namespace }}
