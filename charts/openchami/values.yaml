@@ -54,6 +54,11 @@ global:
   # @section -- Common/Global
   # @default -- Site specific
   imageRegistry: docker-registry.osc.edu
+  # -- Global image pull secret names
+  # @section -- Common/Global
+  # @default -- Site specific
+  imagePullSecrets:
+    - '{{ .Values.global.imagePullSecret.name }}'
   postgresql:
     auth:
       # -- postgres password
@@ -154,11 +159,9 @@ smd:
     # -- Image pull policy
     # @section -- smd
     pullPolicy: IfNotPresent
-  # -- Image pull secrets for SMD
-  # @default -- Site specific
+  # -- Image pull secrets for SMD, can also set in global.imagePullSecrets
   # @section -- smd
-  imagePullSecrets:
-    - name: '{{ .Values.global.imagePullSecret.name }}'
+  imagePullSecrets: []
   # -- smd deployment annotations
   # @section -- smd
   deploymentAnnotations: {}
@@ -329,11 +332,9 @@ tokensmith:
     # -- Image pull policy
     # @section -- tokensmith
     pullPolicy: IfNotPresent
-  # -- Image pull secrets for tokensmith
+  # -- Image pull secrets for tokensmith, can also set in global.imagePullSecrets
   # @section -- tokensmith
-  # @default -- Site specific
-  imagePullSecrets:
-    - name: '{{ .Values.global.imagePullSecret.name }}'
+  imagePullSecrets: []
   # -- Tokensmith deployment labels
   # @section -- tokensmith
   # @default -- Site specific
@@ -558,11 +559,9 @@ bootService:
     # -- Image pull policy
     # @section -- boot-service
     pullPolicy: IfNotPresent
-  # -- Image pull secrets for boot-service
+  # -- Image pull secrets for boot-service, can also set in global.imagePullSecrets
   # @section -- boot-service
-  # @default -- Site specific
-  imagePullSecrets:
-    - name: '{{ .Values.global.imagePullSecret.name }}'
+  imagePullSecrets: []
   # -- Container port
   # @section -- boot-service
   containerPort: 8080
@@ -762,11 +761,9 @@ metadataService:
     # -- Image pull policy
     # @section -- metadata-service
     pullPolicy: IfNotPresent
-  # -- Image pull secrets for metadata-service
+  # -- Image pull secrets for metadata-service, can also set in global.imagePullSecrets
   # @section -- metadata-service
-  # @default -- Site specific
-  imagePullSecrets:
-    - name: '{{ .Values.global.imagePullSecret.name }}'
+  imagePullSecrets: []
   # -- Container port
   # @section -- metadata-service
   containerPort: 8080
@@ -959,11 +956,9 @@ coredhcp:
     # -- Image pull policy
     # @section -- coredhcp
     pullPolicy: IfNotPresent
-  # -- Image pull secrets for coredhcp
+  # -- Image pull secrets for coredhcp, can also set in global.imagePullSecrets
   # @section -- coredhcp
-  # @default -- Site specific
-  imagePullSecrets:
-    - name: '{{ .Values.global.imagePullSecret.name }}'
+  imagePullSecrets: []
   # DHCPv4 configuration
   # -- DHCP server ID
   # @section -- coredhcp
@@ -1140,11 +1135,9 @@ backup:
     # -- Backup image pull policy
     # @section -- backup
     pullPolicy: IfNotPresent
-  # -- Image pull secrets for backup image
-  # @default -- Site specific
+  # -- Image pull secrets for backup image, can also set in global.imagePullSecrets
   # @section -- backup
-  imagePullSecrets:
-    - name: '{{ .Values.global.imagePullSecret.name }}'
+  imagePullSecrets: []
   # -- Retention period for backups (number of copies to keep)
   # @section -- backup
   # @default -- 14 copies
@@ -1205,12 +1198,22 @@ backup:
   # @section -- backup
   tolerations: {}
 
-# @ignored
 initPodWait:
   image:
+    # -- Init image
+    # @section -- init
+    # @default -- Site specific
     repository: '{{ .Values.global.imagePullSecret.registry }}/kubernetes/portainer/kubectl-shell'
+    # -- Init image tag
+    # @section -- init
     tag: "2.39.0"
+    # -- Init image pull policy
+    # @section -- init
     pullPolicy: IfNotPresent
+  # -- Image pull secrets for init images, can also set in global.imagePullSecrets
+  # @section -- init
+  imagePullSecrets: []
+  # @ignored
   resources:
     limits:
       cpu: 1
@@ -1218,6 +1221,7 @@ initPodWait:
     requests:
       cpu: 250m
       memory: 64Mi
+  # @ignored
   securityContext:
     allowPrivilegeEscalation: false
     capabilities:

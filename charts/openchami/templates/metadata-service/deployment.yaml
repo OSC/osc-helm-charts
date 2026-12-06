@@ -30,9 +30,10 @@ spec:
         checksum/scripts: {{ pick (include (print $.Template.BasePath "/scripts.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
     spec:
       serviceAccountName: {{ printf "%s-metadata-service" (include "openchami.fullname" .) | quote }}
-      {{- with .Values.metadataService.imagePullSecrets }}
+      {{- $imagePullSecrets := include "openchami.imagePullSecrets" (dict "component" "metadataService" "Context" $) }}
+      {{- if $imagePullSecrets }}
       imagePullSecrets:
-        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- $imagePullSecrets | nindent 8 }}
       {{- end }}
       {{- with .Values.metadataService.podSecurityContext }}
       securityContext:

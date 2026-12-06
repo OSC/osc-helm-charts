@@ -39,9 +39,10 @@ spec:
         checksum/secret: {{ pick (include (print $.Template.BasePath "/tokensmith/secret.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
         {{- end }}
     spec:
-      {{- with .Values.tokensmith.imagePullSecrets }}
+      {{- $imagePullSecrets := include "openchami.imagePullSecrets" (dict "component" "tokensmith" "Context" $) }}
+      {{- if $imagePullSecrets }}
       imagePullSecrets:
-        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- $imagePullSecrets | nindent 8 }}
       {{- end }}
       {{- with .Values.tokensmith.podSecurityContext }}
       securityContext:

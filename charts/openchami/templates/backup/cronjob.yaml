@@ -35,9 +35,10 @@ spec:
             {{- end }}
         spec:
           restartPolicy: OnFailure
-          {{- with .Values.backup.imagePullSecrets }}
+          {{- $imagePullSecrets := include "openchami.imagePullSecrets" (dict "component" "backup" "Context" $) }}
+          {{- if $imagePullSecrets }}
           imagePullSecrets:
-            {{- tpl (toYaml .) $ | nindent 12 }}
+            {{- $imagePullSecrets | nindent 12 }}
           {{- end }}
           {{- with .Values.backup.podSecurityContext }}
           securityContext:

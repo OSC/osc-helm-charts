@@ -66,6 +66,26 @@ Create the name of the service account to use
 {{- end }}
 
 {{/*
+Create image pull secrets list from component-specific or global values.
+Usage: {{ include "openchami.imagePullSecrets" (dict "component" "smd" "Context" $) }}
+Returns properly formatted imagePullSecrets array with "- name: <secret>" format.
+Expects imagePullSecrets to be an array of strings (secret names).
+*/}}
+{{- define "openchami.imagePullSecrets" -}}
+{{- $component := .component -}}
+{{- $context := .Context -}}
+{{- $localSecrets := (index $context.Values $component).imagePullSecrets -}}
+{{- $globalSecrets := $context.Values.global.imagePullSecrets -}}
+{{- $secrets := $localSecrets | default $globalSecrets -}}
+{{- if $secrets -}}
+{{- range $secrets -}}
+{{- $secretName := tpl . $context -}}
+- name: {{ $secretName | quote }}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Create the SMD image name
 */}}
 {{- define "openchami.smd.image" -}}

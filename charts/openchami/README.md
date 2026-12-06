@@ -70,6 +70,18 @@ tokensmith:
     secret.reloader.stakater.com/reload: tokensmith-mtls-tls
 ```
 
+### Define image pull secrets
+
+A global deployment wide image pull secret can be defined:
+
+```
+global:
+  imagePullSecrets:
+    - <secret>
+```
+
+Each service also supports a service-specific image pull secret at `<service>.imagePullSecrets` with the same array of strings format.
+
 ## Values
 
 ### OSC Global
@@ -94,6 +106,7 @@ tokensmith:
 |-----|------|---------|-------------|
 | global.storageClass | string | Site specific | Storage class for persistence |
 | global.imageRegistry | string | Site specific | Global image registry |
+| global.imagePullSecrets | list | Site specific | Global image pull secret names |
 | commonLabels | object | Site specific labels | Common labels to apply to all openchami resources |
 
 ### smd
@@ -113,7 +126,7 @@ tokensmith:
 | smd.image.repository | string | Site specific | Image repository (relative to registry) |
 | smd.image.tag | string | `"v2.20.5-osc-r0"` | Image tag |
 | smd.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
-| smd.imagePullSecrets | list | Site specific | Image pull secrets for SMD |
+| smd.imagePullSecrets | list | `[]` | Image pull secrets for SMD, can also set in global.imagePullSecrets |
 | smd.deploymentAnnotations | object | `{}` | smd deployment annotations |
 | smd.containerPort | int | `27779` | Container port |
 | smd.resources.limits.cpu | int | `4` | smd cpu limit |
@@ -157,7 +170,7 @@ tokensmith:
 | tokensmith.image.repository | string | Site specific | Image repository (relative to registry) |
 | tokensmith.image.tag | string | `"v0.4.2-osc-r1"` | Image tag |
 | tokensmith.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
-| tokensmith.imagePullSecrets | list | Site specific | Image pull secrets for tokensmith |
+| tokensmith.imagePullSecrets | list | `[]` | Image pull secrets for tokensmith, can also set in global.imagePullSecrets |
 | tokensmith.deploymentLabels | object | Site specific | Tokensmith deployment labels |
 | tokensmith.deploymentAnnotations | object | `{}` | Tokensmith deployment annotations |
 | tokensmith.containerPort | int | `8080` | Container port |
@@ -207,7 +220,7 @@ tokensmith:
 | bootService.image.repository | string | Site specific | Image repository (relative to registry) |
 | bootService.image.tag | string | `"v0.3.3-osc-r1"` | Image tag |
 | bootService.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
-| bootService.imagePullSecrets | list | Site specific | Image pull secrets for boot-service |
+| bootService.imagePullSecrets | list | `[]` | Image pull secrets for boot-service, can also set in global.imagePullSecrets |
 | bootService.containerPort | int | `8080` | Container port |
 | bootService.host | string | `"0.0.0.0"` | Host/IP address to bind to |
 | bootService.readTimeout | int | `30` | HTTP request read timeout (seconds) |
@@ -256,7 +269,7 @@ tokensmith:
 | metadataService.image.repository | string | Site specific | Image repository (relative to registry) |
 | metadataService.image.tag | string | `"v0.2.2-osc-r2"` | Image tag |
 | metadataService.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
-| metadataService.imagePullSecrets | list | Site specific | Image pull secrets for metadata-service |
+| metadataService.imagePullSecrets | list | `[]` | Image pull secrets for metadata-service, can also set in global.imagePullSecrets |
 | metadataService.containerPort | int | `8080` | Container port |
 | metadataService.host | string | `"0.0.0.0"` | Host/IP address to bind to |
 | metadataService.readTimeout | int | `15` | HTTP request read timeout (seconds) |
@@ -306,7 +319,7 @@ tokensmith:
 | coredhcp.image.repository | string | Site specific | Image repository (relative to registry) |
 | coredhcp.image.tag | string | `"v0.7.2"` | Image tag |
 | coredhcp.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
-| coredhcp.imagePullSecrets | list | Site specific | Image pull secrets for coredhcp |
+| coredhcp.imagePullSecrets | list | `[]` | Image pull secrets for coredhcp, can also set in global.imagePullSecrets |
 | coredhcp.serverId | string | `"172.16.0.253"` | DHCP server ID |
 | coredhcp.dns | list | `["1.1.1.1","8.8.8.8"]` | DNS servers |
 | coredhcp.router | string | `"172.16.0.254"` | Router/gateway IP |
@@ -361,7 +374,7 @@ tokensmith:
 | backup.image.repository | string | Site specific | Backup image |
 | backup.image.tag | string | `"1.38.0"` | Backup image tag |
 | backup.image.pullPolicy | string | `"IfNotPresent"` | Backup image pull policy |
-| backup.imagePullSecrets | list | Site specific | Image pull secrets for backup image |
+| backup.imagePullSecrets | list | `[]` | Image pull secrets for backup image, can also set in global.imagePullSecrets |
 | backup.retentionDays | int | 14 copies | Retention period for backups (number of copies to keep) |
 | backup.persistence | object | `{"accessMode":"ReadWriteMany","enable":true,"size":"10Gi","storageClass":"{{ .Values.global.storageClass }}"}` | Backup persistence configuration |
 | backup.persistence.enable | bool | `true` | Enable backup persistence |
@@ -374,6 +387,15 @@ tokensmith:
 | backup.nodeSelector | object | Site specific values | Node selector for backup pod assignment |
 | backup.affinity | object | `{}` | Affinity rules for backup pod scheduling |
 | backup.tolerations | object | `{}` | Tolerations for backup pod scheduling |
+
+### init
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| initPodWait.image.repository | string | Site specific | Init image |
+| initPodWait.image.tag | string | `"2.39.0"` | Init image tag |
+| initPodWait.image.pullPolicy | string | `"IfNotPresent"` | Init image pull policy |
+| initPodWait.imagePullSecrets | list | `[]` | Image pull secrets for init images, can also set in global.imagePullSecrets |
 
 ----------------------------------------------
 Autogenerated from chart metadata using [helm-docs v1.14.2](https://github.com/norwoodj/helm-docs/releases/v1.14.2)

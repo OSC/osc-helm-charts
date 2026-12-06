@@ -66,6 +66,18 @@ tokensmith:
     secret.reloader.stakater.com/reload: tokensmith-mtls-tls
 ```
 
+### Define image pull secrets
+
+A global deployment wide image pull secret can be defined:
+
+```
+global:
+  imagePullSecrets:
+    - <secret>
+```
+
+Each service also supports a service-specific image pull secret at `<service>.imagePullSecrets` with the same array of strings format.
+
 {{ template "chart.valuesSection" . }}
 
 {{ template "helm-docs.versionFooter" . }}

@@ -34,9 +34,10 @@ spec:
         checksum/secret: {{ pick (include (print $.Template.BasePath "/smd/secret.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
     spec:
       serviceAccountName: {{ printf "%s-smd" (include "openchami.fullname" .) | quote }}
-      {{- with .Values.smd.imagePullSecrets }}
+      {{- $imagePullSecrets := include "openchami.imagePullSecrets" (dict "component" "smd" "Context" $) }}
+      {{- if $imagePullSecrets }}
       imagePullSecrets:
-        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- $imagePullSecrets | nindent 8 }}
       {{- end }}
       {{- with .Values.smd.podSecurityContext }}
       securityContext:

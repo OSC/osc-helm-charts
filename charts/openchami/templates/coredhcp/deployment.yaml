@@ -29,9 +29,10 @@ spec:
         checksum/configmap: {{ pick (include (print $.Template.BasePath "/coredhcp/configmap.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
     spec:
       serviceAccountName: {{ printf "%s-coredhcp" (include "openchami.fullname" .) | quote }}
-      {{- with .Values.coredhcp.imagePullSecrets }}
+      {{- $imagePullSecrets := include "openchami.imagePullSecrets" (dict "component" "coredhcp" "Context" $) }}
+      {{- if $imagePullSecrets }}
       imagePullSecrets:
-        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- $imagePullSecrets | nindent 8 }}
       {{- end }}
       {{- with .Values.coredhcp.podSecurityContext }}
       securityContext:
