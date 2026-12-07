@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ include "openchami.fullname" . }}-smd-config
+  name: {{ include "openchami.fullname" . }}-smd-env
   namespace: {{ .Release.Namespace }}
   labels:
     app: smd
@@ -17,6 +17,8 @@ data:
   SMD_DBOPTS: {{ tpl (.Values.smd.dbOpts | default "sslmode=disable") $ | quote }}
   SMD_AUTH_BACKEND: {{ tpl .Values.smd.authBackend $ | quote }}
   SMD_AUTH_AUDIENCES: {{ tpl .Values.smd.authAudiences $ | quote }}
+  SMD_AUTHZ_MODE: {{ tpl .Values.smd.authzMode $ | quote }}
+  SMD_AUTHZ_POLICY_DIR: {{ .Values.smd.authzPolicyDir | quote }}
   {{- if .Values.mtls.enable }}
   SMD_TLS_CERT: "/etc/openchami-tls/tls.crt"
   SMD_TLS_KEY: "/etc/openchami-tls/tls.key"

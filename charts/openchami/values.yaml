@@ -137,6 +137,26 @@ smd:
   # -- auth audiences
   # @section -- smd
   authAudiences: smd
+  # -- authz mode
+  # @section -- smd
+  authzMode: 'off'
+  # @ignored
+  authzPolicyDir: /etc/smd/policy
+  # -- authz policy
+  # @section -- smd
+  # @default -- Default from SMD policy.csv
+  authzPolicy: ""
+  # -- authz grouping
+  # @section -- smd
+  # @default -- tokensmith groupingRules
+  authzGrouping: |-
+    {{- range .Values.tokensmith.groupingRules -}}
+    {{ tpl . $ }}
+    {{- end -}}
+  # -- authz model
+  # @section -- smd
+  # @default -- Default from SMD model.conf
+  authzModel: ""
 
   # -- Number of replicas
   # @section -- smd

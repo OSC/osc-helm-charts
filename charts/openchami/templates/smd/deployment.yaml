@@ -30,7 +30,8 @@ spec:
         {{- end }}
       annotations:
         checksum/configmap-env: {{ pick (include (print $.Template.BasePath "/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
-        checksum/configmap: {{ pick (include (print $.Template.BasePath "/smd/configmap.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/smd-env: {{ pick (include (print $.Template.BasePath "/smd/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/smd-authz-policy: {{ pick (include (print $.Template.BasePath "/smd/configmap-authz-policy.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
         checksum/secret: {{ pick (include (print $.Template.BasePath "/smd/secret.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
     spec:
       serviceAccountName: {{ printf "%s-smd" (include "openchami.fullname" .) | quote }}
@@ -69,7 +70,7 @@ spec:
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-env
             - configMapRef:
-                name: {{ include "openchami.fullname" . }}-smd-config
+                name: {{ include "openchami.fullname" . }}-smd-env
             - secretRef:
                 name: {{ include "openchami.fullname" . }}-smd-secrets
           {{- with .Values.smd.securityContext }}
@@ -138,19 +139,25 @@ spec:
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-env
             - configMapRef:
-                name: {{ include "openchami.fullname" . }}-smd-config
+                name: {{ include "openchami.fullname" . }}-smd-env
             - secretRef:
                 name: {{ include "openchami.fullname" . }}-smd-secrets
-          {{- if .Values.mtls.enable }}
           volumeMounts:
+            - name: authz-policy
+              mountPath: {{ .Values.smd.authzPolicyDir }}
+              readOnly: true
+          {{- if .Values.mtls.enable }}
             - name: openchami-tls
               mountPath: /etc/openchami-tls
               readOnly: true
           {{- end }}
           resources:
             {{- toYaml .Values.smd.resources | nindent 12 }}
-      {{- if .Values.mtls.enable }}
       volumes:
+        - name: authz-policy
+          configMap:
+            name: {{ include "openchami.fullname" . }}-smd-authz-policy
+      {{- if .Values.mtls.enable }}
         - name: openchami-tls
           secret:
             secretName: smd-mtls-tls
