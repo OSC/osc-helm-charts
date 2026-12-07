@@ -41,6 +41,21 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       initContainers:
+        - name: pod-wait
+          image: {{ include "openchami.image" (dict "image" .Values.kubeInit.image "context" $) }}
+          imagePullPolicy: {{ .Values.kubeInit.image.pullPolicy }}
+          command:
+            - /bin/bash
+            - -c
+            - |
+              echo "Wait for tokensmith"
+              kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app=tokensmith --timeout=300s
+          {{- with .Values.kubeInit.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.kubeInit.resources | nindent 12 }}
         - name: generate-token
           image: {{ include "openchami.image" (dict "image" .Values.tokensmith.image "context" $) }}
           imagePullPolicy: {{ .Values.tokensmith.image.pullPolicy }}
