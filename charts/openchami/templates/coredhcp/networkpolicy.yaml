@@ -19,6 +19,9 @@ spec:
   ingress:
   - from:
     - podSelector: {}
+    - namespaceSelector:
+        matchLabels:
+          app.kubernetes.io/name: {{ .Values.global.networkPolicy.prometheusNamespace }}
     ports:
       - protocol: UDP
         port: 67

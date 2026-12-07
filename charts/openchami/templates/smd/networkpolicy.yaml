@@ -18,6 +18,9 @@ spec:
     - namespaceSelector:
         matchLabels:
           app.kubernetes.io/name: {{ .Values.global.networkPolicy.ingressNamespace }}
+    - namespaceSelector:
+        matchLabels:
+          app.kubernetes.io/name: {{ .Values.global.networkPolicy.prometheusNamespace }}
     ports:
       - protocol: TCP
         port: {{ .Values.smd.containerPort }}

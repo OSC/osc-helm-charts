@@ -9,8 +9,9 @@ metadata:
     {{- with .Values.commonLabels }}
     {{- tpl (toYaml .) $ | nindent 4 }}
     {{- end }}
-  {{- if or .Values.mtls.enable .Values.ingress.commonAnnotations .Values.tokensmith.ingress.annotations }}
   annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
     {{- if .Values.mtls.enable }}
     nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
     nginx.ingress.kubernetes.io/proxy-ssl-verify: "on"
@@ -23,7 +24,6 @@ metadata:
     {{- with .Values.tokensmith.ingress.annotations }}
     {{- tpl (toYaml .) $ | nindent 4 }}
     {{- end }}
-  {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   {{- with .Values.ingress.tls }}
