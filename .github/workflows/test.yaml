@@ -249,6 +249,7 @@ jobs:
       - name: Debug openchami failure
         if: failure() && matrix.chart == 'openchami'
         run: |
+          kubectl get events -n openchami --sort-by='.lastTimestamp'
           kubectl describe pod -n openchami -l app=tokensmith-admin-token
           kubectl logs -n openchami -l app=tokensmith-admin-token --tail=200
       - name: Debug failure
