@@ -239,8 +239,18 @@ jobs:
         run: |
           kubectl label namespace ${{ matrix.chart }} osc.edu/role=webservice
       - name: Run chart-testing (install)
+        if: matrix.chart != 'openchami'
         run: |
           ct install --config .github/config/cf.yaml --charts charts/${{ matrix.chart }} --namespace ${{ matrix.chart }}
+      - name: Run chart-testing (install)
+        if: matrix.chart == 'openchami'
+        run: |
+          ct install --config .github/config/cf.yaml --charts charts/${{ matrix.chart }} --namespace ${{ matrix.chart }} --skip-clean-up --debug
+      - name: Debug openchami failure
+        if: failure() && matrix.chart == 'openchami'
+        run: |
+          kubectl describe pod -n openchami -l app=tokensmith-admin-token
+          kubectl logs -n openchami -l app=tokensmith-admin-token --tail=200
       - name: Debug failure
         if: failure()
         run: |
