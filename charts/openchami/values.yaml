@@ -468,6 +468,9 @@ tokensmith:
   # -- Enable local user token minting
   # @section -- tokensmith
   enableLocalUserMint: false
+  # -- Local user subject
+  # @section -- tokensmith
+  localUserSubject: admin@example.com
 
   # -- Additional envFrom data
   # @section -- tokensmith

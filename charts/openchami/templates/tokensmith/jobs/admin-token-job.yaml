@@ -11,6 +11,10 @@ metadata:
     {{- with .Values.commonLabels }}
     {{- tpl (toYaml .) $ | nindent 4 }}
     {{- end }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "5"
+    "helm.sh/hook-delete-policy": before-hook-creation
 spec:
   template:
     metadata:
@@ -66,7 +70,7 @@ spec:
               tokensmith user-token create \
                 --audience "${TOKENSMITH_TARGET_SERVICE}" \
                 --key-file "${TOKENSMITH_KEY_DIR}/private.pem" \
-                --subject 'admin@example.com' \
+                --subject '{{ tpl .Values.tokensmith.localUserSubject $ }}' \
                 --scopes 'admin' \
                 --enable-local-user-mint > /token/access_token.txt
           {{- with .Values.kubeInit.securityContext }}

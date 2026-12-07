@@ -89,6 +89,7 @@ Enable the admin token logic:
 ```
 tokensmith:
   enableLocalUserMint: true
+  localUserSubject: admin@<domain>
 ```
 
 The token can be accessed using a command such as:
@@ -215,6 +216,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | tokensmith.policyRules | list | `[]` | TokenSmith policy rules |
 | tokensmith.groupingRules | list | Site specific | TokenSmith grouping rules |
 | tokensmith.enableLocalUserMint | bool | `false` | Enable local user token minting |
+| tokensmith.localUserSubject | string | `"admin@example.com"` | Local user subject |
 | tokensmith.extraEnvFrom | list | Site specific | Additional envFrom data |
 | tokensmith.groupScopes | object | `{"admin":["admin","write","read"],"operator":["write","read"],"user":["read"],"viewer":["read"]}` | Group scopes configuration for tokensmith.json |
 | tokensmith.persistence.enable | bool | `true` | Enable persistence |
