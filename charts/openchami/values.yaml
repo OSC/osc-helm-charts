@@ -465,6 +465,9 @@ tokensmith:
   # @default -- Site specific
   groupingRules:
     - 'g, sysstf, role:admin'
+  # -- Enable local user token minting
+  # @section -- tokensmith
+  enableLocalUserMint: false
 
   # -- Additional envFrom data
   # @section -- tokensmith
@@ -1195,7 +1198,7 @@ backup:
   # @section -- backup
   tolerations: {}
 
-initPodWait:
+kubeInit:
   image:
     # -- init image registry
     # @section -- init

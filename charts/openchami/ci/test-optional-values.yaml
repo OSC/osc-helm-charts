@@ -63,6 +63,7 @@ smd:
         cpu: 100m
         memory: 64Mi
 tokensmith:
+  enableLocalUserMint: true
   resources:
     limits:
       cpu: 1

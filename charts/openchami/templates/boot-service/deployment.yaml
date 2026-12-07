@@ -41,8 +41,8 @@ spec:
       {{- end }}
       initContainers:
         - name: pod-wait
-          image: {{ include "openchami.image" (dict "image" .Values.initPodWait.image "context" $) }}
-          imagePullPolicy: {{ .Values.initPodWait.image.pullPolicy }}
+          image: {{ include "openchami.image" (dict "image" .Values.kubeInit.image "context" $) }}
+          imagePullPolicy: {{ .Values.kubeInit.image.pullPolicy }}
           command:
             - /bin/bash
             - -c
@@ -51,12 +51,12 @@ spec:
               kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app=tokensmith --timeout=300s
               echo "Wait for smd"
               kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app=smd --timeout=300s
-          {{- with .Values.initPodWait.securityContext }}
+          {{- with .Values.kubeInit.securityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
           resources:
-            {{- toYaml .Values.initPodWait.resources | nindent 12 }}
+            {{- toYaml .Values.kubeInit.resources | nindent 12 }}
         - name: tokensmith-bootstrap
           image: {{ include "openchami.image" (dict "image" .Values.tokensmith.image "context" $) }}
           imagePullPolicy: {{ .Values.bootService.image.pullPolicy }}

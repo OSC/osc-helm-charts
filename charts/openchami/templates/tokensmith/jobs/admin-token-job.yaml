@@ -1,0 +1,118 @@
+{{- if .Values.tokensmith.enableLocalUserMint }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: tokensmith-admin-token
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: tokensmith-admin-token
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "5"
+    "helm.sh/hook-delete-policy": before-hook-creation
+    "helm.sh/resource-policy": keep
+spec:
+  template:
+    metadata:
+      labels:
+        app: tokensmith-admin-token
+        {{- include "openchami.selectorLabels" . | nindent 8 }}
+        {{- with .Values.commonLabels }}
+        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: tokensmith-admin-token
+      restartPolicy: OnFailure
+      {{- with .Values.tokensmith.nodeSelector }}
+      nodeSelector:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tokensmith.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tokensmith.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: generate-token
+          image: {{ include "openchami.image" (dict "image" .Values.tokensmith.image "context" $) }}
+          imagePullPolicy: {{ .Values.tokensmith.image.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-env
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-tokensmith-env
+          command:
+            - /bin/sh
+            - -c
+            - |
+              tokensmith user-token create \
+                --audience "${TOKENSMITH_TARGET_SERVICE}" \
+                --key-file "${TOKENSMITH_KEY_DIR}/private.pem" \
+                --subject 'admin@example.com' \
+                --scopes 'admin' \
+                --enable-local-user-mint > /token/access_token.txt
+          {{- with .Values.kubeInit.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.kubeInit.resources | nindent 12 }}
+          volumeMounts:
+            {{- if .Values.tokensmith.persistence.enable }}
+            - name: data
+              mountPath: {{ tpl .Values.tokensmith.dataDir $ }}
+              readOnly: true
+            {{- end }}
+            - name: token
+              mountPath: /token
+      containers:
+        - name: write-secret
+          image: {{ include "openchami.image" (dict "image" .Values.kubeInit.image "context" $) }}
+          imagePullPolicy: {{ .Values.kubeInit.image.pullPolicy }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              ACCESS_TOKEN=$(cat /token/access_token.txt)
+              kubectl create secret generic tokensmith-admin-token \
+                --from-literal=access-token="$ACCESS_TOKEN" \
+                --namespace {{ .Release.Namespace }} \
+                --dry-run=client -o yaml | kubectl apply -f -
+          {{- with .Values.kubeInit.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.kubeInit.resources | nindent 12 }}
+          volumeMounts:
+            - name: token
+              mountPath: /token
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "openchami.fullname" . }}-tokensmith
+        - name: token
+          emptyDir:
+            medium: Memory
+      {{- with .Values.tokensmith.nodeSelector }}
+      nodeSelector:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tokensmith.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tokensmith.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

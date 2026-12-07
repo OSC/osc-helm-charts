@@ -60,6 +60,11 @@ spec:
             - name: tokensmith
               containerPort: {{ .Values.tokensmith.containerPort }}
               protocol: TCP
+          {{- if .Values.tokensmith.enableLocalUserMint }}
+          args:
+            - "serve"
+            - "--enable-local-user-mint"
+          {{- end }}
           startupProbe:
             httpGet:
               path: /health

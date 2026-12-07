@@ -78,6 +78,21 @@ global:
 
 Each service also supports a service-specific image pull secret at `<service>.imagePullSecrets` with the same array of strings format.
 
+### Tokensmith break-glass admin token
+
+Enable the admin token logic:
+
+```
+tokensmith:
+  enableLocalUserMint: true
+```
+
+The token can be accessed using a command such as:
+
+```
+kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.access-token}' | base64 -d
+```
+
 {{ template "chart.valuesSection" . }}
 
 {{ template "helm-docs.versionFooter" . }}
