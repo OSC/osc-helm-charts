@@ -1,6 +1,6 @@
 # osc-mlflow
 
-![Version: 0.3.1](https://img.shields.io/badge/Version-0.3.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.3.1](https://img.shields.io/badge/AppVersion-0.3.1-informational?style=flat-square)
+![Version: 0.3.2](https://img.shields.io/badge/Version-0.3.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.3.2](https://img.shields.io/badge/AppVersion-0.3.2-informational?style=flat-square)
 
 A Helm chart for mlflow deployment at OSC
 
@@ -58,7 +58,7 @@ mlflow:
 | https://osc.github.io/osc-helm-charts | database | 0.21.3 |
 | https://osc.github.io/osc-helm-charts | osc-common | 0.20.0 |
 | https://osc.github.io/osc-helm-charts | osc-silo | 0.1.1 |
-| oci://docker-registry.osc.edu/kubernetes | mlflow | 1.11.8-osc-r2 |
+| oci://docker-registry.osc.edu/kubernetes | mlflow | 1.11.8-osc-r3 |
 
 ## Values
 
@@ -80,6 +80,8 @@ mlflow:
 | global.mlflow.auth.adminPassword | string | `"changeme-admin"` | The mlflow admin password |
 | global.mlflow.auth.postgresql.username | string | `"mlflow-auth"` | The mlflow auth db username |
 | global.mlflow.auth.postgresql.password | string | `"changeme-mlflow-auth"` | The mlflow auth db password |
+| global.mlflow.kubernetesAuth.allowedNamespaces[0] | string | `"{{ .Release.Namespace }}"` |  |
+| global.mlflow.kubernetesAuth.allowedNamespaces[1] | string | `"dynamo"` |  |
 | mlflow.image.repository | string | `"docker-registry.osc.edu/kubernetes/mlflow-tracking-server"` | mlflow image |
 | mlflow.image.tag | string | `"3.18.0-11.3.1-20261119"` | mlflow image tag |
 | mlflow.initImages.dbchecker.repository | string | `"docker-registry.osc.edu/kubernetes/busybox"` | mlflow init image |

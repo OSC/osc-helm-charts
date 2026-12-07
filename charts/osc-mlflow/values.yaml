@@ -92,6 +92,10 @@ global:
         password: changeme-mlflow-auth
         # @ignored
         database: mlflow-auth
+    kubernetesAuth:
+      allowedNamespaces:
+        - '{{ .Release.Namespace }}'
+        - dynamo
   # @ignored
   debugGroups:
     - sappstf
@@ -175,6 +179,62 @@ mlflow:
   # @ignored
   imagePullSecrets:
     - name: '{{ .Values.global.imagePullSecret.name }}'
+  # Init container to generate auth-providers.json from OIDC environment variables
+  # @ignored
+  initContainers:
+    - name: generate-auth-providers
+      image: '{{ .Values.initImages.dbchecker.repository }}:{{ .Values.initImages.dbchecker.tag }}'
+      imagePullPolicy: '{{ .Values.initImages.dbchecker.pullPolicy }}'
+      command:
+        - sh
+        - -c
+        - |
+          #!/bin/sh
+          set -e
+
+          # Generate auth-providers.json using environment variables
+          cat > /etc/mlflow-auth-providers/auth-providers.json << EOF
+          [
+            {
+              "display_name": "OSC OIDC",
+              "type": "oidc",
+              "id": "default",
+              "interactive": true,
+              "discovery_url": "${OIDC_DISCOVERY_URL}",
+              "issuer": "${OIDC_ISSUER_URL}",
+              "client_id": "${OIDC_CLIENT_ID}",
+              "audience": "${OIDC_CLIENT_ID}"
+            },
+            {
+              "display_name": "kubernetes",
+              "type": "k8s",
+              "id": "k8s",
+              "issuer": "https://kubernetes.default.svc.cluster.local",
+              "jwks_uri": "https://kubernetes.default.svc/openid/v1/jwks",
+              "audience": "mlflow",
+              "namespace_allowlist": {{ tpl ($.Values.global.mlflow.kubernetesAuth.allowedNamespaces | toJson) $ }},
+              "in_cluster": true
+            }
+          ]
+          EOF
+
+          echo "Generated auth-providers.json:"
+          cat /etc/mlflow-auth-providers/auth-providers.json
+      envFrom:
+        - configMapRef:
+            name: '{{ tpl .Values.global.auth.keycloakClient.configMap.name . }}'
+        - secretRef:
+            name: '{{ tpl .Values.global.auth.keycloakClient.secret.name . }}'
+      volumeMounts:
+        - name: mlflow-auth-providers
+          mountPath: /etc/mlflow-auth-providers
+      resources:
+        limits:
+          cpu: 1000m
+          memory: 1Gi
+        requests:
+          cpu: 500m
+          memory: 128Mi
   # @ignored
   resources:
     requests:
@@ -279,6 +339,15 @@ mlflow:
   extraEnvVars:
     AWS_DEFAULT_REGION: "us-east-1"
     MLFLOW_S3_ENDPOINT_URL: "http://mlflow-silo:9000"
+    AUTH_PROVIDERS_FILE: "/etc/mlflow-auth-providers/auth-providers.json"
+  # @ignored
+  extraVolumes:
+    - name: mlflow-auth-providers
+      emptyDir: {}
+  # @ignored
+  extraVolumeMounts:
+    - name: mlflow-auth-providers
+      mountPath: /etc/mlflow-auth-providers
   # @ignored
   extraSecretNamesForEnvFrom:
     - '{{ .Release.Name }}-app-secrets'
