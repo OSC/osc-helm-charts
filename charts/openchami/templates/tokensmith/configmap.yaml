@@ -12,4 +12,4 @@ metadata:
     {{- end }}
 data:
   config.json: |
-    {{- .Values.tokensmith.groupScopes | toPrettyJson | nindent 4 }}
+    {{- dict "groupScopes" .Values.tokensmith.groupScopes | toPrettyJson | nindent 4 }}
