@@ -86,6 +86,26 @@ spec:
             - name: tokensmith-data
               mountPath: {{ tpl .Values.tokensmith.dataDir $ }}
             {{- end }}
+                # TODO: https://github.com/OpenCHAMI/tokensmith/issues/69
+        - name: pod-restart
+          image: {{ include "openchami.image" (dict "image" .Values.kubeInit.image "context" $) }}
+          imagePullPolicy: {{ .Values.kubeInit.image.pullPolicy }}
+          restartPolicy: Always
+          command:
+            - /bin/sh
+            - -c
+            - |
+              /scripts/pod-restart.sh metadata-service
+          {{- with .Values.bootService.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.bootService.initContainer.resources | nindent 12 }}
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
       containers:
         - name: boot-service
           image: {{ include "openchami.image" (dict "image" .Values.bootService.image "context" $) }}

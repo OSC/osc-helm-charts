@@ -1,0 +1,20 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: boot-service-pod-restart
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: boot-service
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+subjects:
+- kind: ServiceAccount
+  name: {{ printf "%s-boot-service" (include "openchami.fullname" .) | quote }}
+  namespace: {{ .Release.Namespace }}
+roleRef:
+  kind: Role
+  name: pod-restart
+  apiGroup: rbac.authorization.k8s.io

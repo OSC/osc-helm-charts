@@ -24,6 +24,29 @@ data:
       --subject "${SUBJECT}" \
       --audience "${TOKENSMITH_TARGET_SERVICE}" \
       --scopes "read" \
+      --ttl 10m \
+      --refresh-ttl 720h \
       --output-format json | jq -r '.bootstrap_token')
     echo "export TOKENSMITH_BOOTSTRAP_TOKEN=${TOKEN}" > /bootstrap-token/env.sh
     echo "Bootstrap token written to /bootstrap-token/env.sh"
+  pod-restart.sh: |
+    #!/bin/sh
+    set -eu
+
+    DEPLOYMENT_NAME="$1"
+    INTERVAL_SECONDS="${RESTART_INTERVAL_SECONDS:-1814400}" # 21 days
+    NAMESPACE="${POD_NAMESPACE:-$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace)}"
+
+    echo "[restarter] Sleeping ${INTERVAL_SECONDS}s before restarting deployment/${DEPLOYMENT_NAME} in ${NAMESPACE}"
+    sleep "${INTERVAL_SECONDS}"
+
+    while true; do
+      echo "[restarter] Triggering rollout restart for deployment/${DEPLOYMENT_NAME} in ${NAMESPACE}"
+      if kubectl -n "${NAMESPACE}" rollout restart "deployment/${DEPLOYMENT_NAME}"; then
+        echo "[restarter] Rollout restart triggered; waiting for pod termination"
+        sleep 300
+      else
+        echo "[restarter] Rollout restart failed; retrying in 300s" >&2
+        sleep 300
+      fi
+    done
