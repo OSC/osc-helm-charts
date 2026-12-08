@@ -20,6 +20,11 @@ allowLoadBalancer:
   namespaces:
     - ingress-nginx
     - openchami
+keycloakclient:
+  allowAccessTokenLifespan:
+    # -- Namespaces allowed to set accessTokenLifespan in KeycloakClient resources
+    namespaces:
+      - openchami
 users:
   # -- Allowed host paths for user namespaces
   allowHostPaths:
