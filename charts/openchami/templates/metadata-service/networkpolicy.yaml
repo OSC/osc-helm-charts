@@ -28,4 +28,14 @@ spec:
     ports:
       - protocol: TCP
         port: {{ .Values.metadataService.containerPort }}
+  {{- if .Values.bootService.enableMetrics }}
+  - from:
+    - podSelector: {}
+    - namespaceSelector:
+        matchLabels:
+          app.kubernetes.io/name: {{ .Values.global.networkPolicy.prometheusNamespace }}
+    ports:
+      - protocol: TCP
+        port: {{ .Values.metadataService.metricsPort }}
+  {{- end }}
 {{- end }}
