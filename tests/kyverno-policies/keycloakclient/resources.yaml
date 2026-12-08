@@ -1,5 +1,24 @@
 ---
-apiVersion: keycloak.osc.edu/v1alpha1
+apiVersion: keycloak.osc.edu/v1alpha2
+kind: KeycloakClient
+metadata:
+  name: openchami
+  namespace: openchami
+spec:
+  redirectUris:
+    - https://web.osc.edu/oauth2/callback
+    - https://bar.osc.edu/*
+  defaultClientScopes:
+    - web-origins
+    - profile
+    - email
+  clientSecretRef:
+    name: secret
+  configMap:
+    name: config
+  accessTokenLifespan: 24h
+---
+apiVersion: keycloak.osc.edu/v1alpha2
 kind: KeycloakClient
 metadata:
   name: paas-pass-list
@@ -16,6 +35,7 @@ spec:
     name: secret
   configMap:
     name: config
+  accessTokenLifespan: 24h
 ---
 apiVersion: keycloak.osc.edu/v1alpha1
 kind: KeycloakClient

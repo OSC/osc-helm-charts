@@ -11,12 +11,32 @@ spec:
   background: true
   validationFailureAction: Enforce
   rules:
+  - name: accessTokenLifespan
+    match:
+      any:
+      - resources:
+          kinds:
+            - keycloak.osc.edu/v1alpha2/KeycloakClient
+          operations:
+          - CREATE
+          - UPDATE
+    exclude:
+      any:
+      - resources:
+          namespaces:
+          {{- toYaml .Values.keycloakclient.allowAccessTokenLifespan.namespaces | nindent 10 }}
+    validate:
+      message: 'spec.accessTokenLifespan must not be set'
+      pattern:
+        spec:
+          X(accessTokenLifespan): "*"
   - name: pass-redirecturi
     match:
       any:
       - resources:
           kinds:
             - keycloak.osc.edu/v1alpha1/KeycloakClient
+            - keycloak.osc.edu/v1alpha2/KeycloakClient
           namespaceSelector:
               matchLabels:
                 osc.edu/role: paas

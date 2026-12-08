@@ -10,6 +10,16 @@ resources:
 variables: variables.yaml
 results:
   - policy: keycloakclient
+    rule: accessTokenLifespan
+    resources:
+      - paas/paas-pass-list
+    result: fail
+  - policy: keycloakclient
+    rule: accessTokenLifespan
+    resources:
+      - openchami/openchami
+    result: skip
+  - policy: keycloakclient
     rule: pass-redirecturi
     resources:
       - paas-pass-list
