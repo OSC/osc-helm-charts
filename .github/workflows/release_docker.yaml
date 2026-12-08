@@ -16,6 +16,7 @@ jobs:
       matrix:
         image:
           - dcgm-exporter
+          - local-path-helper
           - mariadb
           - postgresql
           - cryosparc
