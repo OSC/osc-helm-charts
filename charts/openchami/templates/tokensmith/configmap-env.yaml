@@ -28,9 +28,6 @@ data:
   {{- if .Values.tokensmith.maxExchangeSessionLifetime }}
   TOKENSMITH_MAX_EXCHANGE_SESSION_LIFETIME: {{ tpl .Values.tokensmith.maxExchangeSessionLifetime $ | quote }}
   {{- end }}
-  {{- if or .Values.tokensmith.policyRules .Values.tokensmith.groupingRules }}
-  TOKENSMITH_POLICY_DIR: {{ printf "%s/authz" (tpl .Values.tokensmith.configDir $) | quote }}
-  {{- end }}
   {{- if .Values.mtls.enable }}
   TOKENSMITH_TLS_CERT_FILE: "/etc/openchami-tls/tls.crt"
   TOKENSMITH_TLS_KEY_FILE: "/etc/openchami-tls/tls.key"

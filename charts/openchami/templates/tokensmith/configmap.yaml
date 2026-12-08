@@ -13,11 +13,3 @@ metadata:
 data:
   config.json: |
     {{- .Values.tokensmith.groupScopes | toPrettyJson | nindent 4 }}
-  10-policy.csv: |
-    {{- range .Values.tokensmith.policyRules }}
-      {{- tpl (toYaml .) $ | nindent 4 }}
-    {{- end }}
-  20-grouping.csv: |
-    {{- range .Values.tokensmith.groupingRules }}
-      {{- tpl (toYaml .) $ | nindent 4 }}
-    {{- end }}

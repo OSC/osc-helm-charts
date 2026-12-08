@@ -139,7 +139,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | smd.authAudiences | string | `"smd"` | auth audiences |
 | smd.authzMode | string | `"off"` | authz mode |
 | smd.authzPolicy | string | Default from SMD policy.csv | authz policy |
-| smd.authzGrouping | string | tokensmith groupingRules | authz grouping |
+| smd.authzGrouping | string | `""` | authz grouping |
 | smd.authzModel | string | Default from SMD model.conf | authz model |
 | smd.replicaCount | int | `1` | Number of replicas |
 | smd.image.registry | string | `"ghcr.io"` | Image registry |
@@ -217,8 +217,6 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | tokensmith.refreshSkewSec | int | `120` | TokenSmith refresh skew (seconds) |
 | tokensmith.oidcClientId | string | `""` | OIDC Client ID |
 | tokensmith.oidcClientSecret | string | `""` | OIDC Client Secret |
-| tokensmith.policyRules | list | `[]` | TokenSmith policy rules |
-| tokensmith.groupingRules | list | Site specific | TokenSmith grouping rules |
 | tokensmith.enableLocalUserMint | bool | `false` | Enable local user token minting |
 | tokensmith.localUserSubject | string | `"admin@example.com"` | Local user subject |
 | tokensmith.extraEnvFrom | list | Site specific | Additional envFrom data |

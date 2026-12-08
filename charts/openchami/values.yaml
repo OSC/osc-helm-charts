@@ -149,11 +149,7 @@ smd:
   authzPolicy: ""
   # -- authz grouping
   # @section -- smd
-  # @default -- tokensmith groupingRules
-  authzGrouping: |-
-    {{- range .Values.tokensmith.groupingRules -}}
-    {{ tpl . $ }}
-    {{- end -}}
+  authzGrouping: ""
   # -- authz model
   # @section -- smd
   # @default -- Default from SMD model.conf
@@ -477,15 +473,6 @@ tokensmith:
   # @section -- tokensmith
   oidcClientSecret: ""
 
-  # -- TokenSmith policy rules
-  # @section -- tokensmith
-  policyRules: []
-
-  # -- TokenSmith grouping rules
-  # @section -- tokensmith
-  # @default -- Site specific
-  groupingRules:
-    - 'g, sysstf, role:admin'
   # -- Enable local user token minting
   # @section -- tokensmith
   enableLocalUserMint: false

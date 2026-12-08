@@ -123,14 +123,6 @@ spec:
             items:
               - key: config.json
                 path: config.json
-              {{- if .Values.tokensmith.policyRules }}
-              - key: 10-policy.csv
-                path: authz/10-policy.csv
-              {{- end }}
-              {{- if .Values.tokensmith.groupingRules }}
-              - key: 20-grouping.csv
-                path: authz/20-grouping.csv
-              {{- end }}
         {{- if .Values.tokensmith.persistence.enable }}
         - name: data
           persistentVolumeClaim:
