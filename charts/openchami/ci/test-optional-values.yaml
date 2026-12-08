@@ -47,6 +47,7 @@ database:
           memory: 64Mi
 
 smd:
+  authzMode: shadow
   resources:
     limits:
       cpu: 1

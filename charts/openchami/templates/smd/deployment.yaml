@@ -144,8 +144,14 @@ spec:
                 name: {{ include "openchami.fullname" . }}-smd-secrets
           volumeMounts:
             - name: authz-policy
-              mountPath: {{ .Values.smd.authzPolicyDir }}
-              readOnly: true
+              mountPath: {{ printf "%s/policy.csv" .Values.smd.authzPolicyDir }}
+              subPath: policy.csv
+            - name: authz-policy
+              mountPath: {{ printf "%s/grouping.csv" .Values.smd.authzPolicyDir }}
+              subPath: grouping.csv
+            - name: authz-policy
+              mountPath: {{ printf "%s/model.conf" .Values.smd.authzPolicyDir }}
+              subPath: model.conf
           {{- if .Values.mtls.enable }}
             - name: openchami-tls
               mountPath: /etc/openchami-tls
