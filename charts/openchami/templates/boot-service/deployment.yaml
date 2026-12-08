@@ -26,7 +26,7 @@ spec:
         {{- end }}
       annotations:
         checksum/configmap-env: {{ pick (include (print $.Template.BasePath "/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
-        checksum/configmap: {{ pick (include (print $.Template.BasePath "/boot-service/configmap.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/boot-service-env: {{ pick (include (print $.Template.BasePath "/boot-service/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
         checksum/scripts: {{ pick (include (print $.Template.BasePath "/scripts.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
     spec:
       serviceAccountName: {{ printf "%s-boot-service" (include "openchami.fullname" .) | quote }}
@@ -69,7 +69,7 @@ spec:
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-env
             - configMapRef:
-                name: {{ include "openchami.fullname" . }}-boot-service-config
+                name: {{ include "openchami.fullname" . }}-boot-service-env
           {{- with .Values.bootService.securityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
@@ -139,7 +139,7 @@ spec:
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-env
             - configMapRef:
-                name: {{ include "openchami.fullname" . }}-boot-service-config
+                name: {{ include "openchami.fullname" . }}-boot-service-env
           volumeMounts:
             {{- if .Values.bootService.persistence.enable }}
             - name: data
