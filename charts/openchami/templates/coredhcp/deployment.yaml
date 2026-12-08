@@ -28,7 +28,6 @@ spec:
       annotations:
         checksum/configmap: {{ pick (include (print $.Template.BasePath "/coredhcp/configmap.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
     spec:
-      terminationGracePeriodSeconds: {{ .Values.coredhcp.terminationGracePeriodSeconds }}
       serviceAccountName: {{ printf "%s-coredhcp" (include "openchami.fullname" .) | quote }}
       {{- $imagePullSecrets := include "openchami.imagePullSecrets" (dict "component" "coredhcp" "Context" $) }}
       {{- if $imagePullSecrets }}

@@ -47,7 +47,6 @@ database:
           memory: 64Mi
 
 smd:
-  terminationGracePeriodSeconds: 5
   resources:
     limits:
       cpu: 1
@@ -64,7 +63,6 @@ smd:
         cpu: 100m
         memory: 64Mi
 tokensmith:
-  terminationGracePeriodSeconds: 5
   resources:
     limits:
       cpu: 1
@@ -76,7 +74,6 @@ tokensmith:
     accessMode: ReadWriteOnce
 
 bootService:
-  terminationGracePeriodSeconds: 5
   resources:
     limits:
       cpu: 1
@@ -88,7 +85,6 @@ bootService:
     accessMode: ReadWriteOnce
 
 metadataService:
-  terminationGracePeriodSeconds: 5
   resources:
     limits:
       cpu: 1
@@ -100,7 +96,6 @@ metadataService:
     accessMode: ReadWriteOnce
 
 backup:
-  terminationGracePeriodSeconds: 5
   schedule: "*/5 * * * *"
   persistence:
     accessMode: ReadWriteOnce

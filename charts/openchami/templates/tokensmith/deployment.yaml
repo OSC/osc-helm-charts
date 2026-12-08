@@ -39,7 +39,6 @@ spec:
         checksum/secret: {{ pick (include (print $.Template.BasePath "/tokensmith/secret.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
         {{- end }}
     spec:
-      terminationGracePeriodSeconds: {{ .Values.tokensmith.terminationGracePeriodSeconds }}
       {{- $imagePullSecrets := include "openchami.imagePullSecrets" (dict "component" "tokensmith" "Context" $) }}
       {{- if $imagePullSecrets }}
       imagePullSecrets:

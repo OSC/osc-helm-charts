@@ -47,7 +47,6 @@ database:
           memory: 64Mi
 
 smd:
-  terminationGracePeriodSeconds: 5
   authzMode: shadow
   resources:
     limits:
@@ -65,7 +64,6 @@ smd:
         cpu: 100m
         memory: 64Mi
 tokensmith:
-  terminationGracePeriodSeconds: 5
   enableLocalUserMint: true
   resources:
     limits:
@@ -78,7 +76,6 @@ tokensmith:
     accessMode: ReadWriteOnce
 
 bootService:
-  terminationGracePeriodSeconds: 5
   resources:
     limits:
       cpu: 1
@@ -90,7 +87,6 @@ bootService:
     accessMode: ReadWriteOnce
 
 metadataService:
-  terminationGracePeriodSeconds: 5
   resources:
     limits:
       cpu: 1
@@ -103,7 +99,6 @@ metadataService:
 
 coredhcp:
   enable: true
-  terminationGracePeriodSeconds: 5
   resources:
     limits:
       cpu: 1
@@ -116,7 +111,6 @@ mtls:
   enable: true
 
 backup:
-  terminationGracePeriodSeconds: 5
   schedule: "*/5 * * * *"
   persistence:
     accessMode: ReadWriteOnce
