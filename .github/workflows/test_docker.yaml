@@ -13,6 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         image:
+          - local-path-helper
           - vllm-runtime
           - open-webui
     name: Test ${{ matrix.image }} Docker image
