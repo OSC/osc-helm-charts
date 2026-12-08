@@ -214,7 +214,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | tokensmith.oidcProvider | string | `""` | TokenSmith OIDC provider URL |
 | tokensmith.oidcClaimPolicy | string | Site specific | TokenSmith OIDC claim policy |
 | tokensmith.maxExchangeSessionLifetime | string | Site specific | Tokensmith max exchange session lifetime |
-| tokensmith.refreshSkewSec | int | `120` | TokenSmith refresh skew (seconds) |
+| tokensmith.refreshSkewSec | int | `300` | TokenSmith refresh skew (seconds) |
 | tokensmith.oidcClientId | string | `""` | OIDC Client ID |
 | tokensmith.oidcClientSecret | string | `""` | OIDC Client Secret |
 | tokensmith.enableLocalUserMint | bool | `false` | Enable local user token minting |

@@ -464,7 +464,7 @@ tokensmith:
   maxExchangeSessionLifetime: 24h
   # -- TokenSmith refresh skew (seconds)
   # @section -- tokensmith
-  refreshSkewSec: 120
+  refreshSkewSec: 300
 
   # -- OIDC Client ID
   # @section -- tokensmith
