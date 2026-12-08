@@ -142,6 +142,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | smd.authzGrouping | string | tokensmith groupingRules | authz grouping |
 | smd.authzModel | string | Default from SMD model.conf | authz model |
 | smd.replicaCount | int | `1` | Number of replicas |
+| smd.terminationGracePeriodSeconds | int | `30` | terminationGracePeriodSeconds for the deployment |
 | smd.image.registry | string | `"ghcr.io"` | Image registry |
 | smd.image.repository | string | `"openchami/smd"` | Image repository (relative to registry) |
 | smd.image.tag | string | `"v2.20.5-osc-r0"` | Image tag |
@@ -186,6 +187,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | tokensmith.replicaCount | int | `1` | Number of replicas |
+| tokensmith.terminationGracePeriodSeconds | int | `30` | terminationGracePeriodSeconds for the deployment |
 | tokensmith.image.registry | string | `"ghcr.io"` | Image registry |
 | tokensmith.image.repository | string | `"openchami/tokensmith"` | Image repository (relative to registry) |
 | tokensmith.image.tag | string | `"v0.4.2-osc-r1"` | Image tag |
@@ -238,6 +240,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | bootService.replicaCount | int | `1` | Number of replicas |
+| bootService.terminationGracePeriodSeconds | int | `30` | terminationGracePeriodSeconds for the deployment |
 | bootService.image.registry | string | `"ghcr.io"` | Image registry |
 | bootService.image.repository | string | `"openchami/boot-service"` | Image repository (relative to registry) |
 | bootService.image.tag | string | `"v0.3.3-osc-r1"` | Image tag |
@@ -287,6 +290,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | metadataService.replicaCount | int | `1` | Number of replicas |
+| metadataService.terminationGracePeriodSeconds | int | `30` | terminationGracePeriodSeconds for the deployment |
 | metadataService.image.registry | string | `"ghcr.io"` | Image registry |
 | metadataService.image.repository | string | `"openchami/metadata-service"` | Image repository (relative to registry) |
 | metadataService.image.tag | string | `"v0.2.2-osc-r2"` | Image tag |
@@ -337,6 +341,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 |-----|------|---------|-------------|
 | coredhcp.enable | bool | `false` | Enable coredhcp |
 | coredhcp.replicaCount | int | `1` | Number of replicas |
+| coredhcp.terminationGracePeriodSeconds | int | `30` | terminationGracePeriodSeconds for the deployment |
 | coredhcp.image.registry | string | `"ghcr.io"` | Image registry |
 | coredhcp.image.repository | string | `"openchami/coresmd"` | Image repository (relative to registry) |
 | coredhcp.image.tag | string | `"v0.7.2"` | Image tag |
@@ -392,7 +397,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | backup.concurrencyPolicy | string | `"Forbid"` | Concurrency policy for backup jobs |
 | backup.successfulJobsHistoryLimit | int | `3` | Limit for successful backup job history |
 | backup.failedJobsHistoryLimit | int | `1` | Limit for failed backup job history |
-| backup.image | object | busybox:1.38.0 | Backup image |
+| backup.terminationGracePeriodSeconds | int | `30` | terminationGracePeriodSeconds for the Job |
 | backup.image.registry | string | `"docker.io"` | backup image registry |
 | backup.image.repository | string | `"busybox"` | backup image repository |
 | backup.image.tag | string | `"1.38.0"` | Backup image tag |

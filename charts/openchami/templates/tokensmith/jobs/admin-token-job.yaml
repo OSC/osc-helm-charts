@@ -27,6 +27,7 @@ spec:
     spec:
       serviceAccountName: tokensmith-admin-token
       restartPolicy: OnFailure
+      terminationGracePeriodSeconds: {{ .Values.tokensmith.terminationGracePeriodSeconds }}
       {{- with .Values.tokensmith.nodeSelector }}
       nodeSelector:
         {{- tpl (toYaml .) $ | nindent 8 }}

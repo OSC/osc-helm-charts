@@ -29,6 +29,7 @@ spec:
         checksum/configmap: {{ pick (include (print $.Template.BasePath "/metadata-service/configmap.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
         checksum/scripts: {{ pick (include (print $.Template.BasePath "/scripts.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
     spec:
+      terminationGracePeriodSeconds: {{ .Values.metadataService.terminationGracePeriodSeconds }}
       serviceAccountName: {{ printf "%s-metadata-service" (include "openchami.fullname" .) | quote }}
       {{- $imagePullSecrets := include "openchami.imagePullSecrets" (dict "component" "metadataService" "Context" $) }}
       {{- if $imagePullSecrets }}

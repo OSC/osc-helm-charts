@@ -35,6 +35,7 @@ spec:
             {{- end }}
         spec:
           restartPolicy: OnFailure
+          terminationGracePeriodSeconds: {{ .Values.backup.terminationGracePeriodSeconds }}
           {{- $imagePullSecrets := include "openchami.imagePullSecrets" (dict "component" "backup" "Context" $) }}
           {{- if $imagePullSecrets }}
           imagePullSecrets:

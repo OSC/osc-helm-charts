@@ -162,6 +162,9 @@ smd:
   # -- Number of replicas
   # @section -- smd
   replicaCount: 1
+  # -- terminationGracePeriodSeconds for the deployment
+  # @section -- smd
+  terminationGracePeriodSeconds: 30
   image:
     # -- Image registry
     # @section -- smd
@@ -334,6 +337,9 @@ tokensmith:
   # -- Number of replicas
   # @section -- tokensmith
   replicaCount: 1
+  # -- terminationGracePeriodSeconds for the deployment
+  # @section -- tokensmith
+  terminationGracePeriodSeconds: 30
   image:
     # -- Image registry
     # @section -- tokensmith
@@ -563,6 +569,9 @@ bootService:
   # -- Number of replicas
   # @section -- boot-service
   replicaCount: 1
+  # -- terminationGracePeriodSeconds for the deployment
+  # @section -- boot-service
+  terminationGracePeriodSeconds: 30
   image:
     # -- Image registry
     # @section -- boot-service
@@ -761,6 +770,9 @@ metadataService:
   # -- Number of replicas
   # @section -- metadata-service
   replicaCount: 1
+  # -- terminationGracePeriodSeconds for the deployment
+  # @section -- metadata-service
+  terminationGracePeriodSeconds: 30
   image:
     # -- Image registry
     # @section -- metadata-service
@@ -965,6 +977,9 @@ coredhcp:
   # -- Number of replicas
   # @section -- coredhcp
   replicaCount: 1
+  # -- terminationGracePeriodSeconds for the deployment
+  # @section -- coredhcp
+  terminationGracePeriodSeconds: 30
   image:
     # -- Image registry
     # @section -- coredhcp
@@ -1143,9 +1158,9 @@ backup:
   # -- Limit for failed backup job history
   # @section -- backup
   failedJobsHistoryLimit: 1
-  # -- Backup image
+  # -- terminationGracePeriodSeconds for the Job
   # @section -- backup
-  # @default -- busybox:1.38.0
+  terminationGracePeriodSeconds: 30
   image:
     # -- backup image registry
     # @section -- backup
