@@ -47,6 +47,7 @@ database:
           memory: 64Mi
 
 smd:
+  authzMode: shadow
   resources:
     limits:
       cpu: 1
@@ -58,11 +59,12 @@ smd:
     resources:
       limits:
         cpu: 1
-        memory: 512Mi
+        memory: 128Mi
       requests:
         cpu: 100m
         memory: 64Mi
 tokensmith:
+  enableLocalUserMint: true
   resources:
     limits:
       cpu: 1
@@ -94,6 +96,19 @@ metadataService:
       memory: 64Mi
   persistence:
     accessMode: ReadWriteOnce
+
+coredhcp:
+  enable: true
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 64Mi
+
+mtls:
+  enable: true
 
 backup:
   schedule: "*/5 * * * *"
