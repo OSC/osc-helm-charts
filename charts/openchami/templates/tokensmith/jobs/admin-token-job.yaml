@@ -25,6 +25,11 @@ spec:
         {{- tpl (toYaml .) $ | nindent 8 }}
         {{- end }}
     spec:
+      {{- $imagePullSecrets := include "openchami.imagePullSecrets" (dict "component" "tokensmith" "Context" $) }}
+      {{- if $imagePullSecrets }}
+      imagePullSecrets:
+        {{- $imagePullSecrets | nindent 8 }}
+      {{- end }}
       serviceAccountName: tokensmith-admin-token
       restartPolicy: OnFailure
       {{- with .Values.tokensmith.nodeSelector }}
