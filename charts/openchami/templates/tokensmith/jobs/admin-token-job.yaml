@@ -32,18 +32,6 @@ spec:
       {{- end }}
       serviceAccountName: tokensmith-admin-token
       restartPolicy: OnFailure
-      {{- with .Values.tokensmith.nodeSelector }}
-      nodeSelector:
-        {{- tpl (toYaml .) $ | nindent 8 }}
-      {{- end }}
-      {{- with .Values.tokensmith.affinity }}
-      affinity:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
-      {{- with .Values.tokensmith.tolerations }}
-      tolerations:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
       initContainers:
         - name: pod-wait
           image: {{ include "openchami.image" (dict "image" .Values.kubeInit.image "context" $) }}
