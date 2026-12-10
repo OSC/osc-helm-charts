@@ -97,7 +97,7 @@ spec:
   maxReplicaCount: {{ $prefillScaling.maxReplicas | default 2 }}
   {{- if eq ($prefillScaling.minReplicas | default 0 | int) 0 }}
   pollingInterval: 15
-  cooldownPeriod: {{ $prefillScaling.cooldownPeriod | default 600 }}q
+  cooldownPeriod: {{ $prefillScaling.cooldownPeriod | default 600 }}
   {{- end }}
   initialCooldownPeriod: {{ $prefillScaling.initialCooldownPeriod | default 600 }}
   triggers:
