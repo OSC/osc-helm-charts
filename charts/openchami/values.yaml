@@ -347,11 +347,12 @@ tokensmith:
     # Use forked image until merged and released:
     # https://github.com/OpenCHAMI/tokensmith/pull/95
     # https://github.com/OpenCHAMI/tokensmith/pull/100
+    # https://github.com/OpenCHAMI/tokensmith/pull/102
     # GOOS=linux GOARCH=amd64 make build
-    # docker build --pull --push --platform linux/amd64 -t docker-registry.osc.edu/kubernetes/openchami/tokensmith:v0.4.2-osc-r2 -f Dockerfile bin/
+    # docker build --pull --push --platform linux/amd64 -t docker-registry.osc.edu/kubernetes/openchami/tokensmith:v0.4.2-osc-r3 -f Dockerfile bin/
     # -- Image tag
     # @section -- tokensmith
-    tag: "v0.4.2-osc-r2"
+    tag: "v0.4.2-osc-r3"
     # -- Image pull policy
     # @section -- tokensmith
     pullPolicy: IfNotPresent

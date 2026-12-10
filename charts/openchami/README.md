@@ -190,7 +190,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | tokensmith.replicaCount | int | `1` | Number of replicas |
 | tokensmith.image.registry | string | `"ghcr.io"` | Image registry |
 | tokensmith.image.repository | string | `"openchami/tokensmith"` | Image repository (relative to registry) |
-| tokensmith.image.tag | string | `"v0.4.2-osc-r2"` | Image tag |
+| tokensmith.image.tag | string | `"v0.4.2-osc-r3"` | Image tag |
 | tokensmith.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | tokensmith.imagePullSecrets | list | `[]` | Image pull secrets for tokensmith, can also set in global.imagePullSecrets |
 | tokensmith.deploymentLabels | object | Site specific | Tokensmith deployment labels |
