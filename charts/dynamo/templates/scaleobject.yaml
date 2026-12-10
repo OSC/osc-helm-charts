@@ -44,8 +44,10 @@ spec:
     {{- end }}
   minReplicaCount: {{ $decodeScaling.minReplicas | default 0 }}
   maxReplicaCount: {{ $decodeScaling.maxReplicas | default 2 }}
+  {{- if eq ($decodeScaling.minReplicas | default 0 | int) 0 }}
   pollingInterval: 15
   cooldownPeriod: {{ $decodeScaling.cooldownPeriod | default 600 }}
+  {{- end }}
   initialCooldownPeriod: {{ $decodeScaling.initialCooldownPeriod | default 600 }}
   triggers:
   - type: prometheus
@@ -93,8 +95,10 @@ spec:
     name: '{{ $name }}-prefill'
   minReplicaCount: {{ $prefillScaling.minReplicas | default 0 }}
   maxReplicaCount: {{ $prefillScaling.maxReplicas | default 2 }}
+  {{- if eq ($prefillScaling.minReplicas | default 0 | int) 0 }}
   pollingInterval: 15
-  cooldownPeriod: {{ $prefillScaling.cooldownPeriod | default 600 }}
+  cooldownPeriod: {{ $prefillScaling.cooldownPeriod | default 600 }}q
+  {{- end }}
   initialCooldownPeriod: {{ $prefillScaling.initialCooldownPeriod | default 600 }}
   triggers:
   - type: prometheus

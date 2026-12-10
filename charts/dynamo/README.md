@@ -1,6 +1,6 @@
 # dynamo
 
-![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.4.2](https://img.shields.io/badge/AppVersion-1.4.2-informational?style=flat-square)
+![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.4.2](https://img.shields.io/badge/AppVersion-1.4.2-informational?style=flat-square)
 
 A Helm chart to deploy Dynamo resources at OSC
 
@@ -44,6 +44,7 @@ global:
       # pullPolicy: ...
       disagg: true
       kvRouting: true
+      # kvCPUCacheGB: <GB kv CPU cache>
       scaling:
         minReplicas: 0
         maxReplicas: 2
@@ -58,6 +59,8 @@ global:
       #   image: ...
       #   pullPolicy: ...
       #   env: []
+      #   routerHostCacheHitWeight: 1.0
+      #   routerPrefillLoadScale: 10
       #   args: []
       #   cpu: 1
       #   memory: 2Gi
@@ -101,8 +104,8 @@ hfToken:
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://osc.github.io/osc-helm-charts/ | osc-common | 0.15.3 |
-| oci://docker-registry.osc.edu/webservices | osc-open-webui | 0.13.0-rc0 |
+| oci://ghcr.io/osc/charts | osc-common | 0.20.0 |
+| oci://ghcr.io/osc/charts | osc-open-webui | 0.13.2 |
 
 ## Values
 
@@ -138,6 +141,7 @@ hfToken:
 | priorityClassName | string | `""` | The priority class name for frontend and workers |
 | workerArgs | list | `[]` | Additional worker arguments |
 | kvTransferConfig | object | `{"kv_connector":"NixlConnector","kv_role":"kv_both"}` | The configuration of kv-transfer-config |
+| kvCacheConfig | object | `{"kv_connector":"OffloadingConnector","kv_connector_extra_config":{"block_size":256,"self_describing_kv_events":true},"kv_role":"kv_both"}` | The configuration for CPU KV cache offload |
 | kvEventsConfig | object | `{"enable_kv_cache_events":true,"endpoint":"tcp://*:20080","publisher":"zmq","topic":"kv-events"}` | The configuration for kv-events-config |
 | frontend.resources.limits.cpu | int | `2` | Default frontend cpu limit |
 | frontend.resources.limits.memory | string | `"4Gi"` | Default frontend memory limit |
