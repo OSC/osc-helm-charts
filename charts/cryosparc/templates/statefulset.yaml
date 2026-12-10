@@ -119,6 +119,10 @@ spec:
         - name: admin-secret
           mountPath: /run/secrets/.admin
           readOnly: true
+        - name: config-secret
+          mountPath: /opt/cryosparc_master/config.sh
+          subPath: config.sh
+          readOnly: true
         resources: {{ toYaml (index .Values.global.env (include "osc.common.environment" .) "podResources") | nindent 10 }}
         ports:
           - containerPort: {{ .Values.global.basePort }}
@@ -219,6 +223,12 @@ spec:
       - name: admin-secret
         secret:
           secretName: {{ include "cryosparc.name" . }}
+      - name: config-secret
+        secret:
+          secretName: {{ include "cryosparc.name" . }}
+          items:
+          - key: config.sh
+            path: config.sh
   persistentVolumeClaimRetentionPolicy:
     whenDeleted: Retain
     whenScaled: Retain
