@@ -158,10 +158,12 @@ spec:
               {{- if $kvRouting }}
                 - --router-mode
                 - kv
+                {{- if $model.kvCPUCacheGB }}
                 - --router-host-cache-hit-weight
                 - {{ $frontend.routerHostCacheHitWeight | default "1.0" | quote }}
                 - --router-prefill-load-scale
                 - {{ $frontend.routerPrefillLoadScale | default "10" | quote }}
+                {{- end }}
               {{- end }}
                 - --model-name
                 - {{ $model.alias | default $model.model | quote }}
@@ -330,11 +332,12 @@ spec:
                 - decode
                 - --kv-transfer-config
                 - '{{ $decodekvTransferConfig | toJson }}'
-              {{- else }}
+              {{- end }}
+              {{- if and (not $disagg) $model.kvCPUCacheGB }}
                 - --kv-transfer-config
                 - '{{ $decodekvCacheConfig | toJson }}'
               {{- end }}
-              {{- if $kvRouting }}
+              {{- if or $disagg (and $kvRouting $model.kvCPUCacheGB) }}
                 - --kv-events-config
                 - '{{ $.Values.kvEventsConfig | toJson }}'
               {{- end }}
