@@ -48,6 +48,8 @@ database:
 
 smd:
   authzMode: shadow
+  extraEnvConfigs:
+    LOG_LEVEL: debug
   resources:
     limits:
       cpu: 1
@@ -65,6 +67,8 @@ smd:
         memory: 64Mi
 tokensmith:
   enableLocalUserMint: true
+  extraEnvConfigs:
+    LOG_LEVEL: debug
   resources:
     limits:
       cpu: 1
@@ -76,6 +80,8 @@ tokensmith:
     accessMode: ReadWriteOnce
 
 bootService:
+  extraEnvConfigs:
+    LOG_LEVEL: debug
   resources:
     limits:
       cpu: 1
@@ -87,6 +93,8 @@ bootService:
     accessMode: ReadWriteOnce
 
 metadataService:
+  extraEnvConfigs:
+    LOG_LEVEL: debug
   resources:
     limits:
       cpu: 1

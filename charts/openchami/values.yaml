@@ -155,6 +155,13 @@ smd:
   # @default -- Default from SMD model.conf
   authzModel: ""
 
+  # -- Additional env settings
+  # @section -- smd
+  extraEnv: []
+  # -- Additional configs for the env ConfigMap
+  # @section -- smd
+  extraEnvConfigs: {}
+
   # -- Number of replicas
   # @section -- smd
   replicaCount: 1
@@ -481,6 +488,13 @@ tokensmith:
   # @section -- tokensmith
   localUserSubject: admin@example.com
 
+  # -- Additional env settings
+  # @section -- tokensmith
+  extraEnv: []
+  # -- Additional configs for the env ConfigMap
+  # @section -- tokensmith
+  extraEnvConfigs: {}
+
   # -- Additional envFrom data
   # @section -- tokensmith
   # @default -- Site specific
@@ -614,6 +628,14 @@ bootService:
   # -- HSM sync interval (minutes)
   # @section -- boot-service
   hsmSyncInterval: 5
+
+  # -- Additional env settings
+  # @section -- boot-service
+  extraEnv: []
+  # -- Additional configs for the env ConfigMap
+  # @section -- boot-service
+  extraEnvConfigs: {}
+
   resources:
     limits:
       # -- boot-service cpu limit
@@ -814,6 +836,14 @@ metadataService:
   # -- Restrict access to WireGuard network only
   # @section -- metadata-service
   wireguardOnly: false
+
+  # -- Additional env settings
+  # @section -- metadata-service
+  extraEnv: []
+  # -- Additional configs for the env ConfigMap
+  # @section -- metadata-service
+  extraEnvConfigs: {}
+
   resources:
     limits:
       # -- metadata-service cpu limit

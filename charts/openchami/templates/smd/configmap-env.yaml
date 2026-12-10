@@ -23,3 +23,6 @@ data:
   SMD_TLS_CERT: "/etc/openchami-tls/tls.crt"
   SMD_TLS_KEY: "/etc/openchami-tls/tls.key"
   {{- end }}
+  {{- range $key, $value := .Values.smd.extraEnvConfigs }}
+  {{ tpl $key $ }}: {{ tpl $value $ | quote }}
+  {{- end }}

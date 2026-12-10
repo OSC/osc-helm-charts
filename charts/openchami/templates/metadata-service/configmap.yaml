@@ -28,3 +28,6 @@ data:
   TOKENSMITH_SERVICE_IDENTITY_CERT: "/etc/openchami-tls/tls.crt"
   TOKENSMITH_SERVICE_IDENTITY_KEY: "/etc/openchami-tls/tls.key"
   {{- end }}
+  {{- range $key, $value := .Values.metadataService.extraEnvConfigs }}
+  {{ tpl $key $ }}: {{ tpl $value $ | quote }}
+  {{- end }}

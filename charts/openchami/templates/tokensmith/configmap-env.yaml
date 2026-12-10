@@ -32,3 +32,6 @@ data:
   TOKENSMITH_TLS_CERT_FILE: "/etc/openchami-tls/tls.crt"
   TOKENSMITH_TLS_KEY_FILE: "/etc/openchami-tls/tls.key"
   {{- end }}
+  {{- range $key, $value := .Values.tokensmith.extraEnvConfigs }}
+  {{ tpl $key $ }}: {{ tpl $value $ | quote }}
+  {{- end }}

@@ -141,6 +141,8 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | smd.authzPolicy | string | Default from SMD policy.csv | authz policy |
 | smd.authzGrouping | string | `""` | authz grouping |
 | smd.authzModel | string | Default from SMD model.conf | authz model |
+| smd.extraEnv | list | `[]` | Additional env settings |
+| smd.extraEnvConfigs | object | `{}` | Additional configs for the env ConfigMap |
 | smd.replicaCount | int | `1` | Number of replicas |
 | smd.image.registry | string | `"ghcr.io"` | Image registry |
 | smd.image.repository | string | `"openchami/smd"` | Image repository (relative to registry) |
@@ -219,6 +221,8 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | tokensmith.oidcClientSecret | string | `""` | OIDC Client Secret |
 | tokensmith.enableLocalUserMint | bool | `false` | Enable local user token minting |
 | tokensmith.localUserSubject | string | `"admin@example.com"` | Local user subject |
+| tokensmith.extraEnv | list | `[]` | Additional env settings |
+| tokensmith.extraEnvConfigs | object | `{}` | Additional configs for the env ConfigMap |
 | tokensmith.extraEnvFrom | list | Site specific | Additional envFrom data |
 | tokensmith.groupScopes | object | `{"admin":["admin","write","read"],"operator":["write","read"],"user":["read"],"viewer":["read"]}` | Group scopes configuration for tokensmith.json |
 | tokensmith.persistence.enable | bool | `true` | Enable persistence |
@@ -253,6 +257,8 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | bootService.storageType | string | `"file"` | Storage type (file or database) |
 | bootService.hsmSyncEnabled | bool | `true` | Enable HSM sync |
 | bootService.hsmSyncInterval | int | `5` | HSM sync interval (minutes) |
+| bootService.extraEnv | list | `[]` | Additional env settings |
+| bootService.extraEnvConfigs | object | `{}` | Additional configs for the env ConfigMap |
 | bootService.resources.limits.cpu | int | `2` | boot-service cpu limit |
 | bootService.resources.limits.memory | string | `"1Gi"` | boot-service memory limit |
 | bootService.resources.requests.cpu | string | `"500m"` | boot-service cpu request |
@@ -302,6 +308,8 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | metadataService.wireguardServer | string | `""` | WireGuard server address (CIDR format, e.g., 100.97.0.1/16) |
 | metadataService.wireguardStateFile | string | `"/app/data/wireguard/state.yaml"` | WireGuard state file path |
 | metadataService.wireguardOnly | bool | `false` | Restrict access to WireGuard network only |
+| metadataService.extraEnv | list | `[]` | Additional env settings |
+| metadataService.extraEnvConfigs | object | `{}` | Additional configs for the env ConfigMap |
 | metadataService.resources.limits.cpu | int | `2` | metadata-service cpu limit |
 | metadataService.resources.limits.memory | string | `"1Gi"` | metadata-service memory limit |
 | metadataService.resources.requests.cpu | string | `"500m"` | metadata-service cpu request |

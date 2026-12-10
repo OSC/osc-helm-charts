@@ -65,6 +65,10 @@ spec:
             - -c
             - |
               /scripts/bootstrap-token.sh boot-service
+          {{- with .Values.bootService.extraEnv }}
+          env:
+            {{- tpl (toYaml .) $ | nindent 12 }}
+          {{- end }}
           envFrom:
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-env
@@ -155,6 +159,9 @@ spec:
                 configMapKeyRef:
                   name: {{ include "openchami.fullname" . }}-env
                   key: TOKENSMITH_JWKS_URL
+          {{- with .Values.bootService.extraEnv }}
+            {{- tpl (toYaml .) $ | nindent 12 }}
+          {{- end }}
           envFrom:
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-env

@@ -66,6 +66,10 @@ spec:
           image: {{ include "openchami.image" (dict "image" .Values.smd.image "context" $) }}
           imagePullPolicy: {{ .Values.smd.image.pullPolicy }}
           command: ["/smd-init"]
+          {{- with .Values.smd.extraEnv }}
+          env:
+            {{- tpl (toYaml .) $ | nindent 12 }}
+          {{- end }}
           envFrom:
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-env
@@ -135,6 +139,9 @@ spec:
                 configMapKeyRef:
                   name: {{ include "openchami.fullname" . }}-env
                   key: TOKENSMITH_URL
+          {{- with .Values.smd.extraEnv }}
+            {{- tpl (toYaml .) $ | nindent 12 }}
+          {{- end }}
           envFrom:
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-env

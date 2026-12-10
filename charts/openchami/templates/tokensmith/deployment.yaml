@@ -89,6 +89,10 @@ spec:
               scheme: HTTPS
               {{- end }}
             {{- toYaml .Values.tokensmith.readinessProbe | nindent 12 }}
+          {{- with .Values.tokensmith.extraEnv }}
+          env:
+            {{- tpl (toYaml .) $ | nindent 12 }}
+          {{- end }}
           envFrom:
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-env

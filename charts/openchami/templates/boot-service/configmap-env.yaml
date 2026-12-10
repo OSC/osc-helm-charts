@@ -24,3 +24,6 @@ data:
   BOOT_SERVICE_STORAGE_TYPE: {{ tpl .Values.bootService.storageType $ | quote }}
   BOOT_SERVICE_HSM_SYNC_ENABLED: {{ tpl (.Values.bootService.hsmSyncEnabled | toString) $ | quote }}
   BOOT_SERVICE_HSM_SYNC_INTERVAL: {{ tpl (.Values.bootService.hsmSyncInterval | toString) $ | quote }}
+  {{- range $key, $value := .Values.bootService.extraEnvConfigs }}
+  {{ tpl $key $ }}: {{ tpl $value $ | quote }}
+  {{- end }}
