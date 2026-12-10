@@ -164,6 +164,8 @@ priorityClassName: ""
 
 # @ignored
 workerEnv:
+  - name: PYTHONHASHSEED
+    value: 0
   - name: TRITON_CACHE_DIR
     value: '{{ $.Values.tritonCache.path }}'
   - name: VLLM_NO_USAGE_STATS
@@ -184,6 +186,15 @@ workerArgs: []
 kvTransferConfig:
   kv_connector: NixlConnector
   kv_role: kv_both
+# -- The configuration for CPU KV cache offload
+kvCacheConfig:
+  kv_connector:
+    OffloadingConnector
+  kv_role: kv_both
+  kv_connector_extra_config:
+    # cpu_bytes_to_use:
+    block_size: 256
+    self_describing_kv_events: true
 # -- The configuration for kv-events-config
 kvEventsConfig:
   publisher: zmq

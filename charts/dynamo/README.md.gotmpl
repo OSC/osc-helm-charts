@@ -45,6 +45,7 @@ global:
       # pullPolicy: ...
       disagg: true
       kvRouting: true
+      # kvCPUCacheGB: <GB kv CPU cache>
       scaling:
         minReplicas: 0
         maxReplicas: 2
@@ -59,6 +60,8 @@ global:
       #   image: ...
       #   pullPolicy: ...
       #   env: []
+      #   routerHostCacheHitWeight: 1.0
+      #   routerPrefillLoadScale: 10
       #   args: []
       #   cpu: 1
       #   memory: 2Gi
