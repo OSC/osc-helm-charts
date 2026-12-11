@@ -1,0 +1,133 @@
+global:
+  oscServiceAccount: nobody
+  imagePullSecret:
+    password: IMAGE-PULL-PASSWORD
+  nodeSelectorRole: test
+  storageClass: standard
+  ingress:
+    host: test.example.com
+    hostAlias: example.com
+  postgresql:
+    auth:
+      postgresPassword: changeme
+      password: changeme
+
+database:
+  postgresql:
+    primary:
+      persistence:
+        size: 50Mi
+      resources:
+        limits:
+          cpu: 500m
+          memory: 512Mi
+        requests:
+          cpu: 200m
+          memory: 256Mi
+    backup:
+      cronjob:
+        schedule: '*/5 * * * *'
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 64Mi
+        storage:
+          accessModes:
+          - ReadWriteOnce
+    metrics:
+      resources:
+        limits:
+          cpu: 500m
+          memory: 128Mi
+        requests:
+          cpu: 100m
+          memory: 64Mi
+
+smd:
+  authzMode: shadow
+  extraEnvConfigs:
+    LOG_LEVEL: debug
+  extraArgs:
+    - '-log=3'
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 64Mi
+  initContainer:
+    resources:
+      limits:
+        cpu: 1
+        memory: 128Mi
+      requests:
+        cpu: 100m
+        memory: 64Mi
+tokensmith:
+  enableLocalUserMint: true
+  extraEnvConfigs:
+    LOG_LEVEL: debug
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 64Mi
+  persistence:
+    accessMode: ReadWriteOnce
+
+bootService:
+  extraEnvConfigs:
+    LOG_LEVEL: debug
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 64Mi
+  persistence:
+    accessMode: ReadWriteOnce
+
+metadataService:
+  extraEnvConfigs:
+    LOG_LEVEL: debug
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 64Mi
+  persistence:
+    accessMode: ReadWriteOnce
+
+coredhcp:
+  enable: true
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 64Mi
+
+mtls:
+  enable: true
+
+backup:
+  schedule: "*/5 * * * *"
+  persistence:
+    accessMode: ReadWriteOnce
+  resources:
+    limits:
+      cpu: 1
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 64Mi

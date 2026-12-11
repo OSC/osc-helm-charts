@@ -1,0 +1,15 @@
+{{- if .Values.mtls.enable }}
+---
+# 3. Namespace CA Issuer (uses the root CA Secret to sign workload certs)
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ include "openchami.fullname" . }}-ca-issuer
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: metadata-service
+    {{- include "openchami.labels" . | nindent 4 }}
+spec:
+  ca:
+    secretName: {{ include "openchami.fullname" . }}-ca-secret
+{{- end }}

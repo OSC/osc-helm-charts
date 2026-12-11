@@ -1,0 +1,21 @@
+---
+{{- if and .Values.backup.enable .Values.backup.persistence.enable }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "openchami.fullname" . }}-backup
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: backup
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+spec:
+  storageClassName: {{ tpl .Values.backup.persistence.storageClass $ }}
+  accessModes:
+    - {{ .Values.backup.persistence.accessMode }}
+  resources:
+    requests:
+      storage: {{ .Values.backup.persistence.size }}
+{{- end }}

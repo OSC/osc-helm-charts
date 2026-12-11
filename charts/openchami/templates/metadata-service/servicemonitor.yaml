@@ -1,0 +1,31 @@
+{{- if and .Values.metadataService.enableMetrics .Values.metadataService.metrics.serviceMonitor.enable }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "openchami.fullname" . }}-metadata-service
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: metadata-service
+    {{- include "openchami.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app: metadata-service
+      instance: metrics
+      {{- include "openchami.selectorLabels" . | nindent 6 }}
+  targetLabels:
+    - app
+  endpoints:
+  - port: metrics
+    interval: 60s
+    path: /metrics
+    {{- with .Values.metadataService.metrics.serviceMonitor.relabelings }}
+    relabelings:
+      {{- tpl (toYaml .) $ | nindent 6 }}
+    {{- end }}
+    {{- with .Values.metadataService.metrics.serviceMonitor.metricRelabelings }}
+    metricRelabelings:
+      {{- tpl (toYaml .) $ | nindent 6 }}
+    {{- end }}
+{{- end }}

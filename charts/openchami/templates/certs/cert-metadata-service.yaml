@@ -1,0 +1,29 @@
+{{- if .Values.mtls.enable }}
+---
+# 4. Workload Certificate (signed by the CA Issuer, used for mTLS with tokensmith)
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: metadata-service-cert
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: metadata-service
+    {{- include "openchami.labels" . | nindent 4 }}
+spec:
+  secretName: metadata-service-mtls-tls
+  duration: {{ .Values.mtls.certDuration }}
+  renewBefore: {{ .Values.mtls.certRenewBefore }}
+  commonName: metadata-service
+  dnsNames:
+    - metadata-service
+    - metadata-service.{{ .Release.Namespace }}
+    - metadata-service.{{ .Release.Namespace }}.svc
+    - metadata-service.{{ .Release.Namespace }}.svc.cluster.local
+  usages:
+    - server auth
+    - client auth
+  issuerRef:
+    name: {{ include "openchami.fullname" . }}-ca-issuer
+    kind: Issuer
+    group: cert-manager.io
+{{- end }}

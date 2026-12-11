@@ -1,0 +1,41 @@
+{{- if .Values.bootService.networkPolicy.enable }}
+---
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: boot-service
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: boot-service
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+spec:
+  podSelector:
+    matchLabels:
+      app: boot-service
+      {{- include "openchami.selectorLabels" . | nindent 6 }}
+  ingress:
+  - from:
+    - podSelector: {}
+    - namespaceSelector:
+        matchLabels:
+          app.kubernetes.io/name: {{ .Values.global.networkPolicy.ingressNamespace }}
+    - namespaceSelector:
+        matchLabels:
+          app.kubernetes.io/name: {{ .Values.global.networkPolicy.prometheusNamespace }}
+    ports:
+      - protocol: TCP
+        port: {{ .Values.bootService.containerPort }}
+  {{- if .Values.bootService.enableMetrics }}
+  - from:
+    - podSelector: {}
+    - namespaceSelector:
+        matchLabels:
+          app.kubernetes.io/name: {{ .Values.global.networkPolicy.prometheusNamespace }}
+    ports:
+      - protocol: TCP
+        port: {{ .Values.bootService.metricsPort }}
+  {{- end }}
+{{- end }}

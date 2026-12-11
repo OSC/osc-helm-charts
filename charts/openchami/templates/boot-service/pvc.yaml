@@ -1,0 +1,21 @@
+---
+{{- if .Values.bootService.persistence.enable }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "openchami.fullname" . }}-boot-service
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: boot-service
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+spec:
+  storageClassName: {{ tpl .Values.bootService.persistence.storageClass $ }}
+  accessModes:
+    - {{ .Values.bootService.persistence.accessMode }}
+  resources:
+    requests:
+      storage: {{ .Values.bootService.persistence.size }}
+{{- end }}
