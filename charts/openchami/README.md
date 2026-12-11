@@ -14,7 +14,7 @@ A Helm chart for OpenCHAMI
 
 | Repository | Name | Version |
 |------------|------|---------|
-| oci://ghcr.io/osc/charts | database | 0.22.0 |
+| oci://ghcr.io/osc/charts | database | 0.22.1 |
 | oci://ghcr.io/osc/charts | osc-common | 0.20.0 |
 
 ## Usage
@@ -147,7 +147,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | smd.replicaCount | int | `1` | Number of replicas |
 | smd.image.registry | string | `"ghcr.io"` | Image registry |
 | smd.image.repository | string | `"openchami/smd"` | Image repository (relative to registry) |
-| smd.image.tag | string | `"v2.20.5-osc-r0"` | Image tag |
+| smd.image.tag | string | `"v2.20.5-osc-r1"` | Image tag |
 | smd.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | smd.imagePullSecrets | list | `[]` | Image pull secrets for SMD, can also set in global.imagePullSecrets |
 | smd.deploymentAnnotations | object | `{}` | smd deployment annotations |
