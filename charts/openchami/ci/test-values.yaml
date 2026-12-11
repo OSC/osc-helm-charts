@@ -50,6 +50,8 @@ smd:
   authzMode: shadow
   extraEnvConfigs:
     LOG_LEVEL: debug
+  extraArgs:
+    - '-log=3'
   resources:
     limits:
       cpu: 1

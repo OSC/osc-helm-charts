@@ -162,6 +162,10 @@ smd:
   # @section -- smd
   extraEnvConfigs: {}
 
+  # -- Additional command args
+  # @section -- smd
+  extraArgs: []
+
   # -- Number of replicas
   # @section -- smd
   replicaCount: 1

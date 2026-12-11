@@ -143,6 +143,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | smd.authzModel | string | Default from SMD model.conf | authz model |
 | smd.extraEnv | list | `[]` | Additional env settings |
 | smd.extraEnvConfigs | object | `{}` | Additional configs for the env ConfigMap |
+| smd.extraArgs | list | `[]` | Additional command args |
 | smd.replicaCount | int | `1` | Number of replicas |
 | smd.image.registry | string | `"ghcr.io"` | Image registry |
 | smd.image.repository | string | `"openchami/smd"` | Image repository (relative to registry) |

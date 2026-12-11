@@ -119,12 +119,17 @@ spec:
               scheme: HTTPS
               {{- end }}
             {{- toYaml .Values.smd.readinessProbe | nindent 12 }}
-          {{- if .Values.mtls.enable }}
+          {{- if or .Values.smd.extraArgs .Values.mtls.enable }}
           # TODO: Support settig TLS via env vars
           args:
             - /smd
+            {{- if .Values.mtls.enable }}
             - -tls-cert=$(SMD_TLS_CERT)
             - -tls-key=$(SMD_TLS_KEY)
+            {{- end }}
+            {{- with .Values.smd.extraArgs }}
+            {{- tpl (toYaml .) $ | nindent 12 }}
+            {{- end }}
           {{- end }}
           env:
             # TODO: Update upstream to accept this central env var
