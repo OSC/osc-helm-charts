@@ -438,7 +438,15 @@ postgresql:
         - name: dshm
           mountPath: /dev/shm
     # @ignored
+    extraEnvVars:
+      - name: POSTGRES_INITSCRIPTS_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: '{{ include "postgresql.v1.chart.fullname" . }}'
+            key: postgres-password
+    # @ignored
     initdb:
+      user: postgres
       scripts:
         metrics.sql: |
           GRANT pg_monitor TO {{ include "postgresql.v1.username" . }};
