@@ -147,7 +147,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | smd.replicaCount | int | `1` | Number of replicas |
 | smd.image.registry | string | `"ghcr.io"` | Image registry |
 | smd.image.repository | string | `"openchami/smd"` | Image repository (relative to registry) |
-| smd.image.tag | string | `"v2.20.5-osc-r1"` | Image tag |
+| smd.image.tag | string | `"v2.20.5-osc-r2"` | Image tag |
 | smd.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | smd.imagePullSecrets | list | `[]` | Image pull secrets for SMD, can also set in global.imagePullSecrets |
 | smd.deploymentAnnotations | object | `{}` | smd deployment annotations |
@@ -294,7 +294,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | metadataService.replicaCount | int | `1` | Number of replicas |
 | metadataService.image.registry | string | `"ghcr.io"` | Image registry |
 | metadataService.image.repository | string | `"openchami/metadata-service"` | Image repository (relative to registry) |
-| metadataService.image.tag | string | `"v0.2.2-osc-r2"` | Image tag |
+| metadataService.image.tag | string | `"v0.2.2-osc-r3"` | Image tag |
 | metadataService.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | metadataService.imagePullSecrets | list | `[]` | Image pull secrets for metadata-service, can also set in global.imagePullSecrets |
 | metadataService.containerPort | int | `8080` | Container port |
