@@ -8,6 +8,8 @@ chart-repos:
   - bitnami=https://charts.bitnami.com/bitnami
   - osc=https://osc.github.io/osc-helm-charts/
   - robjuz-helm-charts=https://treydock.github.io/robjuz-helm-charts/
-  - open-webui=https://helm.openwebui.com/
+  # TODO: https://github.com/open-webui/helm-charts/issues/469
+  # TODO: https://github.com/open-webui/helm-charts/issues/470
+  # - open-webui=https://helm.openwebui.com/
   - keycloak-cr-operator=https://osc.github.io/keycloak-cr-operator/
 helm-extra-args: '--timeout 600s'
