@@ -165,7 +165,7 @@ priorityClassName: ""
 # @ignored
 workerEnv:
   - name: PYTHONHASHSEED
-    value: 0
+    value: '0'
   - name: TRITON_CACHE_DIR
     value: '{{ $.Values.tritonCache.path }}'
   - name: VLLM_NO_USAGE_STATS
