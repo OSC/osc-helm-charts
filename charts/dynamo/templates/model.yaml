@@ -22,7 +22,7 @@
 {{- $disagg := $model.disagg | default false }}
 {{- $decodekvTransferConfig := dict "engine_id" (printf "vllm-engine-decode-%s" $name) }}
 {{- $result := merge $decodekvTransferConfig $.Values.kvTransferConfig  }}
-{{- $kvCacheMemory := (div 4 ($model.kvCPUCacheGB | default 4 | int)) }}
+{{- $kvCacheMemory := ($model.kvCPUCacheGB | default 4 | int) }}
 {{- $kvCacheCPU := dict "cpu_bytes_to_use" (mulf $kvCacheMemory 1073741824 | int64) }}
 {{- $kvCacheExtra := $.Values.kvCacheConfig.kv_connector_extra_config }}
 {{- $result = merge $kvCacheExtra $kvCacheCPU }}
