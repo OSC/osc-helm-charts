@@ -101,6 +101,7 @@ jobs:
   test-helm:
     needs: [test-helm-lint, generate-matrix]
     runs-on: ubuntu-latest
+    if: ${{ needs.generate-matrix.outputs.matrix != '[]' && needs.generate-matrix.outputs.matrix != '' }}
     strategy:
       fail-fast: false
       matrix:
