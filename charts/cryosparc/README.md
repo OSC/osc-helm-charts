@@ -14,7 +14,7 @@ OSC CryoSPARC bootstrap Helm Chart
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://osc.github.io/osc-helm-charts/ | osc-common | 0.20.0 |
+| oci://ghcr.io/osc/charts | osc-common | 0.20.0 |
 
 ## Usage
 
