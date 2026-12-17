@@ -48,11 +48,13 @@ spec:
         enabled: true
       podTemplate:
       {{- $keepalive := false }}
-      {{- if and (or (gt (int $decodeScaling.minReplicas) 0) (not $decodeScaling)) (or (gt $decodeNodes 1) (gt $prefillNodes 1)) }}
+      {{- if or $model.revision (and (or (gt (int $decodeScaling.minReplicas) 0) (not $decodeScaling)) (or (gt $decodeNodes 1) (gt $prefillNodes 1))) }}
         {{- $keepalive = true }}
         metadata:
           annotations:
+            {{- if and (or (gt (int $decodeScaling.minReplicas) 0) (not $decodeScaling)) (or (gt $decodeNodes 1) (gt $prefillNodes 1)) }}
             checksum/keepalive: {{ include "dynamo.keepalive.content" $ | sha256sum }}
+            {{- end }}
             {{- if $model.revision }}
             model-revision: {{ $model.revision | quote }}
             {{- end }}
@@ -181,6 +183,10 @@ spec:
                   value: {{ $namespace }}
                 - name: DYNAMO_NAMESPACE
                   value: {{ $namespace }}
+                {{- if $model.revision }}
+                - name: HF_HUB_OFFLINE
+                  value: "1"
+                {{- end }}
               {{- with $.Values.frontendEnv }}
                 {{- toYaml . | nindent 16 }}
               {{- end }}
@@ -402,6 +408,10 @@ spec:
                 {{- toYaml . | nindent 16 }}
               {{- end }}
             {{- end }}
+              {{- if $model.revision }}
+                - name: HF_HUB_OFFLINE
+                  value: "1"
+              {{- end }}
               {{- with $model.env | default list }}
                 {{- toYaml . | nindent 16 }}
               {{- end }}
@@ -585,6 +595,10 @@ spec:
                 {{- toYaml . | nindent 16 }}
               {{- end }}
             {{- end }}
+              {{- if $model.revision }}
+                - name: HF_HUB_OFFLINE
+                  value: "1"
+              {{- end }}
               {{- with $model.env | default list }}
                 {{- toYaml . | nindent 16 }}
               {{- end }}
