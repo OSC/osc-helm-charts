@@ -33,7 +33,11 @@ spec:
           args:
             - |
               set -x
-              hf download {{ $model.model }}
+              {{ $revision := "" }}
+              {{- if $model.revision }}
+              {{- $revision = printf "--revision %s" $model.revision }}
+              {{- end }}
+              hf download {{ $model.model }} {{ $revision }}
               exit $?
           envFrom:
             - secretRef:
