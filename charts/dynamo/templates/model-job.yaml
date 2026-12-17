@@ -40,9 +40,20 @@ spec:
               hf download {{ $model.model }} {{ $revision }}
               {{- if $model.revision }}
               {{- $modelPath := $model.model | replace "/" "--" | printf "models--%s" }}
-              {{- $cacheDir := printf "%s/hub/%s/refs" $.Values.modelCache.path $modelPath }}
-              mkdir -p {{ $cacheDir }}
-              echo {{ $model.revision | quote }} > {{ $cacheDir }}/main
+              {{- $cacheDir := printf "%s/hub/%s" $.Values.modelCache.path $modelPath }}
+              {{- $refsDir := printf "%s/refs" $cacheDir }}
+              {{- $snapshotsDir := printf "%s/snapshots" $cacheDir }}
+              mkdir -p {{ $refsDir }}
+              echo "Set main ref to revision: {{ $model.revision }}"
+              echo {{ $model.revision | quote }} > {{ $refsDir }}/main
+              if [ -d "{{ $snapshotsDir }}" ]; then
+                for sha in $(ls -1 "{{ $snapshotsDir }}" 2>/dev/null); do
+                  if [ "$sha" != "{{ $model.revision }}" ]; then
+                    echo "Removing stale revision: $sha"
+                    hf cache rm "$sha" --yes || true
+                  fi
+                done
+              fi
               {{- end }}
               exit $?
           envFrom:
