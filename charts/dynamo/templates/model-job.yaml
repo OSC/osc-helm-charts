@@ -38,6 +38,12 @@ spec:
               {{- $revision = printf "--revision %s" $model.revision }}
               {{- end }}
               hf download {{ $model.model }} {{ $revision }}
+              {{- if $model.revision }}
+              {{- $modelPath := $model.model | replace "/" "--" | printf "models--%s" }}
+              {{- $cacheDir := printf "%s/hub/%s/refs" $.Values.modelCache.path $modelPath }}
+              mkdir -p {{ $cacheDir }}
+              echo {{ $model.revision | quote }} > {{ $cacheDir }}/main
+              {{- end }}
               exit $?
           envFrom:
             - secretRef:

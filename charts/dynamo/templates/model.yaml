@@ -183,6 +183,10 @@ spec:
                   value: {{ $namespace }}
                 - name: DYNAMO_NAMESPACE
                   value: {{ $namespace }}
+                {{- if $model.revision }}
+                - name: HF_HUB_OFFLINE
+                  value: "1"
+                {{- end }}
               {{- with $.Values.frontendEnv }}
                 {{- toYaml . | nindent 16 }}
               {{- end }}
@@ -404,6 +408,10 @@ spec:
                 {{- toYaml . | nindent 16 }}
               {{- end }}
             {{- end }}
+              {{- if $model.revision }}
+                - name: HF_HUB_OFFLINE
+                  value: "1"
+              {{- end }}
               {{- with $model.env | default list }}
                 {{- toYaml . | nindent 16 }}
               {{- end }}
@@ -587,6 +595,10 @@ spec:
                 {{- toYaml . | nindent 16 }}
               {{- end }}
             {{- end }}
+              {{- if $model.revision }}
+                - name: HF_HUB_OFFLINE
+                  value: "1"
+              {{- end }}
               {{- with $model.env | default list }}
                 {{- toYaml . | nindent 16 }}
               {{- end }}
