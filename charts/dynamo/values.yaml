@@ -193,7 +193,8 @@ kvCacheConfig:
   kv_role: kv_both
   kv_connector_extra_config:
     # cpu_bytes_to_use:
-    block_size: 256
+    # Let defaults handle things as this hardcoded value causes issues for some models
+    # block_size: 256
     self_describing_kv_events: true
 # -- The configuration for kv-events-config
 kvEventsConfig:
