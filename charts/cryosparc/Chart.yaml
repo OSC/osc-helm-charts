@@ -2,12 +2,12 @@ apiVersion: v2
 name: cryosparc
 description: OSC CryoSPARC bootstrap Helm Chart
 type: application
-version: 0.13.1
-appVersion: "5.0.6-r2"
+version: 0.14.0
+appVersion: "5.1.3-r1"
 maintainers:
   - name: zyou
 dependencies:
   - name: osc-common
-    version: 0.17.1
-    repository: https://osc.github.io/osc-helm-charts/
+    version: 0.20.0
+    repository: oci://ghcr.io/osc/charts
     # repository: file://../osc-common

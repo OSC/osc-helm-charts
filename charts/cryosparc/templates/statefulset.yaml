@@ -21,7 +21,6 @@ spec:
         receiver: {{ include "cryosparc.alert.receiver" . }}
       {{- end }}
       annotations:
-        checksum/env: {{ include "cryosparc.env" . | sha256sum }}
         checksum/config: {{ include "cryosparc.run.content" . | sha256sum }}
         checksum/secret: {{ pick (include (print $.Template.BasePath "/secret.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
     spec:
@@ -64,9 +63,6 @@ spec:
       - name: {{ include "cryosparc.name" . }}
         image: {{ tpl .Values.image.repository . }}:{{ include "cryosparc.imageTag" . }}
         imagePullPolicy: {{ .Values.image.pullPolicy }}
-        envFrom:
-        - configMapRef:
-            name: {{ include "cryosparc.name" . }}-envs
         command: ["sh", "/scripts/run.sh"]
         lifecycle:
           preStop:
@@ -118,6 +114,10 @@ spec:
           mountPath: /etc/sssd
         - name: admin-secret
           mountPath: /run/secrets/.admin
+          readOnly: true
+        - name: config-secret
+          mountPath: /opt/cryosparc_master/config.sh
+          subPath: config.sh
           readOnly: true
         resources: {{ toYaml (index .Values.global.env (include "osc.common.environment" .) "podResources") | nindent 10 }}
         ports:
@@ -219,6 +219,12 @@ spec:
       - name: admin-secret
         secret:
           secretName: {{ include "cryosparc.name" . }}
+      - name: config-secret
+        secret:
+          secretName: {{ include "cryosparc.name" . }}
+          items:
+          - key: config.sh
+            path: config.sh
   persistentVolumeClaimRetentionPolicy:
     whenDeleted: Retain
     whenScaled: Retain
