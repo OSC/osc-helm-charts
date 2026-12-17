@@ -1,6 +1,6 @@
 # dynamo
 
-![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.4.2](https://img.shields.io/badge/AppVersion-1.4.2-informational?style=flat-square)
+![Version: 0.2.1](https://img.shields.io/badge/Version-0.2.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.4.2](https://img.shields.io/badge/AppVersion-1.4.2-informational?style=flat-square)
 
 A Helm chart to deploy Dynamo resources at OSC
 
@@ -141,7 +141,7 @@ hfToken:
 | priorityClassName | string | `""` | The priority class name for frontend and workers |
 | workerArgs | list | `[]` | Additional worker arguments |
 | kvTransferConfig | object | `{"kv_connector":"NixlConnector","kv_role":"kv_both"}` | The configuration of kv-transfer-config |
-| kvCacheConfig | object | `{"kv_connector":"OffloadingConnector","kv_connector_extra_config":{"block_size":256,"self_describing_kv_events":true},"kv_role":"kv_both"}` | The configuration for CPU KV cache offload |
+| kvCacheConfig | object | `{"kv_connector":"OffloadingConnector","kv_connector_extra_config":{"self_describing_kv_events":true},"kv_role":"kv_both"}` | The configuration for CPU KV cache offload |
 | kvEventsConfig | object | `{"enable_kv_cache_events":true,"endpoint":"tcp://*:20080","publisher":"zmq","topic":"kv-events"}` | The configuration for kv-events-config |
 | frontend.resources.limits.cpu | int | `2` | Default frontend cpu limit |
 | frontend.resources.limits.memory | string | `"4Gi"` | Default frontend memory limit |
