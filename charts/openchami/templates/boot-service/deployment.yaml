@@ -27,6 +27,7 @@ spec:
       annotations:
         checksum/configmap-env: {{ pick (include (print $.Template.BasePath "/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
         checksum/boot-service-env: {{ pick (include (print $.Template.BasePath "/boot-service/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/boot-service-authz-policy: {{ pick (include (print $.Template.BasePath "/boot-service/configmap-authz-policy.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
         checksum/scripts: {{ pick (include (print $.Template.BasePath "/scripts.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
     spec:
       serviceAccountName: {{ printf "%s-boot-service" (include "openchami.fullname" .) | quote }}
@@ -154,11 +155,17 @@ spec:
                   name: {{ include "openchami.fullname" . }}-env
                   key: HSM_URL
             # TODO: Update upstream to accept this central env var
-            - name: BOOT_SERVICE_JWKS_ENDPOINT
+            - name: BOOT_SERVICE_JWT_ISSUER
               valueFrom:
                 configMapKeyRef:
                   name: {{ include "openchami.fullname" . }}-env
-                  key: TOKENSMITH_JWKS_URL
+                  key: TOKENSMITH_URL
+            # TODO: Update upstream to accept this central env var
+            - name: BOOT_SERVICE_JWT_AUDIENCE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "openchami.fullname" . }}-env
+                  key: TOKENSMITH_TARGET_SERVICE
           {{- with .Values.bootService.extraEnv }}
             {{- tpl (toYaml .) $ | nindent 12 }}
           {{- end }}
@@ -168,6 +175,15 @@ spec:
             - configMapRef:
                 name: {{ include "openchami.fullname" . }}-boot-service-env
           volumeMounts:
+            - name: authz-policy
+              mountPath: {{ printf "%s/policy.csv" .Values.bootService.authzPolicyDir }}
+              subPath: policy.csv
+            - name: authz-policy
+              mountPath: {{ printf "%s/grouping.csv" .Values.bootService.authzPolicyDir }}
+              subPath: grouping.csv
+            - name: authz-policy
+              mountPath: {{ printf "%s/model.conf" .Values.bootService.authzPolicyDir }}
+              subPath: model.conf
             {{- if .Values.bootService.persistence.enable }}
             - name: data
               mountPath: {{ tpl .Values.bootService.dataDir $ }}
@@ -187,6 +203,9 @@ spec:
           configMap:
             name: {{ include "openchami.fullname" . }}-scripts
             defaultMode: 0555
+        - name: authz-policy
+          configMap:
+            name: {{ include "openchami.fullname" . }}-boot-service-authz-policy
         {{- if .Values.bootService.persistence.enable }}
         - name: data
           persistentVolumeClaim:

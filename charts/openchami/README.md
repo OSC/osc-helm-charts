@@ -243,7 +243,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | bootService.replicaCount | int | `1` | Number of replicas |
 | bootService.image.registry | string | `"ghcr.io"` | Image registry |
 | bootService.image.repository | string | `"openchami/boot-service"` | Image repository (relative to registry) |
-| bootService.image.tag | string | `"v0.3.3-osc-r1"` | Image tag |
+| bootService.image.tag | string | `"v0.4.0-osc-r0"` | Image tag |
 | bootService.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | bootService.imagePullSecrets | list | `[]` | Image pull secrets for boot-service, can also set in global.imagePullSecrets |
 | bootService.containerPort | int | `8080` | Container port |
@@ -251,13 +251,17 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | bootService.readTimeout | int | `30` | HTTP request read timeout (seconds) |
 | bootService.writeTimeout | int | `30` | HTTP request write timeout (seconds) |
 | bootService.idleTimeout | int | `120` | HTTP connection idle timeout (seconds) |
-| bootService.enableAuth | bool | Site specific | Enable authentication |
+| bootService.authEnabled | bool | Site specific | Enable authentication |
 | bootService.enableMetrics | bool | Site specific | Enable metrics |
 | bootService.enableLegacyApi | bool | `false` | Enable legacy BSS-compatible boot API |
 | bootService.metricsPort | int | `9090` | Metrics port |
 | bootService.storageType | string | `"file"` | Storage type (file or database) |
 | bootService.hsmSyncEnabled | bool | `true` | Enable HSM sync |
 | bootService.hsmSyncInterval | int | `5` | HSM sync interval (minutes) |
+| bootService.authzMode | string | `"off"` | authz mode |
+| bootService.authzPolicy | string | Default from boot-service policy.csv | authz policy |
+| bootService.authzGrouping | string | Default from boot-service grouping.csv | authz grouping |
+| bootService.authzModel | string | Default from boot-service model.conf | authz model |
 | bootService.extraEnv | list | `[]` | Additional env settings |
 | bootService.extraEnvConfigs | object | `{}` | Additional configs for the env ConfigMap |
 | bootService.resources.limits.cpu | int | `2` | boot-service cpu limit |

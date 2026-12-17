@@ -104,7 +104,6 @@ osc-common:
       keyPrefix: ""
       issuerUrlKey: TOKENSMITH_OIDC_PROVIDER
     config:
-      publicClient: true
       accessTokenLifespan: 24h
 
 # SMD (Service Management Daemon) configuration
@@ -581,14 +580,13 @@ bootService:
     repository: openchami/boot-service
     # Use custom image until released:
     # https://github.com/OpenCHAMI/boot-service/pull/97
-    # https://github.com/OpenCHAMI/boot-service/pull/98
-    # git tag v0.3.3-osc-r1
+    # git tag v0.4.0-osc-r0
     # IS_PR_BUILD=true goreleaser release --snapshot --clean
-    # docker tag ghcr.io/openchami/boot-service:v0.3.3-osc-r1-amd64 docker-registry.osc.edu/kubernetes/openchami/boot-service:v0.3.3-osc-r1
-    # docker push --platform linux/amd64 docker-registry.osc.edu/kubernetes/openchami/boot-service:v0.3.3-osc-r1
+    # docker tag ghcr.io/openchami/boot-service:v0.4.0-osc-r0-amd64 docker-registry.osc.edu/kubernetes/openchami/boot-service:v0.4.0-osc-r0
+    # docker push --platform linux/amd64 docker-registry.osc.edu/kubernetes/openchami/boot-service:v0.4.0-osc-r0
     # -- Image tag
     # @section -- boot-service
-    tag: "v0.3.3-osc-r1"
+    tag: "v0.4.0-osc-r0"
     # -- Image pull policy
     # @section -- boot-service
     pullPolicy: IfNotPresent
@@ -613,7 +611,7 @@ bootService:
   # -- Enable authentication
   # @section -- boot-service
   # @default -- Site specific
-  enableAuth: true
+  authEnabled: true
   # -- Enable metrics
   # @section -- boot-service
   # @default -- Site specific
@@ -635,6 +633,24 @@ bootService:
   # -- HSM sync interval (minutes)
   # @section -- boot-service
   hsmSyncInterval: 5
+
+  # -- authz mode
+  # @section -- boot-service
+  authzMode: 'off'
+  # @ignored
+  authzPolicyDir: /etc/boot-service/policy
+  # -- authz policy
+  # @section -- boot-service
+  # @default -- Default from boot-service policy.csv
+  authzPolicy: ""
+  # -- authz grouping
+  # @section -- boot-service
+  # @default -- Default from boot-service grouping.csv
+  authzGrouping: ""
+  # -- authz model
+  # @section -- boot-service
+  # @default -- Default from boot-service model.conf
+  authzModel: ""
 
   # -- Additional env settings
   # @section -- boot-service

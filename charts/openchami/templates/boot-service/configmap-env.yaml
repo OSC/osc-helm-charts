@@ -16,7 +16,7 @@ data:
   BOOT_SERVICE_READ_TIMEOUT: {{ tpl (.Values.bootService.readTimeout | toString) $ | quote }}
   BOOT_SERVICE_WRITE_TIMEOUT: {{ tpl (.Values.bootService.writeTimeout | toString) $ | quote }}
   BOOT_SERVICE_IDLE_TIMEOUT: {{ tpl (.Values.bootService.idleTimeout | toString) $ | quote }}
-  BOOT_SERVICE_ENABLE_AUTH: {{ tpl (.Values.bootService.enableAuth | toString) $ | quote }}
+  BOOT_SERVICE_AUTH_ENABLED: {{ tpl (.Values.bootService.authEnabled | toString) $ | quote }}
   BOOT_SERVICE_ENABLE_METRICS: {{ tpl (.Values.bootService.enableMetrics | toString) $ | quote }}
   BOOT_SERVICE_ENABLE_LEGACY_API: {{ tpl (.Values.bootService.enableLegacyApi | toString) $ | quote }}
   BOOT_SERVICE_METRICS_PORT: {{ tpl (.Values.bootService.metricsPort | toString) $ | quote }}
@@ -24,6 +24,10 @@ data:
   BOOT_SERVICE_STORAGE_TYPE: {{ tpl .Values.bootService.storageType $ | quote }}
   BOOT_SERVICE_HSM_SYNC_ENABLED: {{ tpl (.Values.bootService.hsmSyncEnabled | toString) $ | quote }}
   BOOT_SERVICE_HSM_SYNC_INTERVAL: {{ tpl (.Values.bootService.hsmSyncInterval | toString) $ | quote }}
+  TOKENSMITH_AUTHZ_MODE: {{ tpl .Values.bootService.authzMode $ | quote }}
+  TOKENSMITH_CASBIN_MODEL: {{ printf "%s/model.conf" .Values.bootService.authzPolicyDir | quote }}
+  TOKENSMITH_CASBIN_POLICY: {{ printf "%s/policy.csv" .Values.bootService.authzPolicyDir | quote }}
+  TOKENSMITH_CASBIN_GROUPING: {{ printf "%s/grouping.csv" .Values.bootService.authzPolicyDir | quote }}
   {{- range $key, $value := .Values.bootService.extraEnvConfigs }}
   {{ tpl $key $ }}: {{ tpl $value $ | quote }}
   {{- end }}
