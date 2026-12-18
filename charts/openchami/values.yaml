@@ -568,6 +568,9 @@ tokensmith:
 
 # Boot-Service configuration
 bootService:
+  # -- Enable boot-service
+  # @section -- boot-service
+  enable: true
   # -- Number of replicas
   # @section -- boot-service
   replicaCount: 1
@@ -791,6 +794,9 @@ bootService:
 
 # Metadata-Service configuration
 metadataService:
+  # -- Enable metadata-service
+  # @section -- metadata-service
+  enable: true
   # -- Number of replicas
   # @section -- metadata-service
   replicaCount: 1

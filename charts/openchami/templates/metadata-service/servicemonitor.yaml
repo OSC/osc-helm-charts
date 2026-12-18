@@ -1,4 +1,4 @@
-{{- if and .Values.metadataService.enableMetrics .Values.metadataService.metrics.serviceMonitor.enable }}
+{{- if and .Values.metadataService.enable .Values.metadataService.enableMetrics .Values.metadataService.metrics.serviceMonitor.enable }}
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor

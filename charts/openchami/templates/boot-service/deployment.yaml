@@ -1,3 +1,4 @@
+{{- if .Values.bootService.enable }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -239,3 +240,4 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+{{- end }}

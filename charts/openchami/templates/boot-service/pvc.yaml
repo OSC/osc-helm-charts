@@ -1,5 +1,5 @@
 ---
-{{- if .Values.bootService.persistence.enable }}
+{{- if and .Values.bootService.enable .Values.bootService.persistence.enable }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

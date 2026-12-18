@@ -1,5 +1,5 @@
 ---
-{{- if .Values.metadataService.persistence.enable }}
+{{- if and .Values.metadataService.enable .Values.metadataService.persistence.enable }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

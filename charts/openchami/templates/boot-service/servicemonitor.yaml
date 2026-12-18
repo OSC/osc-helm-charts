@@ -1,4 +1,4 @@
-{{- if and .Values.bootService.enableMetrics .Values.bootService.metrics.serviceMonitor.enable }}
+{{- if and .Values.bootService.enable .Values.bootService.enableMetrics .Values.bootService.metrics.serviceMonitor.enable }}
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor

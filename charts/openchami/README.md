@@ -240,6 +240,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| bootService.enable | bool | `true` | Enable boot-service |
 | bootService.replicaCount | int | `1` | Number of replicas |
 | bootService.image.registry | string | `"ghcr.io"` | Image registry |
 | bootService.image.repository | string | `"openchami/boot-service"` | Image repository (relative to registry) |
@@ -295,6 +296,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| metadataService.enable | bool | `true` | Enable metadata-service |
 | metadataService.replicaCount | int | `1` | Number of replicas |
 | metadataService.image.registry | string | `"ghcr.io"` | Image registry |
 | metadataService.image.repository | string | `"openchami/metadata-service"` | Image repository (relative to registry) |

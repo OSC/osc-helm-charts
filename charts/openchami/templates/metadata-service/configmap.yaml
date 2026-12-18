@@ -1,3 +1,4 @@
+{{- if .Values.metadataService.enable }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -31,3 +32,4 @@ data:
   {{- range $key, $value := .Values.metadataService.extraEnvConfigs }}
   {{ tpl $key $ }}: {{ tpl $value $ | quote }}
   {{- end }}
+{{- end }}

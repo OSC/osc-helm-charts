@@ -1,4 +1,4 @@
-{{- if .Values.metadataService.networkPolicy.enable }}
+{{- if and .Values.metadataService.enable .Values.metadataService.networkPolicy.enable }}
 ---
 kind: NetworkPolicy
 apiVersion: networking.k8s.io/v1

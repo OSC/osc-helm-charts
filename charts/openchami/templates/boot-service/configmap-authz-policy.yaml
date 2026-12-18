@@ -1,3 +1,4 @@
+{{- if .Values.bootService.enable }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -130,3 +131,4 @@ data:
     [matchers]
     m = g(r.sub, p.sub) && r.obj == p.obj && r.act == p.act
     {{- end }}
+{{- end }}

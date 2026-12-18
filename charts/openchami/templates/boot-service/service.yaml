@@ -1,3 +1,4 @@
+{{- if .Values.bootService.enable }}
 ---
 apiVersion: v1
 kind: Service
@@ -52,4 +53,5 @@ spec:
   selector:
     app: boot-service
     {{- include "openchami.selectorLabels" . | nindent 4 }}
+{{- end }}
 {{- end }}

@@ -1,3 +1,4 @@
+{{- if or .Values.bootService.enable .Values.metadataService.enable }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -27,6 +28,7 @@ spec:
   - host: {{ required "Ingress host is required" (tpl .Values.ingress.host $) | quote }}
     http:
       paths:
+      {{- if .Values.bootService.enable }}
       - path: /boot-service(/|$)(.*)
         pathType: ImplementationSpecific
         backend:
@@ -34,6 +36,8 @@ spec:
             name: boot-service
             port:
               number: {{ .Values.bootService.service.port }}
+      {{- end }}
+      {{- if .Values.metadataService.enable }}
       - path: /metadata-service(/|$)(.*)
         pathType: ImplementationSpecific
         backend:
@@ -41,3 +45,5 @@ spec:
             name: metadata-service
             port:
               number: {{ .Values.metadataService.service.port }}
+      {{- end }}
+{{- end }}
