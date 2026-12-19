@@ -57,7 +57,7 @@ spec:
               BACKUP_DIR="/backup"
               mkdir -p "${BACKUP_DIR}"
               
-              {{- if .Values.bootService.persistence.enable }}
+              {{- if and .Values.bootService.enable .Values.bootService.persistence.enable }}
               echo "Backing up boot-service data..."
               BACKUP_FILE="${BACKUP_DIR}/backup-boot-service-${TIMESTAMP}.tar.gz"
               tar -czf "${BACKUP_FILE}" -C /source-boot-service .
@@ -65,7 +65,7 @@ spec:
               echo "Created and verified ${BACKUP_FILE}"
               {{- end }}
               
-              {{- if .Values.metadataService.persistence.enable }}
+              {{- if and .Values.metadataService.enable .Values.metadataService.persistence.enable }}
               echo "Backing up metadata-service data..."
               BACKUP_FILE="${BACKUP_DIR}/backup-metadata-service-${TIMESTAMP}.tar.gz"
               tar -czf "${BACKUP_FILE}" -C /source-metadata-service .
@@ -86,12 +86,12 @@ spec:
               
               echo "Backup complete."
             volumeMounts:
-            {{- if .Values.bootService.persistence.enable }}
+            {{- if and .Values.bootService.enable .Values.bootService.persistence.enable }}
             - name: source-boot-service
               mountPath: /source-boot-service
               readOnly: true
             {{- end }}
-            {{- if .Values.metadataService.persistence.enable }}
+            {{- if and .Values.metadataService.enable .Values.metadataService.persistence.enable }}
             - name: source-metadata-service
               mountPath: /source-metadata-service
               readOnly: true
@@ -110,12 +110,12 @@ spec:
               {{- toYaml . | nindent 14 }}
             {{- end }}
           volumes:
-          {{- if .Values.bootService.persistence.enable }}
+          {{- if and .Values.bootService.enable .Values.bootService.persistence.enable }}
           - name: source-boot-service
             persistentVolumeClaim:
               claimName: {{ include "openchami.fullname" . }}-boot-service
           {{- end }}
-          {{- if .Values.metadataService.persistence.enable }}
+          {{- if and .Values.metadataService.enable .Values.metadataService.persistence.enable }}
           - name: source-metadata-service
             persistentVolumeClaim:
               claimName: {{ include "openchami.fullname" . }}-metadata-service
