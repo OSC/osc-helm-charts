@@ -1,7 +1,6 @@
 global:
   oscServiceAccount: nobody
   imagePullSecret:
-    create: true
     password: IMAGE-PULL-PASSWORD
   ingress:
     host: test-api.example.com
@@ -11,9 +10,6 @@ global:
   storageClass: standard
   silo:
     defaultBucket: test
-osc-common:
-  imagePullSecret:
-    create: true
 silo:
   resources:
     limits:

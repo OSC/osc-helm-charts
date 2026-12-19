@@ -11,5 +11,5 @@ dependencies:
     version: 7.3.5
     repository: oci://ghcr.io/pgsty/charts
   - name: osc-common
-    version: 0.18.1
-    repository: https://osc.github.io/osc-helm-charts
+    version: 0.20.1
+    repository: oci://ghcr.io/osc/charts

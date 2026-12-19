@@ -14,7 +14,7 @@ A Helm chart for silo
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://osc.github.io/osc-helm-charts | osc-common | 0.18.1 |
+| oci://ghcr.io/osc/charts | osc-common | 0.20.1 |
 | oci://ghcr.io/pgsty/charts | silo | 7.3.5 |
 
 ## Usage

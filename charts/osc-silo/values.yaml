@@ -8,7 +8,7 @@ global:
   nodeSelectorRole: webservices
   imagePullSecret:
     # @ignored
-    create: false
+    create: true
     # @ignored
     name: osc-registry
     # @ignored
@@ -75,7 +75,7 @@ silo:
     tag: '{{ .Values.image.tag }}'
   # @ignored
   imagePullSecrets:
-    - name: '{{ include "osc.common.imagePullSecret.name" . }}'
+    - name: silo-osc-registry
   # @ignored
   mode: standalone
   # @ignored
@@ -320,7 +320,8 @@ osc-common:
   nameOverride: silo
   fullnameOverride: silo
   imagePullSecret:
-    create: false
+    create: true
+    name: silo-osc-registry
   keycloakClient:
     enable: true
     useGlobal: false
