@@ -1,0 +1,22 @@
+{{- if .Values.coredhcp.enable }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: coredhcp-pod-wait
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: coredhcp
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+subjects:
+- kind: ServiceAccount
+  name: {{ printf "%s-coredhcp" (include "openchami.fullname" .) | quote }}
+  namespace: {{ .Release.Namespace }}
+roleRef:
+  kind: Role
+  name: pod-wait
+  apiGroup: rbac.authorization.k8s.io
+{{- end }}

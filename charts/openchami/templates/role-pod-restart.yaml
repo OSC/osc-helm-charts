@@ -1,0 +1,14 @@
+# TODO: https://github.com/OpenCHAMI/tokensmith/issues/69
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-restart
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "openchami.labels" . | nindent 4 }}
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["metadata-service", "boot-service"]
+    verbs: ["get", "watch", "list", "patch"]

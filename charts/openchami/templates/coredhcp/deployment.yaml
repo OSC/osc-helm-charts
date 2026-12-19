@@ -1,0 +1,110 @@
+{{- if .Values.coredhcp.enable }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coredhcp
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: coredhcp
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+spec:
+  replicas: {{ .Values.coredhcp.replicaCount }}
+  selector:
+    matchLabels:
+      app: coredhcp
+      {{- include "openchami.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: coredhcp
+        {{- include "openchami.selectorLabels" . | nindent 8 }}
+        {{- with .Values.commonLabels }}
+        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- end }}
+      annotations:
+        checksum/configmap: {{ pick (include (print $.Template.BasePath "/coredhcp/configmap.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+    spec:
+      serviceAccountName: {{ printf "%s-coredhcp" (include "openchami.fullname" .) | quote }}
+      {{- $imagePullSecrets := include "openchami.imagePullSecrets" (dict "component" "coredhcp" "Context" $) }}
+      {{- if $imagePullSecrets }}
+      imagePullSecrets:
+        {{- $imagePullSecrets | nindent 8 }}
+      {{- end }}
+      {{- with .Values.coredhcp.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: pod-wait
+          image: {{ include "openchami.image" (dict "image" .Values.kubeInit.image "context" $) }}
+          imagePullPolicy: {{ .Values.kubeInit.image.pullPolicy }}
+          command:
+            - /bin/bash
+            - -c
+            - |
+              echo "Wait for smd"
+              kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app=smd --timeout=300s
+              echo "Wait for boot-service"
+              kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app=boot-service --timeout=300s
+          {{- with .Values.kubeInit.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.kubeInit.resources | nindent 12 }}
+      containers:
+        - name: coredhcp
+          image: {{ include "openchami.image" (dict "image" .Values.coredhcp.image "context" $) }}
+          imagePullPolicy: {{ .Values.coredhcp.image.pullPolicy }}
+          {{- with .Values.coredhcp.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: dhcp
+              containerPort: 67
+              protocol: UDP
+            - name: tftp
+              containerPort: 69
+              protocol: UDP
+          volumeMounts:
+            - name: config
+              mountPath: /etc/coredhcp/config.yaml
+              subPath: coredhcp.yaml
+              readOnly: true
+            {{- if .Values.mtls.enable }}
+            - name: openchami-ca
+              mountPath: /etc/openchami-tls
+              readOnly: true
+            {{- end }}
+          resources:
+            {{- toYaml .Values.coredhcp.resources | nindent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "openchami.fullname" . }}-coredhcp-config
+        {{- if .Values.mtls.enable }}
+        - name: openchami-ca
+          secret:
+            secretName: {{ include "openchami.fullname" . }}-ca-secret
+            items:
+              - key: tls.crt
+                path: ca.crt
+        {{- end }}
+      {{- with .Values.coredhcp.nodeSelector }}
+      nodeSelector:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
+      {{- with .Values.coredhcp.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.coredhcp.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}
