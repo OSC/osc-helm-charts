@@ -326,7 +326,7 @@ ingress:
   # @section -- ingress
   # @default -- Site specific
   annotations:
-    prometheus.io/probe_path: /boot-service/health
+    prometheus.io/probe_path: /metadata-service/health
   # -- Ingress annotations for all Ingress resources
   # @section -- ingress
   # @default -- Site specific
