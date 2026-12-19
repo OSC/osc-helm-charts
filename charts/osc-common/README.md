@@ -1,6 +1,6 @@
 # osc-common
 
-![Version: 0.20.0](https://img.shields.io/badge/Version-0.20.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
+![Version: 0.20.1](https://img.shields.io/badge/Version-0.20.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
 
 OSC common Helm Chart
 
@@ -122,6 +122,7 @@ global:
 | keycloakClient.configMap.envVarKeys | Use env var keys in the configmap | `true` |
 | keycloakClient.configMap.keyPrefix | Key prefix in the configmap | `""` |
 | imagePullSecret.create | Create the image pull secret | `true` |
+| imagePullSecret.name | The name of the image pull secret | global.imagePullSecret.name |
 | rbac.create | Create common RBAC when global items defined | `true` |
 | oauth2-proxy.enable | Enable oauth2-proxy | false |
 | oauth2-proxy.image.registry | The OSC registry | The OSC registry hostname |
