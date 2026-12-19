@@ -1,0 +1,52 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "openchami.fullname" . }}-smd-authz-policy
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: smd
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+data:
+  policy.csv: |
+    {{- if .Values.smd.authzPolicy }}
+    {{- tpl .Values.smd.authzPolicy $ | nindent 4 }}
+    {{- else }}
+    p, role:viewer, /*, read
+
+    p, role:operator, /*, read
+    p, role:operator, /*, write
+
+    p, role:service, /*, read
+    p, role:service, /*, write
+
+    p, role:admin, /*, read
+    p, role:admin, /*, write
+    p, role:admin, /*, delete
+    {{- end }}
+  grouping.csv: |
+    {{- tpl .Values.smd.authzGrouping $ | nindent 4 }}
+  model.conf: |
+    {{- if .Values.smd.authzModel }}
+    {{- tpl .Values.smd.authzModel $ | nindent 4 }}
+    {{- else }}
+    [request_definition]
+    r = sub, obj, act
+
+    [policy_definition]
+    p = sub, obj, act
+
+    [role_definition]
+    g = _, _
+
+    [policy_effect]
+    e = some(where (p.eft == allow))
+
+    [matchers]
+    # obj is expected to be a normalized URL path. keyMatch2 allows patterns like:
+    #   /v1/nodes/:id
+    m = g(r.sub, p.sub) && keyMatch2(r.obj, p.obj) && r.act == p.act
+    {{- end }}
