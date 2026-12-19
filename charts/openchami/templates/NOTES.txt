@@ -8,8 +8,12 @@ Base URL: https://{{ tpl .Values.ingress.host $ }}
 Component Endpoints:
   - SMD API:          https://{{ tpl .Values.ingress.host $ }}/hsm/v2
   - Tokensmith:       https://{{ tpl .Values.ingress.host $ }}/tokensmith
+{{- if .Values.bootService.enable }}
   - Boot Service:     https://{{ tpl .Values.ingress.host $ }}/boot-service
+{{- end }}
+{{- if .Values.metadataService.enable }}
   - Metadata Service: https://{{ tpl .Values.ingress.host $ }}/metadata-service
+{{- end }}
 {{- if .Values.coredhcp.enable }}
   - coredhcp:         {{ .Values.coredhcp.service.loadBalancerIP }}:{{ .Values.coredhcp.service.port | default 67 }} 
 {{- end }}
@@ -25,8 +29,12 @@ Test SMD readiness:
 Test Tokensmith health:
   curl -k https://{{ tpl .Values.ingress.host $ }}/tokensmith/health
 
+{{- if .Values.bootService.enable }}
 Test Boot-Service health:
   curl -k https://{{ tpl .Values.ingress.host $ }}/boot-service/health
+{{- end }}
 
+{{- if .Values.metadataService.enable }}
 Test Metadata-Service health:
   curl -k https://{{ tpl .Values.ingress.host $ }}/metadata-service/health
+{{- end }}
