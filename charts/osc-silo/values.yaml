@@ -8,7 +8,7 @@ global:
   nodeSelectorRole: webservices
   imagePullSecret:
     # @ignored
-    create: false
+    create: true
     # @ignored
     name: osc-registry
     # @ignored
@@ -66,7 +66,7 @@ silo:
     # @ignored
     repository: '{{ .Values.global.imagePullSecret.registry }}/kubernetes/pgsty/silo'
     # -- silo image tag
-    tag: RELEASE.2026-11-12T00-00-00Z
+    tag: RELEASE.2026-12-16T00-00-00Z
   mcImage:
     # @ignored
     repository: '{{ .Values.global.imagePullSecret.registry }}/kubernetes/pgsty/mc'
@@ -75,7 +75,7 @@ silo:
     tag: '{{ .Values.image.tag }}'
   # @ignored
   imagePullSecrets:
-    - name: '{{ include "osc.common.imagePullSecret.name" . }}'
+    - name: silo-osc-registry
   # @ignored
   mode: standalone
   # @ignored
@@ -92,6 +92,8 @@ silo:
   rootUser: '{{ .Values.global.silo.rootUser }}'
   # @ignored
   rootPassword: '{{ .Values.global.silo.rootPassword }}'
+  # @ignored
+  tplRootCredentials: true
   # @ignored
   persistence:
     enabled: true
@@ -318,7 +320,8 @@ osc-common:
   nameOverride: silo
   fullnameOverride: silo
   imagePullSecret:
-    create: false
+    create: true
+    name: silo-osc-registry
   keycloakClient:
     enable: true
     useGlobal: false
