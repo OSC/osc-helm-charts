@@ -77,7 +77,7 @@ osc.edu/role
 {{- end -}}
 
 {{- define "osc.common.imagePullSecret.name" }}
-{{- .Values.global.imagePullSecret.name }}
+{{- (.Values.imagePullSecret).name | default .Values.global.imagePullSecret.name }}
 {{- end }}
 
 {{- define "osc.common.imagePullSecret" }}

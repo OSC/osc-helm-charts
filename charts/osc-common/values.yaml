@@ -164,6 +164,9 @@ keycloakClient:
 imagePullSecret:
   # -- Create the image pull secret
   create: true
+  # -- The name of the image pull secret
+  # @default -- global.imagePullSecret.name
+  name: ""
 
 rbac:
   # -- Create common RBAC when global items defined
