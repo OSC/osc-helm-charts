@@ -1,6 +1,6 @@
 # osc-silo
 
-![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: RELEASE.2026-11-12T00-00-00Z](https://img.shields.io/badge/AppVersion-RELEASE.2026--11--12T00--00--00Z-informational?style=flat-square)
+![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: RELEASE.2026-11-12T00-00-00Z](https://img.shields.io/badge/AppVersion-RELEASE.2026--11--12T00--00--00Z-informational?style=flat-square)
 
 A Helm chart for silo
 
@@ -15,7 +15,7 @@ A Helm chart for silo
 | Repository | Name | Version |
 |------------|------|---------|
 | https://osc.github.io/osc-helm-charts | osc-common | 0.18.1 |
-| oci://docker-registry.osc.edu/kubernetes/pgsty | silo | 7.0.5-osc-r1 |
+| oci://ghcr.io/pgsty/charts | silo | 7.3.5 |
 
 ## Usage
 
@@ -78,7 +78,7 @@ global:
 | global.silo.defaultBucketPolicy | string | `"none"` | Default bucket policy |
 | global.silo.adminGroups | list | `["sysstf"]` | Admin groups for silo |
 | global.silo.policies | list | `[]` | Additional silo policies |
-| silo.image.tag | string | `"RELEASE.2026-11-12T00-00-00Z"` | silo image tag |
+| silo.image.tag | string | `"RELEASE.2026-12-16T00-00-00Z"` | silo image tag |
 | silo.mcImage.tag | string | Same as silo.image.tag | silo mc image tag |
 | silo.users | list | Create a single readwrite user | Additional users |
 | silo.svcaccts | list | `[]` | Additional service accounts |
