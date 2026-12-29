@@ -698,6 +698,7 @@ bootService:
     privileged: false
   # -- Startup probe configuration
   # @section -- boot-service
+  # @default -- Site specific
   startupProbe:
     initialDelaySeconds: 5
     periodSeconds: 5
@@ -705,25 +706,33 @@ bootService:
     failureThreshold: 30
   # -- Liveness probe configuration
   # @section -- boot-service
+  # @default -- Site specific
   livenessProbe:
     periodSeconds: 10
     timeoutSeconds: 5
     failureThreshold: 3
   # -- Readiness probe configuration
   # @section -- boot-service
+  # @default -- Site specific
   readinessProbe:
     periodSeconds: 5
     timeoutSeconds: 5
     failureThreshold: 3
-  # -- Tokensmith bootstrap init container configuration
-  # @section -- boot-service
   initContainer:
     resources:
       limits:
+        # -- boot-service init cpu limit
+        # @section -- boot-service
         cpu: 1
+        # -- boot-service init memory limit
+        # @section -- boot-service
         memory: 256Mi
       requests:
+        # -- boot-service init cpu request
+        # @section -- boot-service
         cpu: 100m
+        # -- boot-service init memory request
+        # @section -- boot-service
         memory: 64Mi
   # -- Node selector for pod assignment
   # @section -- boot-service
@@ -912,6 +921,7 @@ metadataService:
   # -- Startup probe configuration
   # @default -- Site specific
   # @section -- metadata-service
+  # @default -- Site specific
   startupProbe:
     initialDelaySeconds: 5
     periodSeconds: 5
@@ -919,25 +929,33 @@ metadataService:
     failureThreshold: 30
   # -- Liveness probe configuration
   # @section -- metadata-service
+  # @default -- Site specific
   livenessProbe:
     periodSeconds: 10
     timeoutSeconds: 5
     failureThreshold: 3
   # -- Readiness probe configuration
   # @section -- metadata-service
+  # @default -- Site specific
   readinessProbe:
     periodSeconds: 5
     timeoutSeconds: 5
     failureThreshold: 3
-  # -- Tokensmith bootstrap init container configuration
-  # @section -- metadata-service
   initContainer:
     resources:
       limits:
+        # -- metadata-service init cpu limit
+        # @section -- metadata-service
         cpu: 1
+        # -- metadata-service init memory limit
+        # @section -- metadata-service
         memory: 256Mi
       requests:
+        # -- metadata-service init cpu request
+        # @section -- metadata-service
         cpu: 100m
+        # -- metadata-service init memory request
+        # @section -- metadata-service
         memory: 64Mi
   # -- Node selector for pod assignment
   # @section -- metadata-service
@@ -1056,6 +1074,7 @@ coredhcp:
   domain: ""
   # -- Hostname rules
   # @section -- coredhcp
+  # @default -- nid, bmc and hostname defaults
   hostnameRules:
     - type:Node,hostname:nid{04d}
     - type:NodeBMC,hostname:bmc{04d}
@@ -1215,8 +1234,6 @@ backup:
   # @section -- backup
   # @default -- 14 copies
   retentionDays: 14
-  # -- Backup persistence configuration
-  # @section -- backup
   persistence:
     # -- Enable backup persistence
     # @section -- backup
@@ -1231,14 +1248,20 @@ backup:
     # -- Storage size for backup PVC
     # @section -- backup
     size: 10Gi
-  # -- Resource requirements for the backup container
-  # @section -- backup
   resources:
     limits:
+      # -- backup cpu limit
+      # @section -- backup
       cpu: 1
+      # -- backup memory limit
+      # @section -- backup
       memory: 512Mi
     requests:
+      # -- backup cpu request
+      # @section -- backup
       cpu: 250m
+      # -- backup memory request
+      # @section -- backup
       memory: 64Mi
   # -- Pod security context for backups
   # @default -- Non-root setup

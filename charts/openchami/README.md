@@ -1,6 +1,6 @@
 # openchami
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.2.1](https://img.shields.io/badge/AppVersion-v0.2.1-informational?style=flat-square)
+![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.2.1](https://img.shields.io/badge/AppVersion-v0.2.1-informational?style=flat-square)
 
 A Helm chart for OpenCHAMI
 
@@ -271,10 +271,13 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | bootService.resources.requests.memory | string | `"256Mi"` | boot-service memory request |
 | bootService.podSecurityContext | object | Non-root setup | Pod security context for boot-service |
 | bootService.securityContext | object | Non-root setup | Security context for boot-service container |
-| bootService.startupProbe | object | `{"failureThreshold":30,"initialDelaySeconds":5,"periodSeconds":5,"timeoutSeconds":5}` | Startup probe configuration |
-| bootService.livenessProbe | object | `{"failureThreshold":3,"periodSeconds":10,"timeoutSeconds":5}` | Liveness probe configuration |
-| bootService.readinessProbe | object | `{"failureThreshold":3,"periodSeconds":5,"timeoutSeconds":5}` | Readiness probe configuration |
-| bootService.initContainer | object | `{"resources":{"limits":{"cpu":1,"memory":"256Mi"},"requests":{"cpu":"100m","memory":"64Mi"}}}` | Tokensmith bootstrap init container configuration |
+| bootService.startupProbe | object | Site specific | Startup probe configuration |
+| bootService.livenessProbe | object | Site specific | Liveness probe configuration |
+| bootService.readinessProbe | object | Site specific | Readiness probe configuration |
+| bootService.initContainer.resources.limits.cpu | int | `1` | boot-service init cpu limit |
+| bootService.initContainer.resources.limits.memory | string | `"256Mi"` | boot-service init memory limit |
+| bootService.initContainer.resources.requests.cpu | string | `"100m"` | boot-service init cpu request |
+| bootService.initContainer.resources.requests.memory | string | `"64Mi"` | boot-service init memory request |
 | bootService.nodeSelector | object | Site specific values | Node selector for pod assignment |
 | bootService.affinity | object | `{}` | Affinity rules for pod scheduling |
 | bootService.tolerations | object | `{}` | Tolerations for pod scheduling |
@@ -324,9 +327,12 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | metadataService.podSecurityContext | object | Non-root setup | Pod security context for metadata-service |
 | metadataService.securityContext | object | Non-root setup | Security context for metadata-service container |
 | metadataService.startupProbe | object | Site specific | Startup probe configuration |
-| metadataService.livenessProbe | object | `{"failureThreshold":3,"periodSeconds":10,"timeoutSeconds":5}` | Liveness probe configuration |
-| metadataService.readinessProbe | object | `{"failureThreshold":3,"periodSeconds":5,"timeoutSeconds":5}` | Readiness probe configuration |
-| metadataService.initContainer | object | `{"resources":{"limits":{"cpu":1,"memory":"256Mi"},"requests":{"cpu":"100m","memory":"64Mi"}}}` | Tokensmith bootstrap init container configuration |
+| metadataService.livenessProbe | object | Site specific | Liveness probe configuration |
+| metadataService.readinessProbe | object | Site specific | Readiness probe configuration |
+| metadataService.initContainer.resources.limits.cpu | int | `1` | metadata-service init cpu limit |
+| metadataService.initContainer.resources.limits.memory | string | `"256Mi"` | metadata-service init memory limit |
+| metadataService.initContainer.resources.requests.cpu | string | `"100m"` | metadata-service init cpu request |
+| metadataService.initContainer.resources.requests.memory | string | `"64Mi"` | metadata-service init memory request |
 | metadataService.nodeSelector | object | Site specific values | Node selector for pod assignment |
 | metadataService.affinity | object | `{}` | Affinity rules for pod scheduling |
 | metadataService.tolerations | object | `{}` | Tolerations for pod scheduling |
@@ -362,7 +368,7 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | coredhcp.ipxeUriV6 | string | `"http://[fd00:100::254]:8081/bootscript"` | iPXE boot script URI (IPv6) |
 | coredhcp.singlePort | bool | `false` | Single port mode for TFTP |
 | coredhcp.domain | string | `""` | Domain suffix for hostnames |
-| coredhcp.hostnameRules | list | `["type:Node,hostname:nid{04d}","type:NodeBMC,hostname:bmc{04d}","type:HSNSwitch,hostname:{id}"]` | Hostname rules |
+| coredhcp.hostnameRules | list | nid, bmc and hostname defaults | Hostname rules |
 | coredhcp.dhcpv6Enable | bool | `false` | Enable DHCPv6 |
 | coredhcp.dhcpv6ServerId | string | `"LL 00:de:ad:be:ef:00"` | DHCPv6 server ID (DUID) |
 | coredhcp.dhcpv6Dns | list | `["fd00:100::254","2001:4860:4860::8888"]` | DHCPv6 DNS servers |
@@ -412,12 +418,14 @@ kubectl get secret tokensmith-admin-token -n <namespace> -o jsonpath='{.data.acc
 | backup.image.pullPolicy | string | `"IfNotPresent"` | Backup image pull policy |
 | backup.imagePullSecrets | list | `[]` | Image pull secrets for backup image, can also set in global.imagePullSecrets |
 | backup.retentionDays | int | 14 copies | Retention period for backups (number of copies to keep) |
-| backup.persistence | object | `{"accessMode":"ReadWriteMany","enable":true,"size":"10Gi","storageClass":"{{ .Values.global.storageClass }}"}` | Backup persistence configuration |
 | backup.persistence.enable | bool | `true` | Enable backup persistence |
 | backup.persistence.storageClass | string | Site specific | Storage class for backup PVC |
 | backup.persistence.accessMode | string | `"ReadWriteMany"` | Access mode for backup PVC |
 | backup.persistence.size | string | `"10Gi"` | Storage size for backup PVC |
-| backup.resources | object | `{"limits":{"cpu":1,"memory":"512Mi"},"requests":{"cpu":"250m","memory":"64Mi"}}` | Resource requirements for the backup container |
+| backup.resources.limits.cpu | int | `1` | backup cpu limit |
+| backup.resources.limits.memory | string | `"512Mi"` | backup memory limit |
+| backup.resources.requests.cpu | string | `"250m"` | backup cpu request |
+| backup.resources.requests.memory | string | `"64Mi"` | backup memory request |
 | backup.podSecurityContext | object | Non-root setup | Pod security context for backups |
 | backup.securityContext | object | Non-root setup | Security context for backup container |
 | backup.nodeSelector | object | Site specific values | Node selector for backup pod assignment |
