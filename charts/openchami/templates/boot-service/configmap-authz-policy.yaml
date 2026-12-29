@@ -1,0 +1,134 @@
+{{- if .Values.bootService.enable }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "openchami.fullname" . }}-boot-service-authz-policy
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: smd
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+data:
+  policy.csv: |
+    {{- if .Values.bootService.authzPolicy }}
+    {{- tpl .Values.bootService.authzPolicy $ | nindent 4 }}
+    {{- else }}
+    # BMC
+    p, role:viewer, /bmcs, GET
+    p, role:viewer, /bmcs/{uid}, GET
+
+    p, role:editor, /bmcs, GET
+    p, role:editor, /bmcs/{uid}, GET
+    p, role:editor, /bmcs, POST
+    p, role:editor, /bmcs/{uid}, PUT
+    p, role:editor, /bmcs/{uid}, PATCH
+    p, role:editor, /bmcs/{uid}/status, PUT
+    p, role:editor, /bmcs/{uid}/status, PATCH
+
+    p, role:admin, /bmcs, GET
+    p, role:admin, /bmcs/{uid}, GET
+    p, role:admin, /bmcs, POST
+    p, role:admin, /bmcs/{uid}, PUT
+    p, role:admin, /bmcs/{uid}, PATCH
+    p, role:admin, /bmcs/{uid}, DELETE
+    p, role:admin, /bmcs/{uid}/status, PUT
+    p, role:admin, /bmcs/{uid}/status, PATCH
+
+    # BootConfiguration
+    p, role:viewer, /bootconfigurations, GET
+    p, role:viewer, /bootconfigurations/{uid}, GET
+
+    p, role:editor, /bootconfigurations, GET
+    p, role:editor, /bootconfigurations/{uid}, GET
+    p, role:editor, /bootconfigurations, POST
+    p, role:editor, /bootconfigurations/{uid}, PUT
+    p, role:editor, /bootconfigurations/{uid}, PATCH
+    p, role:editor, /bootconfigurations/{uid}/status, PUT
+    p, role:editor, /bootconfigurations/{uid}/status, PATCH
+
+    p, role:admin, /bootconfigurations, GET
+    p, role:admin, /bootconfigurations/{uid}, GET
+    p, role:admin, /bootconfigurations, POST
+    p, role:admin, /bootconfigurations/{uid}, PUT
+    p, role:admin, /bootconfigurations/{uid}, PATCH
+    p, role:admin, /bootconfigurations/{uid}, DELETE
+    p, role:admin, /bootconfigurations/{uid}/status, PUT
+    p, role:admin, /bootconfigurations/{uid}/status, PATCH
+
+    # Node
+    p, role:viewer, /nodes, GET
+    p, role:viewer, /nodes/{uid}, GET
+
+    p, role:editor, /nodes, GET
+    p, role:editor, /nodes/{uid}, GET
+    p, role:editor, /nodes, POST
+    p, role:editor, /nodes/{uid}, PUT
+    p, role:editor, /nodes/{uid}, PATCH
+    p, role:editor, /nodes/{uid}/status, PUT
+    p, role:editor, /nodes/{uid}/status, PATCH
+
+    p, role:admin, /nodes, GET
+    p, role:admin, /nodes/{uid}, GET
+    p, role:admin, /nodes, POST
+    p, role:admin, /nodes/{uid}, PUT
+    p, role:admin, /nodes/{uid}, PATCH
+    p, role:admin, /nodes/{uid}, DELETE
+    p, role:admin, /nodes/{uid}/status, PUT
+    p, role:admin, /nodes/{uid}/status, PATCH
+
+    # Add deployment-specific tuples below.
+
+    # Boot parameters expose BootConfiguration data through the boot API, so grant
+    # them to the same roles. /bootscript is public and bypasses AuthZ.
+
+    p, role:viewer, /bootparameters, GET
+    p, role:viewer, /boot/v1/bootparameters, GET
+
+    p, role:editor, /bootparameters, GET
+    p, role:editor, /bootparameters, POST
+    p, role:editor, /bootparameters, PUT
+    p, role:editor, /boot/v1/bootparameters, GET
+    p, role:editor, /boot/v1/bootparameters, POST
+    p, role:editor, /boot/v1/bootparameters, PUT
+    p, role:editor, /boot/v1/bootparameters, PATCH
+
+    p, role:admin, /bootparameters, GET
+    p, role:admin, /bootparameters, POST
+    p, role:admin, /bootparameters, PUT
+    p, role:admin, /bootparameters, DELETE
+    p, role:admin, /boot/v1/bootparameters, GET
+    p, role:admin, /boot/v1/bootparameters, POST
+    p, role:admin, /boot/v1/bootparameters, PUT
+    p, role:admin, /boot/v1/bootparameters, PATCH
+    p, role:admin, /boot/v1/bootparameters, DELETE
+    {{- end }}
+  grouping.csv: |
+    {{- if .Values.bootService.authzGrouping }}
+    {{- tpl .Values.bootService.authzGrouping $ | nindent 4 }}
+    {{- else }}
+    g, role:editor, role:viewer
+    g, role:admin, role:editor
+    {{- end }}
+  model.conf: |
+    {{- if .Values.bootService.authzModel }}
+    {{- tpl .Values.bootService.authzModel $ | nindent 4 }}
+    {{- else }}
+    [request_definition]
+    r = sub, obj, act
+
+    [policy_definition]
+    p = sub, obj, act
+
+    [role_definition]
+    g = _, _
+
+    [policy_effect]
+    e = some(where (p.eft == allow))
+
+    [matchers]
+    m = g(r.sub, p.sub) && r.obj == p.obj && r.act == p.act
+    {{- end }}
+{{- end }}

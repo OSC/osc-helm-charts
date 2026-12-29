@@ -1,0 +1,194 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smd
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: smd
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+  {{- with .Values.smd.deploymentAnnotations }}
+  annotations:
+    {{- tpl (toYaml .) $ | nindent 4 }}
+  {{- end }}
+spec:
+  replicas: {{ .Values.smd.replicaCount }}
+  selector:
+    matchLabels:
+      app: smd
+      {{- include "openchami.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: smd
+        {{- include "openchami.selectorLabels" . | nindent 8 }}
+        {{- with .Values.commonLabels }}
+        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- end }}
+      annotations:
+        checksum/configmap-env: {{ pick (include (print $.Template.BasePath "/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/smd-env: {{ pick (include (print $.Template.BasePath "/smd/configmap-env.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/smd-authz-policy: {{ pick (include (print $.Template.BasePath "/smd/configmap-authz-policy.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+        checksum/secret: {{ pick (include (print $.Template.BasePath "/smd/secret.yaml") . | fromYaml) "data" | toYaml | sha256sum }}
+    spec:
+      serviceAccountName: {{ printf "%s-smd" (include "openchami.fullname" .) | quote }}
+      {{- $imagePullSecrets := include "openchami.imagePullSecrets" (dict "component" "smd" "Context" $) }}
+      {{- if $imagePullSecrets }}
+      imagePullSecrets:
+        {{- $imagePullSecrets | nindent 8 }}
+      {{- end }}
+      {{- with .Values.smd.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: pod-wait
+          image: {{ include "openchami.image" (dict "image" .Values.kubeInit.image "context" $) }}
+          imagePullPolicy: {{ .Values.kubeInit.image.pullPolicy }}
+          command:
+            - /bin/bash
+            - -c
+            - |
+              echo "Wait for postgresql"
+              kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app.kubernetes.io/name=postgresql -l app.kubernetes.io/component=primary --timeout=300s
+              echo "Wait for tokensmith"
+              kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app=tokensmith --timeout=300s
+          {{- with .Values.kubeInit.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.kubeInit.resources | nindent 12 }}
+        - name: smd-init
+          image: {{ include "openchami.image" (dict "image" .Values.smd.image "context" $) }}
+          imagePullPolicy: {{ .Values.smd.image.pullPolicy }}
+          command: ["/smd-init"]
+          {{- with .Values.smd.extraEnv }}
+          env:
+            {{- tpl (toYaml .) $ | nindent 12 }}
+          {{- end }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-env
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-smd-env
+            - secretRef:
+                name: {{ include "openchami.fullname" . }}-smd-secrets
+          {{- with .Values.smd.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.smd.initContainer.resources | nindent 12 }}
+      containers:
+        - name: smd
+          image: {{ include "openchami.image" (dict "image" .Values.smd.image "context" $) }}
+          imagePullPolicy: {{ .Values.smd.image.pullPolicy }}
+          {{- with .Values.smd.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: smd
+              containerPort: {{ .Values.smd.containerPort }}
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /hsm/v2/service/ready
+              port: {{ .Values.smd.containerPort }}
+              {{- if .Values.mtls.enable }}
+              scheme: HTTPS
+              {{- end }}
+            {{- toYaml .Values.smd.startupProbe | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /hsm/v2/service/ready
+              port: {{ .Values.smd.containerPort }}
+              {{- if .Values.mtls.enable }}
+              scheme: HTTPS
+              {{- end }}
+            {{- toYaml .Values.smd.livenessProbe | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /hsm/v2/service/ready
+              port: {{ .Values.smd.containerPort }}
+              {{- if .Values.mtls.enable }}
+              scheme: HTTPS
+              {{- end }}
+            {{- toYaml .Values.smd.readinessProbe | nindent 12 }}
+          {{- if or .Values.smd.extraArgs .Values.mtls.enable }}
+          # TODO: Support settig TLS via env vars
+          args:
+            - /smd
+            {{- if .Values.mtls.enable }}
+            - -tls-cert=$(SMD_TLS_CERT)
+            - -tls-key=$(SMD_TLS_KEY)
+            {{- end }}
+            {{- with .Values.smd.extraArgs }}
+            {{- tpl (toYaml .) $ | nindent 12 }}
+            {{- end }}
+          {{- end }}
+          env:
+            # TODO: Update upstream to accept this central env var
+            - name: SMD_JWKS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "openchami.fullname" . }}-env
+                  key: TOKENSMITH_JWKS_URL
+            # TODO: Update upstream to accept this central env var
+            - name: SMD_AUTH_ISSUER
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "openchami.fullname" . }}-env
+                  key: TOKENSMITH_URL
+          {{- with .Values.smd.extraEnv }}
+            {{- tpl (toYaml .) $ | nindent 12 }}
+          {{- end }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-env
+            - configMapRef:
+                name: {{ include "openchami.fullname" . }}-smd-env
+            - secretRef:
+                name: {{ include "openchami.fullname" . }}-smd-secrets
+          volumeMounts:
+            - name: authz-policy
+              mountPath: {{ printf "%s/policy.csv" .Values.smd.authzPolicyDir }}
+              subPath: policy.csv
+            - name: authz-policy
+              mountPath: {{ printf "%s/grouping.csv" .Values.smd.authzPolicyDir }}
+              subPath: grouping.csv
+            - name: authz-policy
+              mountPath: {{ printf "%s/model.conf" .Values.smd.authzPolicyDir }}
+              subPath: model.conf
+          {{- if .Values.mtls.enable }}
+            - name: openchami-tls
+              mountPath: /etc/openchami-tls
+              readOnly: true
+          {{- end }}
+          resources:
+            {{- toYaml .Values.smd.resources | nindent 12 }}
+      volumes:
+        - name: authz-policy
+          configMap:
+            name: {{ include "openchami.fullname" . }}-smd-authz-policy
+      {{- if .Values.mtls.enable }}
+        - name: openchami-tls
+          secret:
+            secretName: smd-mtls-tls
+      {{- end }}
+      {{- with .Values.smd.nodeSelector }}
+      nodeSelector:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
+      {{- with .Values.smd.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.smd.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

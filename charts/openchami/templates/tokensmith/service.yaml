@@ -1,0 +1,26 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: {{ .Release.Namespace }}
+  name: tokensmith
+  labels:
+    app: tokensmith
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+  {{- with .Values.tokensmith.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.tokensmith.service.type }}
+  ports:
+    - port: {{ .Values.tokensmith.service.port }}
+      targetPort: {{ .Values.tokensmith.containerPort }}
+      name: tokensmith
+      protocol: TCP
+  selector:
+    app: tokensmith
+    {{- include "openchami.selectorLabels" . | nindent 4 }}

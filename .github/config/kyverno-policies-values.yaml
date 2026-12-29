@@ -1,3 +1,10 @@
+allowImageVolumes:
+  appNames:
+    - prometheus
+    - postgresql
+    - minio
+    - silo
+    - openchami
 users:
   allowHostPaths:
     - /var/lib/sss/pipes

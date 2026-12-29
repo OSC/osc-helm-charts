@@ -1,0 +1,61 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "openchami.fullname" . }}-scripts
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "openchami.labels" . | nindent 4 }}
+    {{- with .Values.commonLabels }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+data:
+  bootstrap-token.sh: |
+    #!/bin/sh
+    set -e
+    SUBJECT="${1}"
+    if [ -z "$SUBJECT" ]; then
+      echo "Usage: $0 <subject>" >&2
+      exit 1
+    fi
+    echo "Generating bootstrap token for ${SUBJECT}"
+    TOKEN=$(/usr/local/bin/tokensmith bootstrap-token create \
+      --bootstrap-store ${TOKENSMITH_RFC8693_BOOTSTRAP_STORE} \
+      --subject "${SUBJECT}" \
+      --audience "${TOKENSMITH_TARGET_SERVICE}" \
+      --scopes "read" \
+      --ttl 10m \
+      --refresh-ttl 720h \
+      --output-format json | jq -r '.bootstrap_token')
+    echo "export TOKENSMITH_BOOTSTRAP_TOKEN=${TOKEN}" > /bootstrap-token/env.sh
+    echo "Bootstrap token written to /bootstrap-token/env.sh"
+  pod-restart.sh: |
+    #!/bin/sh
+    set -eu
+
+    DEPLOYMENT_NAME="$1"
+    INTERVAL_SECONDS="${RESTART_INTERVAL_SECONDS:-1814400}" # 21 days
+    NAMESPACE="${POD_NAMESPACE:-$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace)}"
+
+    echo "[restarter] Sleeping ${INTERVAL_SECONDS}s before restarting deployment/${DEPLOYMENT_NAME} in ${NAMESPACE}"
+    sleep "${INTERVAL_SECONDS}"
+
+    while true; do
+      # Get current day of week (1 = Monday, 7 = Sunday)
+      DAY_OF_WEEK=$(date +%u)
+
+      # Only restart on Saturday (6) or Sunday (7)
+      if [ "$DAY_OF_WEEK" -eq 6 ] || [ "$DAY_OF_WEEK" -eq 7 ]; then
+        echo "[restarter] Triggering rollout restart for deployment/${DEPLOYMENT_NAME} in ${NAMESPACE}"
+        if kubectl -n "${NAMESPACE}" rollout restart "deployment/${DEPLOYMENT_NAME}"; then
+          echo "[restarter] Rollout restart triggered; waiting for pod termination"
+          sleep 300
+        else
+          echo "[restarter] Rollout restart failed; retrying in 300s" >&2
+          sleep 300
+        fi
+      else
+        echo "[restarter] Today is weekday ${DAY_OF_WEEK}, skipping restart. Sleeping 12 hours."
+        sleep 43200
+      fi
+    done

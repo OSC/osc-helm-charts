@@ -1,0 +1,27 @@
+{{- if .Values.smd.networkPolicy.enable }}
+---
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: smd
+  labels:
+    app: smd
+    {{- include "openchami.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app: smd
+      {{- include "openchami.selectorLabels" . | nindent 6 }}
+  ingress:
+  - from:
+    - podSelector: {}
+    - namespaceSelector:
+        matchLabels:
+          app.kubernetes.io/name: {{ .Values.global.networkPolicy.ingressNamespace }}
+    - namespaceSelector:
+        matchLabels:
+          app.kubernetes.io/name: {{ .Values.global.networkPolicy.prometheusNamespace }}
+    ports:
+      - protocol: TCP
+        port: {{ .Values.smd.containerPort }}
+{{- end }}
