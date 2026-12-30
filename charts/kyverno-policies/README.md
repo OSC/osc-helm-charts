@@ -1,6 +1,6 @@
 # kyverno-policies
 
-![Version: 0.46.10](https://img.shields.io/badge/Version-0.46.10-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.16.4](https://img.shields.io/badge/AppVersion-v1.16.4-informational?style=flat-square)
+![Version: 0.47.0](https://img.shields.io/badge/Version-0.47.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.17.2](https://img.shields.io/badge/AppVersion-v1.17.2-informational?style=flat-square)
 
 OSC Kyverno policies deployment
 
@@ -14,8 +14,8 @@ OSC Kyverno policies deployment
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://kyverno.github.io/kyverno/ | kyverno-policies | 3.6.4 |
-| https://osc.github.io/osc-helm-charts/ | osc-common | 0.14.2 |
+| https://kyverno.github.io/kyverno/ | kyverno-policies | 3.7.2 |
+| oci://ghcr.io/osc/charts | osc-common | 0.20.0 |
 
 ## Policies
 
