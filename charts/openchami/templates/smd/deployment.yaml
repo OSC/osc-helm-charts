@@ -53,9 +53,9 @@ spec:
             - -c
             - |
               echo "Wait for postgresql"
-              kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app.kubernetes.io/name=postgresql -l app.kubernetes.io/component=primary --timeout=300s
+              kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app.kubernetes.io/name=postgresql -l app.kubernetes.io/component=primary --timeout=60s
               echo "Wait for tokensmith"
-              kubectl wait -n {{ .Release.Namespace }} --for=condition=ready pod -l app=tokensmith --timeout=300s
+              kubectl rollout status deployment/tokensmith -n {{ .Release.Namespace }} --timeout=30s
           {{- with .Values.kubeInit.securityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
